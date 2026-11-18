@@ -4,6 +4,8 @@
 
 ### Added
 
+- P02 added 56 synthetic source versions and 48 gold cases, including 16
+  reserved holdout cases. Evidence, graph, split, and ownership checks passed.
 - P01 froze OpenAPI 0.1.0 for 11 operations and added 47 validated synthetic
   payloads. Contract checks and generated TypeScript declarations passed.
 - Scaffolded the Next.js web and FastAPI environments, with an OpenAPI
