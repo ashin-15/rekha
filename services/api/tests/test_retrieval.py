@@ -12,6 +12,7 @@ from test_ingestion import (
     validate,
 )
 
+from p03 import worker
 from p03.db import connect, migrate
 from p04 import questions
 
@@ -205,16 +206,35 @@ def test_contract_errors_and_authentication_precede_retrieval(service):
 
 
 @pytest.mark.parametrize("service", ["p03_only"], indirect=True)
-def test_migration_backfills_preexisting_chunks_and_keeps_identifiers(service):
+def test_migration_backfills_preexisting_chunks_and_keeps_identifiers(
+    service, monkeypatch
+):
     settings, client = service
-    ingest(client, "The historical handbook describes indexing.", "old")
+    accept(
+        upload(
+            client,
+            "markdown",
+            b"The historical handbook describes indexing. Production Build depends on Production Cache.",
+            "old",
+        )
+    )
+    with monkeypatch.context() as legacy:
+        legacy.setattr(worker, "index_version", lambda _conn, _id, _text: None)
+        lease = worker.claim(settings)
+        assert lease is not None
+        worker.process(settings, lease)
     with connect(settings) as conn:
         old_id = conn.execute("SELECT id FROM evidence_chunks").fetchone()["id"]
     migrate(settings)
     migrate(settings)
     [result] = search(client, "historical handbook")
     assert result["chunk_id"] == str(old_id)
-    assert result["quote"] == "The historical handbook describes indexing."
+    assert result["quote"].startswith("The historical handbook describes indexing.")
+    with connect(settings) as conn:
+        assert (
+            conn.execute("SELECT count(*) AS n FROM graph_assertions").fetchone()["n"]
+            == 1
+        )
 
 
 def test_compound_questions_require_every_claim_to_be_supported(service):

@@ -12,6 +12,7 @@ from p03 import blobs
 from p03.config import Settings
 from p03.db import connect
 from p03.intake import canonical_text, valid_text
+from p06.index import index_version
 
 LEASE_SECONDS = 30
 MAX_ATTEMPTS = 3
@@ -163,6 +164,7 @@ def _save(
                     """,
                     [(uuid4(), row["id"], *span) for span in spans],
                 )
+            index_version(conn, row["id"], text)
             active = conn.execute(
                 "SELECT ordinal FROM source_versions WHERE id = %s",
                 (document["active_version_id"],),

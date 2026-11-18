@@ -4,6 +4,7 @@ import psycopg
 from psycopg.rows import DictRow, dict_row
 
 from p03.config import Settings
+from p06.index import index_version
 
 
 def connect(settings: Settings) -> psycopg.Connection[DictRow]:
@@ -28,6 +29,14 @@ def migrate(settings: Settings) -> None:
         for migration in sorted(migrations.glob("[0-9][0-9][0-9]_*.sql")):
             if migration.stem not in applied:
                 conn.execute(migration.read_text(encoding="utf-8"))
+                if migration.stem == "003_evidence_graph":
+                    with conn.cursor(name="graph_backfill") as versions:
+                        versions.execute(
+                            "SELECT id, canonical_text FROM source_versions "
+                            "WHERE indexed_at IS NOT NULL"
+                        )
+                        for row in versions:
+                            index_version(conn, row["id"], row["canonical_text"])
                 conn.execute(
                     "INSERT INTO schema_migrations (version) VALUES (%s)",
                     (migration.stem,),

@@ -1,9 +1,10 @@
 import json
 import logging
 from collections.abc import AsyncIterator
+from typing import Annotated
 from uuid import UUID, uuid4
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from psycopg import Error as DatabaseError
@@ -19,6 +20,7 @@ from p03.intake import MAX_UPLOAD_BYTES, SOURCE_KEY, IntakeError, parse_upload
 from p03.jobs import queue, read_job
 from p04.evidence import ranked_ids, resolve
 from p04.questions import answer
+from p06.graph import list_entities, neighborhood
 
 app = FastAPI(title="Aignite API", version="0.1.0")
 LOGGER = logging.getLogger(__name__)
@@ -233,3 +235,28 @@ def get_evidence(id: str, request: Request) -> dict:
     if not passages:
         raise IntakeError(404)
     return passages[0].evidence()
+
+
+def graph_session(request: Request) -> Principal:
+    return session(request, Settings.from_env())
+
+
+@app.get("/v1/entities", operation_id="listEntities")
+def entities(
+    principal: Annotated[Principal, Depends(graph_session)],
+    query: Annotated[str | None, Query(min_length=1, max_length=1000)] = None,
+    cursor: Annotated[str | None, Query(min_length=1, max_length=1024)] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+) -> dict:
+    return list_entities(Settings.from_env(), principal, query, limit, cursor)
+
+
+@app.get("/v1/entities/{id}/graph", operation_id="getEntityGraph")
+def entity_graph(
+    id: str,
+    principal: Annotated[Principal, Depends(graph_session)],
+    depth: Annotated[int, Query(ge=0, le=3)] = 1,
+) -> dict:
+    if not SOURCE_KEY.fullmatch(id):
+        raise IntakeError(422)
+    return neighborhood(Settings.from_env(), principal, id, depth)
