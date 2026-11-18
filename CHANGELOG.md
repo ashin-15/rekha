@@ -4,6 +4,9 @@
 
 ### Added
 
+- P07b added entity lookup and direct and indirect impact paths with exact
+  hop and owner evidence, cutoff and no-path states. All three live P02
+  impact journeys passed.
 - P07a added bounded reverse dependency impact paths with active visible
   evidence, scoped owners, and cutoff reporting. All five P02 development
   impact cases passed via PostgreSQL-backed HTTP tests.
