@@ -27,18 +27,22 @@ visible AS MATERIALIZED (
     SELECT c.id FROM granted g JOIN evidence_chunks c ON c.version_id = g.active_version_id
 )
 SELECT v.id, a.from_entity, a.relation, a.to_entity, a.environment,
-       a.effective_from, a.effective_to, a.review_status, NULL AS entity_id, NULL AS alias
+       a.effective_from, a.effective_to, a.review_status, NULL AS entity_id, NULL AS alias,
+       (a.effective_from IS NULL OR a.effective_from <= %(as_of)s)
+       AND (a.effective_to IS NULL OR a.effective_to > %(as_of)s) AS effective
 FROM visible v
 JOIN graph_assertions a ON a.chunk_id = v.id
 WHERE a.review_status <> 'rejected'
-  AND (a.effective_from IS NULL OR a.effective_from <= %(as_of)s)
-  AND (a.effective_to IS NULL OR a.effective_to > %(as_of)s)
+  AND (%(historical)s OR (
+        (a.effective_from IS NULL OR a.effective_from <= %(as_of)s)
+        AND (a.effective_to IS NULL OR a.effective_to > %(as_of)s)
+  ))
 UNION ALL
-SELECT v.id, NULL, NULL, NULL, NULL, NULL, NULL, NULL, a.entity_id, a.alias
+SELECT v.id, NULL, NULL, NULL, NULL, NULL, NULL, NULL, a.entity_id, a.alias, NULL
 FROM visible v
 JOIN graph_aliases a ON a.chunk_id = v.id
 UNION ALL
-SELECT id, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL FROM granted
+SELECT id, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL FROM granted
 WHERE %(include_grants)s
 ORDER BY id
 """
@@ -74,6 +78,7 @@ def snapshot(
                 "workspace": principal.workspace,
                 "as_of": as_of or datetime.now(UTC),
                 "include_grants": include_grants,
+                "historical": as_of is not None,
             },
         ).fetchall()
 
@@ -91,6 +96,8 @@ def snapshot(
         source, target = row["from_entity"], row["to_entity"]
         for entity in source, target:
             entities.setdefault(entity["id"], entity)
+        if not row["effective"]:
+            continue
         scope = {
             "environment": row["environment"],
             "effective_from": timestamp(row["effective_from"]),
