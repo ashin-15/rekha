@@ -1,0 +1,6 @@
+openapi: 3.1.0
+info:
+  title: Aignite API contract placeholder
+  version: 0.0.0
+  description: P01 draft. No approved product operations.
+paths: {}

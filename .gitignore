@@ -1,0 +1,47 @@
+# Local agent and cloud settings
+/.agents/
+/.codex/
+/.aws/
+
+# Secrets and local data
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.sqlite*
+*.db
+*.db-*
+/private/
+**/private/
+/data/
+**/uploads/
+
+# Web dependencies and build output
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+npm-debug.log*
+coverage/
+playwright-report/
+test-results/
+
+# Python dependencies and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Editor and OS files
+.DS_Store
+.idea/
+
+# Generated Next.js declarations
+/apps/web/next-env.d.ts
