@@ -1,0 +1,717 @@
+{
+  "synthetic": true,
+  "contract_version": "0.1.0",
+  "split": "development",
+  "cases": [
+    {
+      "id": "P02-D01",
+      "category": "direct",
+      "persona": "persona_engineering",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "What will the Production Auth API stop issuing at cutover?"
+      },
+      "expected": {
+        "status": "answered",
+        "claims": [
+          {
+            "text": "It will stop issuing legacy session tokens.",
+            "evidence_ids": [
+              "ev_auth_migration_decision"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "P02-D02",
+      "category": "direct",
+      "persona": "persona_engineering",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "What does Ordering request before confirming a production checkout?"
+      },
+      "expected": {
+        "status": "answered",
+        "claims": [
+          {
+            "text": "Ordering requests a legacy session token from Production Auth API.",
+            "evidence_ids": [
+              "ev_ordering_dependency"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "P02-D03",
+      "category": "direct",
+      "persona": "persona_engineering",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "Who owns the production invoice lookup runbook?"
+      },
+      "expected": {
+        "status": "answered",
+        "claims": [
+          {
+            "text": "Billing Operations in Finance owns it.",
+            "evidence_ids": [
+              "ev_invoicing_owner"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "P02-D04",
+      "category": "direct",
+      "persona": "persona_support",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "Which queue receives production invoice status escalations?"
+      },
+      "expected": {
+        "status": "answered",
+        "claims": [
+          {
+            "text": "The Billing Triage queue receives them.",
+            "evidence_ids": [
+              "ev_support_queue_passage"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "P02-D05",
+      "category": "direct",
+      "persona": "persona_engineering",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "Which production reconciliation marker records unmatched settlements?"
+      },
+      "expected": {
+        "status": "answered",
+        "claims": [
+          {
+            "text": "The Ledger uses LGR-204.",
+            "evidence_ids": [
+              "ev_ledger_codes_passage"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "P02-D06",
+      "category": "direct",
+      "persona": "persona_engineering",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "Which queue handles requests to replay Finance Export?"
+      },
+      "expected": {
+        "status": "answered",
+        "claims": [
+          {
+            "text": "Use the Settlement Review queue.",
+            "evidence_ids": [
+              "ev_billing_replay_passage"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "P02-D07",
+      "category": "direct",
+      "persona": "persona_engineering",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "When does Production Finance Export first run on weekdays?"
+      },
+      "expected": {
+        "status": "answered",
+        "claims": [
+          {
+            "text": "Its first weekday run is 03:00 UTC.",
+            "evidence_ids": [
+              "ev_finance_schedule_passage"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "P02-D08",
+      "category": "direct",
+      "persona": "persona_engineering",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "How does Production Ordering handle a duplicate checkout request?"
+      },
+      "expected": {
+        "status": "answered",
+        "claims": [
+          {
+            "text": "It reuses the original checkout confirmation.",
+            "evidence_ids": [
+              "ev_ordering_dedupe_passage"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "P02-X01",
+      "category": "cross_source",
+      "persona": "persona_engineering",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "Why could the Production Auth API cutover affect the Support Console invoice view?"
+      },
+      "expected": {
+        "status": "answered",
+        "claims": [
+          {
+            "text": "Production Auth API will stop issuing legacy session tokens.",
+            "evidence_ids": [
+              "ev_auth_migration_decision"
+            ]
+          },
+          {
+            "text": "Invoicing requests a legacy token from the Production Auth API to serve invoice status.",
+            "evidence_ids": [
+              "ev_invoicing_dependency"
+            ]
+          },
+          {
+            "text": "The Support Console gets its invoice status from production Invoicing.",
+            "evidence_ids": [
+              "ev_support_dependency"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "P02-X02",
+      "category": "cross_source",
+      "persona": "persona_engineering",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "What should the checkout team rehearse, and which Production Auth dependency does it cover?"
+      },
+      "expected": {
+        "status": "answered",
+        "claims": [
+          {
+            "text": "The rehearsal needs a successful checkout and a rejected session token.",
+            "evidence_ids": [
+              "ev_checkout_status_passage"
+            ]
+          },
+          {
+            "text": "Ordering requests a legacy token from the Production Auth API before confirmation.",
+            "evidence_ids": [
+              "ev_ordering_dependency"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "P02-X03",
+      "category": "cross_source",
+      "persona": "persona_engineering",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "Which queue should receive an unavailable invoice status escalation and what can Support tell the customer?"
+      },
+      "expected": {
+        "status": "answered",
+        "claims": [
+          {
+            "text": "Send the escalation to Billing Triage.",
+            "evidence_ids": [
+              "ev_support_queue_passage"
+            ]
+          },
+          {
+            "text": "Tell the customer Support will follow up after Billing verifies invoice status.",
+            "evidence_ids": [
+              "ev_support_template_passage"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "P02-X04",
+      "category": "cross_source",
+      "persona": "persona_engineering",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "How do the production Status Page and Customer Portal get their service notices?"
+      },
+      "expected": {
+        "status": "answered",
+        "claims": [
+          {
+            "text": "The Status Page depends on the Customer Portal for displayed notices.",
+            "evidence_ids": [
+              "ev_status_passage"
+            ]
+          },
+          {
+            "text": "The Customer Portal gets its customer-facing notices from Production Notices.",
+            "evidence_ids": [
+              "ev_portal_passage"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "P02-X05",
+      "category": "cross_source",
+      "persona": "persona_engineering",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "When does Finance Export first run on weekdays and how is a replay requested?"
+      },
+      "expected": {
+        "status": "answered",
+        "claims": [
+          {
+            "text": "Its first weekday run starts at 03:00 UTC.",
+            "evidence_ids": [
+              "ev_finance_schedule_passage"
+            ]
+          },
+          {
+            "text": "Request a replay through Settlement Review.",
+            "evidence_ids": [
+              "ev_billing_replay_passage"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "P02-I01",
+      "category": "impact",
+      "persona": "persona_engineering",
+      "operation_id": "analyzeImpact",
+      "request": {
+        "root_entity_id": "ent_prod_auth",
+        "change": "Retire legacy token issuance.",
+        "environment": "production",
+        "as_of": "2026-11-20T12:00:00Z",
+        "max_depth": 3
+      },
+      "expected": {
+        "reachable_entity_ids": [
+          "ent_prod_invoicing",
+          "ent_prod_ordering",
+          "ent_prod_support_console"
+        ],
+        "required_paths": [
+          [
+            "ent_prod_auth",
+            "ent_prod_ordering"
+          ],
+          [
+            "ent_prod_auth",
+            "ent_prod_invoicing",
+            "ent_prod_support_console"
+          ]
+        ],
+        "cutoff_reasons": []
+      }
+    },
+    {
+      "id": "P02-I02",
+      "category": "impact",
+      "persona": "persona_engineering",
+      "operation_id": "analyzeImpact",
+      "request": {
+        "root_entity_id": "ent_prod_invoicing",
+        "change": "Change the invoice status response.",
+        "environment": "production",
+        "as_of": "2026-11-20T12:00:00Z",
+        "max_depth": 3
+      },
+      "expected": {
+        "reachable_entity_ids": [
+          "ent_prod_support_console"
+        ],
+        "required_paths": [
+          [
+            "ent_prod_invoicing",
+            "ent_prod_support_console"
+          ]
+        ],
+        "cutoff_reasons": []
+      }
+    },
+    {
+      "id": "P02-I03",
+      "category": "impact",
+      "persona": "persona_engineering",
+      "operation_id": "analyzeImpact",
+      "request": {
+        "root_entity_id": "ent_prod_notices",
+        "change": "Change notices feed formatting.",
+        "environment": "production",
+        "as_of": "2026-11-20T12:00:00Z",
+        "max_depth": 3
+      },
+      "expected": {
+        "reachable_entity_ids": [
+          "ent_prod_portal",
+          "ent_prod_status"
+        ],
+        "required_paths": [
+          [
+            "ent_prod_notices",
+            "ent_prod_portal",
+            "ent_prod_status"
+          ]
+        ],
+        "cutoff_reasons": []
+      }
+    },
+    {
+      "id": "P02-I04",
+      "category": "impact",
+      "persona": "persona_engineering",
+      "operation_id": "analyzeImpact",
+      "request": {
+        "root_entity_id": "ent_sandbox_auth",
+        "change": "Replace test token issuance.",
+        "environment": "sandbox",
+        "as_of": "2026-11-20T12:00:00Z",
+        "max_depth": 3
+      },
+      "expected": {
+        "reachable_entity_ids": [
+          "ent_sandbox_ordering"
+        ],
+        "required_paths": [
+          [
+            "ent_sandbox_auth",
+            "ent_sandbox_ordering"
+          ]
+        ],
+        "cutoff_reasons": []
+      }
+    },
+    {
+      "id": "P02-I05",
+      "category": "impact",
+      "persona": "persona_engineering",
+      "operation_id": "analyzeImpact",
+      "request": {
+        "root_entity_id": "ent_prod_ledger",
+        "change": "Change the settlement entry format.",
+        "environment": "production",
+        "as_of": "2026-11-20T12:00:00Z",
+        "max_depth": 3
+      },
+      "expected": {
+        "reachable_entity_ids": [
+          "ent_prod_audit_feed",
+          "ent_prod_finance_export",
+          "ent_prod_settlement_sync"
+        ],
+        "required_paths": [
+          [
+            "ent_prod_ledger",
+            "ent_prod_settlement_sync",
+            "ent_prod_finance_export",
+            "ent_prod_audit_feed"
+          ]
+        ],
+        "cutoff_reasons": [
+          "depth"
+        ]
+      }
+    },
+    {
+      "id": "P02-H01",
+      "category": "documentation_health",
+      "persona": "persona_engineering",
+      "operation_id": "listIssues",
+      "request": {
+        "kind": "conflict",
+        "status": "open"
+      },
+      "expected": {
+        "conflict": true,
+        "reason": "active_values_disagree"
+      },
+      "context": {
+        "claim_pair": [
+          "lifetime_policy_a",
+          "lifetime_policy_b"
+        ]
+      }
+    },
+    {
+      "id": "P02-H02",
+      "category": "documentation_health",
+      "persona": "persona_engineering",
+      "operation_id": "listIssues",
+      "request": {
+        "kind": "conflict",
+        "status": "open"
+      },
+      "expected": {
+        "conflict": true,
+        "reason": "active_values_disagree"
+      },
+      "context": {
+        "claim_pair": [
+          "checkout_retry_a",
+          "checkout_retry_b"
+        ]
+      }
+    },
+    {
+      "id": "P02-H03",
+      "category": "documentation_health",
+      "persona": "persona_engineering",
+      "operation_id": "listIssues",
+      "request": {
+        "kind": "conflict",
+        "status": "open"
+      },
+      "expected": {
+        "conflict": true,
+        "reason": "active_values_disagree"
+      },
+      "context": {
+        "claim_pair": [
+          "invoice_cap_a",
+          "invoice_cap_b"
+        ]
+      }
+    },
+    {
+      "id": "P02-H05",
+      "category": "documentation_health",
+      "persona": "persona_engineering",
+      "operation_id": "listIssues",
+      "request": {
+        "kind": "conflict",
+        "status": "open"
+      },
+      "expected": {
+        "conflict": false,
+        "reason": "different_environment"
+      },
+      "context": {
+        "claim_pair": [
+          "lifetime_policy_a",
+          "lifetime_sandbox"
+        ]
+      }
+    },
+    {
+      "id": "P02-H06",
+      "category": "documentation_health",
+      "persona": "persona_engineering",
+      "operation_id": "listIssues",
+      "request": {
+        "kind": "conflict",
+        "status": "open"
+      },
+      "expected": {
+        "conflict": false,
+        "reason": "non_overlapping_intervals"
+      },
+      "context": {
+        "claim_pair": [
+          "approval_autumn",
+          "approval_winter"
+        ],
+        "as_of": "2026-12-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "P02-H07",
+      "category": "documentation_health",
+      "persona": "persona_engineering",
+      "operation_id": "listIssues",
+      "request": {
+        "kind": "conflict",
+        "status": "open"
+      },
+      "expected": {
+        "conflict": false,
+        "reason": "matching_values"
+      },
+      "context": {
+        "claim_pair": [
+          "portal_refresh_a",
+          "portal_refresh_b"
+        ]
+      }
+    },
+    {
+      "id": "P02-A01",
+      "category": "insufficient_evidence",
+      "persona": "persona_engineering",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "What is the fallback token cache expiry in production?"
+      },
+      "expected": {
+        "status": "abstained",
+        "reason": "insufficient_evidence"
+      }
+    },
+    {
+      "id": "P02-A02",
+      "category": "insufficient_evidence",
+      "persona": "persona_engineering",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "What is the guaranteed maximum latency for the new Auth flow?"
+      },
+      "expected": {
+        "status": "abstained",
+        "reason": "insufficient_evidence"
+      }
+    },
+    {
+      "id": "P02-A03",
+      "category": "insufficient_evidence",
+      "persona": "persona_engineering",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "What is the single current production legacy session token lifetime?"
+      },
+      "expected": {
+        "status": "abstained",
+        "reason": "conflicting_evidence"
+      }
+    },
+    {
+      "id": "P02-A04",
+      "category": "insufficient_evidence",
+      "persona": "persona_engineering",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "Which environment does the unqualified Ordering alias refer to?"
+      },
+      "expected": {
+        "status": "abstained",
+        "reason": "scope_required"
+      }
+    },
+    {
+      "id": "P02-P01",
+      "category": "permission",
+      "persona": "persona_support",
+      "operation_id": "searchSources",
+      "request": {
+        "query": "FinOps Cedar"
+      },
+      "expected": {
+        "exclude_restricted_hits": true,
+        "forbidden_evidence_ids": [
+          "ev_billing_access_passage"
+        ],
+        "forbidden_version_ids": [
+          "ver_billing_access_1"
+        ]
+      }
+    },
+    {
+      "id": "P02-P02",
+      "category": "permission",
+      "persona": "persona_support",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "What marker does Finance Ledger give unmatched settlements?"
+      },
+      "expected": {
+        "status": "abstained",
+        "reason": "insufficient_evidence",
+        "forbidden_evidence_ids": [
+          "ev_ledger_codes_passage"
+        ],
+        "forbidden_version_ids": [
+          "ver_ledger_codes_1"
+        ]
+      }
+    },
+    {
+      "id": "P02-P03",
+      "category": "permission",
+      "persona": "persona_support",
+      "operation_id": "getEvidence",
+      "request": {
+        "id": "ev_invoicing_dependency"
+      },
+      "expected": {
+        "http_status": 404,
+        "code": "not_found",
+        "same_body_as_unknown_except": [
+          "request_id"
+        ],
+        "forbidden_evidence_ids": [
+          "ev_invoicing_dependency"
+        ],
+        "forbidden_version_ids": [
+          "ver_invoicing_1"
+        ]
+      }
+    },
+    {
+      "id": "P02-P04",
+      "category": "permission",
+      "persona": "persona_support",
+      "operation_id": "listIssues",
+      "request": {
+        "kind": "conflict",
+        "status": "open"
+      },
+      "expected": {
+        "visible_claim_pairs": [
+          [
+            "checkout_retry_a",
+            "checkout_retry_b"
+          ],
+          [
+            "refund_window_a",
+            "refund_window_b"
+          ]
+        ],
+        "forbidden_claim_pairs": [
+          [
+            "lifetime_policy_a",
+            "lifetime_policy_b"
+          ],
+          [
+            "invoice_cap_a",
+            "invoice_cap_b"
+          ]
+        ],
+        "forbidden_evidence_ids": [
+          "ev_policy_b_lifetime",
+          "ev_invoice_cap_a_passage",
+          "ev_invoice_cap_b_passage"
+        ],
+        "forbidden_version_ids": [
+          "ver_invoice_cap_a_1",
+          "ver_invoice_cap_b_1",
+          "ver_policy_b_1"
+        ]
+      }
+    }
+  ]
+}

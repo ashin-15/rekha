@@ -1,0 +1,2653 @@
+{
+  "synthetic": true,
+  "contract_version": "0.1.0",
+  "as_of": "2026-11-20T12:00:00Z",
+  "personas": {
+    "persona_engineering": "Engineering",
+    "persona_support": "Support"
+  },
+  "records": [
+    {
+      "document_id": "doc_auth_migration",
+      "version_id": "ver_auth_migration_1",
+      "source_key": "auth_migration",
+      "title": "Production Auth API migration decision",
+      "department": "Engineering",
+      "owner": "Identity Platform",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02a/01-auth-migration.md",
+      "content_sha256": "0826965f235d9e3114050cf089f6aa64e889a5f72fd8c657ec2a3d5ec3fdee32"
+    },
+    {
+      "document_id": "doc_ordering",
+      "version_id": "ver_ordering_1",
+      "source_key": "ordering",
+      "title": "Ordering checkout dependency",
+      "department": "Engineering",
+      "owner": "Checkout",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02a/02-ordering.md",
+      "content_sha256": "af5f7feb0e7d8c28741d245fc69266a6ec8f90faccb0e0266322f19f1a01caf9"
+    },
+    {
+      "document_id": "doc_invoicing",
+      "version_id": "ver_invoicing_1",
+      "source_key": "invoicing",
+      "title": "Invoice lookup dependency",
+      "department": "Finance",
+      "owner": "Billing Operations",
+      "visible_to": [
+        "persona_engineering"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02a/03-invoicing.md",
+      "content_sha256": "b7f07078ddef47d72ea34c0c59c8e1c8f0a66691dcb3c7f6684293b1c0f8a639"
+    },
+    {
+      "document_id": "doc_support",
+      "version_id": "ver_support_1",
+      "source_key": "support",
+      "title": "Support invoice lookup dependency",
+      "department": "Support",
+      "owner": "Billing Support",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02a/04-support.md",
+      "content_sha256": "32e49888723dfff29066d9f6fca3c37207a0da4320d5c768157dac3da4e6d8b0"
+    },
+    {
+      "document_id": "doc_sandbox",
+      "version_id": "ver_sandbox_1",
+      "source_key": "sandbox",
+      "title": "Sandbox checkout rehearsal",
+      "department": "Engineering",
+      "owner": "Checkout",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02a/05-sandbox-ordering.md",
+      "content_sha256": "a4dfec17e17e9652e142db72e440d11b09741f0f99345f2ada89e07662d9139f"
+    },
+    {
+      "document_id": "doc_policy_a",
+      "version_id": "ver_policy_a_1",
+      "source_key": "policy_a",
+      "title": "Synthetic token policy A",
+      "department": "Engineering",
+      "owner": "Identity Platform",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/policy_a-v1.md",
+      "content_sha256": "3ce631e8fe4a575939814719ec75ee550fa2c7316f12bddbbc8ada36be374114"
+    },
+    {
+      "document_id": "doc_policy_b",
+      "version_id": "ver_policy_b_1",
+      "source_key": "policy_b",
+      "title": "Synthetic token policy B",
+      "department": "Engineering",
+      "owner": "Identity Platform",
+      "visible_to": [
+        "persona_engineering"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/policy_b-v1.md",
+      "content_sha256": "6c9caa1a06079adc4181436e21664e2e21af2d87051c387229e610f3b6bcd6dd"
+    },
+    {
+      "document_id": "doc_sandbox_policy",
+      "version_id": "ver_sandbox_policy_1",
+      "source_key": "sandbox_policy",
+      "title": "Sandbox token policy",
+      "department": "Engineering",
+      "owner": "Identity Platform",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/sandbox_policy-v1.md",
+      "content_sha256": "be18f203aef32175f6f9c50d28cc07ab6e22bffd8a96f01d76f4e460f7d4d16f"
+    },
+    {
+      "document_id": "doc_checkout_retry_a",
+      "version_id": "ver_checkout_retry_a_1",
+      "source_key": "checkout_retry_a",
+      "title": "Checkout retry policy",
+      "department": "Engineering",
+      "owner": "Checkout",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/checkout_retry_a-v1.md",
+      "content_sha256": "d906ffd264324c83c7fc0262ac376d7f59066dbabbbe086feff6b3abc1e59d90"
+    },
+    {
+      "document_id": "doc_checkout_retry_b",
+      "version_id": "ver_checkout_retry_b_1",
+      "source_key": "checkout_retry_b",
+      "title": "Checkout on-call handoff",
+      "department": "Engineering",
+      "owner": "Checkout",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/checkout_retry_b-v1.md",
+      "content_sha256": "8ee478b2681735a9e8c89c7b8503df3f7a84c19fde7de5759aa6ca6d5439bccb"
+    },
+    {
+      "document_id": "doc_invoice_cap_a",
+      "version_id": "ver_invoice_cap_a_1",
+      "source_key": "invoice_cap_a",
+      "title": "Invoice cap in operator guide",
+      "department": "Finance",
+      "owner": "Billing Operations",
+      "visible_to": [
+        "persona_engineering"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/invoice_cap_a-v1.md",
+      "content_sha256": "654c8e52b0c614db6b1f89e681ee33808834c7663beffd80f88ac1f7eaf86c7d"
+    },
+    {
+      "document_id": "doc_invoice_cap_b",
+      "version_id": "ver_invoice_cap_b_1",
+      "source_key": "invoice_cap_b",
+      "title": "Invoice cap in release notice",
+      "department": "Finance",
+      "owner": "Billing Operations",
+      "visible_to": [
+        "persona_engineering"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/invoice_cap_b-v1.md",
+      "content_sha256": "089f2d537249b36401e2a15bd82363ec21abc3e5795222fd1ab47c5c501c9d5f"
+    },
+    {
+      "document_id": "doc_refund_window_a",
+      "version_id": "ver_refund_window_a_1",
+      "source_key": "refund_window_a",
+      "title": "Refund timing in Finance guide",
+      "department": "Finance",
+      "owner": "Billing Operations",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/refund_window_a-v1.md",
+      "content_sha256": "3c8b1b2ddbca774d9e1b4381619c11776d00c472c1cae11946f83c7283aeb549"
+    },
+    {
+      "document_id": "doc_refund_window_b",
+      "version_id": "ver_refund_window_b_1",
+      "source_key": "refund_window_b",
+      "title": "Refund timing in Support playbook",
+      "department": "Support",
+      "owner": "Billing Support",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/refund_window_b-v1.md",
+      "content_sha256": "74f076084ca430d73efa64812cab7b4a6b51bf0fa9a3759a5c9af750995a7b2a"
+    },
+    {
+      "document_id": "doc_approval_autumn",
+      "version_id": "ver_approval_autumn_1",
+      "source_key": "approval_autumn",
+      "title": "Refund approval rules through November",
+      "department": "Finance",
+      "owner": "Billing Operations",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/approval_autumn-v1.md",
+      "content_sha256": "819dfada108120e010f79f6fdd89408e7901926395d058aac307da22d67ca372"
+    },
+    {
+      "document_id": "doc_approval_winter",
+      "version_id": "ver_approval_winter_1",
+      "source_key": "approval_winter",
+      "title": "Refund approval rules from December",
+      "department": "Finance",
+      "owner": "Billing Operations",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/approval_winter-v1.md",
+      "content_sha256": "c676bb2c1654fe0e55a21b838d8290993dce92078241ab0df3f2a6ea05e96319"
+    },
+    {
+      "document_id": "doc_portal_refresh_a",
+      "version_id": "ver_portal_refresh_a_1",
+      "source_key": "portal_refresh_a",
+      "title": "Customer Portal monitoring notes",
+      "department": "Engineering",
+      "owner": "Checkout",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/portal_refresh_a-v1.md",
+      "content_sha256": "65f3c0291e7c5357b1ac56f70ec8dbff213134ccae8eadb36799f981dc389ce9"
+    },
+    {
+      "document_id": "doc_portal_refresh_b",
+      "version_id": "ver_portal_refresh_b_1",
+      "source_key": "portal_refresh_b",
+      "title": "Customer Portal support guide",
+      "department": "Support",
+      "owner": "Billing Support",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/portal_refresh_b-v1.md",
+      "content_sha256": "3cfaaa0e524736b7cdad5f9e78f4cf04164697538f53cba1d4c991204b668bfe"
+    },
+    {
+      "document_id": "doc_receipt_policy",
+      "version_id": "ver_receipt_policy_1",
+      "source_key": "receipt_policy",
+      "title": "Receipt delivery guide",
+      "department": "Finance",
+      "owner": "Billing Operations",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "superseded",
+      "origin": "markdown_upload",
+      "path": "p02/sources/receipt_policy-v1.md",
+      "content_sha256": "38a3593794da35238f4373a165ade7a16b78e7e7adb2431e023d715b41361b17"
+    },
+    {
+      "document_id": "doc_receipt_policy",
+      "version_id": "ver_receipt_policy_2",
+      "source_key": "receipt_policy",
+      "title": "Receipt delivery guide",
+      "department": "Finance",
+      "owner": "Billing Operations",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/receipt_policy-v2.md",
+      "content_sha256": "252cbea8c4d3fc585c885a5a63ced4310009aaf2fe00c39c92ba09afba924b4d"
+    },
+    {
+      "document_id": "doc_checkout_cutover",
+      "version_id": "ver_checkout_cutover_1",
+      "source_key": "checkout_cutover",
+      "title": "Checkout cutover checklist",
+      "department": "Engineering",
+      "owner": "Checkout",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/checkout_cutover-v1.md",
+      "content_sha256": "bbd8bff3ce52a150fa95a7e8d6fc3b52e62375bedfb6a4e6fd8b5aa48931432e"
+    },
+    {
+      "document_id": "doc_cycle_ledger",
+      "version_id": "ver_cycle_ledger_1",
+      "source_key": "cycle_ledger",
+      "title": "Ledger intake runbook",
+      "department": "Finance",
+      "owner": "Billing Operations",
+      "visible_to": [
+        "persona_engineering"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/cycle_ledger-v1.md",
+      "content_sha256": "58ccd9257968947107f31ba76384acb42c6101a0db028117a73c0393a7f43402"
+    },
+    {
+      "document_id": "doc_cycle_sync",
+      "version_id": "ver_cycle_sync_1",
+      "source_key": "cycle_sync",
+      "title": "Settlement Sync operations",
+      "department": "Finance",
+      "owner": "Billing Operations",
+      "visible_to": [
+        "persona_engineering"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/cycle_sync-v1.md",
+      "content_sha256": "207d5a98726c53eb9298253999a2cd00e4951c7f1bec0160c2570656ae0107b7"
+    },
+    {
+      "document_id": "doc_cycle_export",
+      "version_id": "ver_cycle_export_1",
+      "source_key": "cycle_export",
+      "title": "Finance export runbook",
+      "department": "Finance",
+      "owner": "Billing Operations",
+      "visible_to": [
+        "persona_engineering"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/cycle_export-v1.md",
+      "content_sha256": "c912414cd6ebc1a96995ef33a5aa48d8eba3018096b5c3b7bde0ccdc98aa1316"
+    },
+    {
+      "document_id": "doc_audit",
+      "version_id": "ver_audit_1",
+      "source_key": "audit",
+      "title": "Audit feed dependency",
+      "department": "Finance",
+      "owner": "Billing Operations",
+      "visible_to": [
+        "persona_engineering"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/audit-v1.md",
+      "content_sha256": "9858e5626d8f61939155ca75a5bc553ab4a32416ba8ee0ef38182f94483f2e42"
+    },
+    {
+      "document_id": "doc_audit_archive",
+      "version_id": "ver_audit_archive_1",
+      "source_key": "audit_archive",
+      "title": "Archive intake dependency",
+      "department": "Finance",
+      "owner": "Billing Operations",
+      "visible_to": [
+        "persona_engineering"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/audit_archive-v1.md",
+      "content_sha256": "9f3aa2b8525462f1a619f51c8fd18912ebe4a388fe1c594805190b2d1be63a93"
+    },
+    {
+      "document_id": "doc_portal",
+      "version_id": "ver_portal_1",
+      "source_key": "portal",
+      "title": "Customer Portal integration",
+      "department": "Engineering",
+      "owner": "Checkout",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/portal-v1.md",
+      "content_sha256": "4350d1ab2943bb11eede908e3955430436daf033f1644d308f231ec49e9e0c89"
+    },
+    {
+      "document_id": "doc_status",
+      "version_id": "ver_status_1",
+      "source_key": "status",
+      "title": "Status Page publishing playbook",
+      "department": "Support",
+      "owner": "Billing Support",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/status-v1.md",
+      "content_sha256": "aae982c2b0bea831d1c1e9309c0845a2ae31e96f0a2924236ae76a5196250c61"
+    },
+    {
+      "document_id": "doc_returns",
+      "version_id": "ver_returns_1",
+      "source_key": "returns",
+      "title": "Returns intake playbook",
+      "department": "Support",
+      "owner": "Billing Support",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/returns-v1.md",
+      "content_sha256": "9941945c300b8b58f680dbb9bfc2c65bb809942be56b5d17930974fc37b58bb4"
+    },
+    {
+      "document_id": "doc_notice_owner",
+      "version_id": "ver_notice_owner_1",
+      "source_key": "notice_owner",
+      "title": "Notices service ownership",
+      "department": "Engineering",
+      "owner": "Identity Platform",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/notice_owner-v1.md",
+      "content_sha256": "abab6b76d6e92cb6ffae52e7af4ae20339d8641c22e0d87a541b96963d430b7c"
+    },
+    {
+      "document_id": "doc_status_owner",
+      "version_id": "ver_status_owner_1",
+      "source_key": "status_owner",
+      "title": "Support publishing ownership",
+      "department": "Support",
+      "owner": "Billing Support",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/status_owner-v1.md",
+      "content_sha256": "1881140d77fda00e41b6f81d6f533e646002b32b01b9a666b58226cd63c5df67"
+    },
+    {
+      "document_id": "doc_refund_maintainer",
+      "version_id": "ver_refund_maintainer_1",
+      "source_key": "refund_maintainer",
+      "title": "Refund policy maintenance",
+      "department": "Finance",
+      "owner": "Billing Operations",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/refund_maintainer-v1.md",
+      "content_sha256": "4d324e8d28c89946a57d80ea6b3418c2bf8546df5d51fae11bd636965ecd71bf"
+    },
+    {
+      "document_id": "doc_checkout_project",
+      "version_id": "ver_checkout_project_1",
+      "source_key": "checkout_project",
+      "title": "Checkout migration tracker",
+      "department": "Engineering",
+      "owner": "Checkout",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/checkout_project-v1.md",
+      "content_sha256": "171f099de93fc6af0fffbd446db62ae6c7ed5af9e477823aecf7b91ff6a6cfd5"
+    },
+    {
+      "document_id": "doc_incident_guide",
+      "version_id": "ver_incident_guide_1",
+      "source_key": "incident_guide",
+      "title": "Incident Desk field guide",
+      "department": "Support",
+      "owner": "Billing Support",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/incident_guide-v1.md",
+      "content_sha256": "b538bd2e4b8035286e954cb3b1f54a43a094fb33de4617df473dbcea89a3d896"
+    },
+    {
+      "document_id": "doc_portal_receipts_candidate",
+      "version_id": "ver_portal_receipts_candidate_1",
+      "source_key": "portal_receipts_candidate",
+      "title": "Receipt display design note",
+      "department": "Engineering",
+      "owner": "Checkout",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/portal_receipts_candidate-v1.md",
+      "content_sha256": "d142d4e589d53dabc4044bb8cec97e638f3ac577d8064ed1a3395a0fbedd2ea8"
+    },
+    {
+      "document_id": "doc_notices_receipts_rejected",
+      "version_id": "ver_notices_receipts_rejected_1",
+      "source_key": "notices_receipts_rejected",
+      "title": "Withdrawn receipt mailing design",
+      "department": "Engineering",
+      "owner": "Identity Platform",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/notices_receipts_rejected-v1.md",
+      "content_sha256": "5067a2e559359954d155a07bd935de0da81832c00f57f51ed22140ad5670d3e2"
+    },
+    {
+      "document_id": "doc_portal_queue",
+      "version_id": "ver_portal_queue_1",
+      "source_key": "portal_queue",
+      "title": "Customer Portal incident guide",
+      "department": "Support",
+      "owner": "Billing Support",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/portal_queue-v1.md",
+      "content_sha256": "1f2de967cdf14f104faa882ac995c66fae2cddce28adb0d8c0929c400c7ab68e"
+    },
+    {
+      "document_id": "doc_ledger_codes",
+      "version_id": "ver_ledger_codes_1",
+      "source_key": "ledger_codes",
+      "title": "Ledger reconciliation notes",
+      "department": "Finance",
+      "owner": "Billing Operations",
+      "visible_to": [
+        "persona_engineering"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/ledger_codes-v1.md",
+      "content_sha256": "6121273fe9ff76146b190d53594517ebd412fdd4bc6d998d8fb2a43bd92ea199"
+    },
+    {
+      "document_id": "doc_support_queue",
+      "version_id": "ver_support_queue_1",
+      "source_key": "support_queue",
+      "title": "Support escalation routing",
+      "department": "Support",
+      "owner": "Billing Support",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/support_queue-v1.md",
+      "content_sha256": "b33cda3056f6c10fa53982263d7cbdb2d42ffd05a7d7922018dc58e52db7509b"
+    },
+    {
+      "document_id": "doc_finance_schedule",
+      "version_id": "ver_finance_schedule_1",
+      "source_key": "finance_schedule",
+      "title": "Finance Export schedule",
+      "department": "Finance",
+      "owner": "Billing Operations",
+      "visible_to": [
+        "persona_engineering"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/finance_schedule-v1.md",
+      "content_sha256": "98b00eefebdbd535ce55f18958320885e3fa9b8d02089a028ff2f27caeaffd97"
+    },
+    {
+      "document_id": "doc_ordering_dedupe",
+      "version_id": "ver_ordering_dedupe_1",
+      "source_key": "ordering_dedupe",
+      "title": "Checkout request handling",
+      "department": "Engineering",
+      "owner": "Checkout",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/ordering_dedupe-v1.md",
+      "content_sha256": "d7f94396858cf80c5b122748648c450a158399bca9f5238fa1b62863bdd018fb"
+    },
+    {
+      "document_id": "doc_sandbox_aliases",
+      "version_id": "ver_sandbox_aliases_1",
+      "source_key": "sandbox_aliases",
+      "title": "Sandbox and production checkout naming",
+      "department": "Engineering",
+      "owner": "Checkout",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/sandbox_aliases-v1.md",
+      "content_sha256": "e3f8c35eda3d38218e689bda1c2e7ebfa43f5e8ccfc50f7cd03d87d25cf8d166"
+    },
+    {
+      "document_id": "doc_checkout_status",
+      "version_id": "ver_checkout_status_1",
+      "source_key": "checkout_status",
+      "title": "Checkout cutover status",
+      "department": "Engineering",
+      "owner": "Checkout",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/checkout_status-v1.md",
+      "content_sha256": "4cf49efafafd28f5d82344f32a41f19b96cd523ed789880f66622c32f0c18d35"
+    },
+    {
+      "document_id": "doc_invoice_notice",
+      "version_id": "ver_invoice_notice_1",
+      "source_key": "invoice_notice",
+      "title": "Billing Operations incident contact",
+      "department": "Finance",
+      "owner": "Billing Operations",
+      "visible_to": [
+        "persona_engineering"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/invoice_notice-v1.md",
+      "content_sha256": "02edf1dbad7cf6967ad998b6b54c2430f3fef69353151c98919434600ffc2656"
+    },
+    {
+      "document_id": "doc_settlement_owner",
+      "version_id": "ver_settlement_owner_1",
+      "source_key": "settlement_owner",
+      "title": "Settlement Sync ownership",
+      "department": "Finance",
+      "owner": "Billing Operations",
+      "visible_to": [
+        "persona_engineering"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/settlement_owner-v1.md",
+      "content_sha256": "0819a84f7273894529b68979dcfc9a545c93bb4219cfb31cfe37d15c121ef747"
+    },
+    {
+      "document_id": "doc_archive_owner",
+      "version_id": "ver_archive_owner_1",
+      "source_key": "archive_owner",
+      "title": "Audit Archive ownership",
+      "department": "Finance",
+      "owner": "Billing Operations",
+      "visible_to": [
+        "persona_engineering"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/archive_owner-v1.md",
+      "content_sha256": "411a3ae583ab7662b4757a622e6d43935c86a9d209167801abbec29ef9bd5ce5"
+    },
+    {
+      "document_id": "doc_returns_owner",
+      "version_id": "ver_returns_owner_1",
+      "source_key": "returns_owner",
+      "title": "Returns Desk ownership",
+      "department": "Support",
+      "owner": "Billing Support",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/returns_owner-v1.md",
+      "content_sha256": "6e3f9d1bfb0b7d09533800fbfb41d07fb53f8dfb16489c04660c1f478a5322ff"
+    },
+    {
+      "document_id": "doc_sandbox_owner",
+      "version_id": "ver_sandbox_owner_1",
+      "source_key": "sandbox_owner",
+      "title": "Sandbox Checkout ownership",
+      "department": "Engineering",
+      "owner": "Checkout",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/sandbox_owner-v1.md",
+      "content_sha256": "5d4cdb7b9697385c23ced482f102f84dab1cc25815e8216f6d9b2a74cbf8ae22"
+    },
+    {
+      "document_id": "doc_portal_project",
+      "version_id": "ver_portal_project_1",
+      "source_key": "portal_project",
+      "title": "Customer Portal scope note",
+      "department": "Engineering",
+      "owner": "Checkout",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/portal_project-v1.md",
+      "content_sha256": "053ca16c2d35e87a49ef09ca9043718b400908edb865e6a80f721c39eba35894"
+    },
+    {
+      "document_id": "doc_notice_health",
+      "version_id": "ver_notice_health_1",
+      "source_key": "notice_health",
+      "title": "Notices test worksheet",
+      "department": "Engineering",
+      "owner": "Identity Platform",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "markdown_upload",
+      "path": "p02/sources/notice_health-v1.md",
+      "content_sha256": "a3ac664bc19095468946bb40d264e5d3c8d858a986ad6167b0c6684b2e941252"
+    },
+    {
+      "document_id": "doc_billing_replay",
+      "version_id": "ver_billing_replay_1",
+      "source_key": "billing_replay",
+      "title": "Settlement replay ticket",
+      "department": "Finance",
+      "owner": "Billing Operations",
+      "visible_to": [
+        "persona_engineering"
+      ],
+      "status": "active",
+      "origin": "ticket_import",
+      "path": "p02/sources/team-export.json",
+      "content_sha256": "4b97805ea921ac7fd14fe63c4edf20870cc3285c93922faddf18d6782bda6cc5",
+      "export_index": 0
+    },
+    {
+      "document_id": "doc_support_template",
+      "version_id": "ver_support_template_1",
+      "source_key": "support_template",
+      "title": "Support Console response template",
+      "department": "Support",
+      "owner": "Billing Support",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "message_import",
+      "path": "p02/sources/team-export.json",
+      "content_sha256": "dfda5042ab354bf31d7d5867716b2f06e5790b1512d4dc11102f977885857c10",
+      "export_index": 1
+    },
+    {
+      "document_id": "doc_billing_access",
+      "version_id": "ver_billing_access_1",
+      "source_key": "billing_access",
+      "title": "Finance incident handoff",
+      "department": "Finance",
+      "owner": "Billing Operations",
+      "visible_to": [
+        "persona_engineering"
+      ],
+      "status": "active",
+      "origin": "message_import",
+      "path": "p02/sources/team-export.json",
+      "content_sha256": "15471f763cd4269ef2bb7d488160428ffec0f342aa2a5105d424460e8b44a669",
+      "export_index": 2
+    },
+    {
+      "document_id": "doc_notices_validation",
+      "version_id": "ver_notices_validation_1",
+      "source_key": "notices_validation",
+      "title": "Notices cutover verification ticket",
+      "department": "Engineering",
+      "owner": "Identity Platform",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "ticket_import",
+      "path": "p02/sources/team-export.json",
+      "content_sha256": "56bac9e702c994bd062e8de5b76fc7963cc7c35b9ed97f2e7a516c1dff2956db",
+      "export_index": 3
+    },
+    {
+      "document_id": "doc_archive_retention",
+      "version_id": "ver_archive_retention_1",
+      "source_key": "archive_retention",
+      "title": "Audit archive retention ticket",
+      "department": "Finance",
+      "owner": "Billing Operations",
+      "visible_to": [
+        "persona_engineering"
+      ],
+      "status": "active",
+      "origin": "ticket_import",
+      "path": "p02/sources/team-export.json",
+      "content_sha256": "9d3159cf972ac8218bdacb10bc1b6cd2387cd6e8329f60b69d3fe7f24d6104d1",
+      "export_index": 4
+    },
+    {
+      "document_id": "doc_returns_followup",
+      "version_id": "ver_returns_followup_1",
+      "source_key": "returns_followup",
+      "title": "Returns Desk escalation template",
+      "department": "Support",
+      "owner": "Billing Support",
+      "visible_to": [
+        "persona_engineering",
+        "persona_support"
+      ],
+      "status": "active",
+      "origin": "message_import",
+      "path": "p02/sources/team-export.json",
+      "content_sha256": "1ef514e888d719603338980fde014a314199c2878d50a45a266850305b49fb58",
+      "export_index": 5
+    }
+  ],
+  "evidence": {
+    "ev_auth_migration_decision": {
+      "version_id": "ver_auth_migration_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 9,
+        "start_char": 164,
+        "end_char": 255
+      },
+      "quote": "The Production Auth API will stop issuing legacy session tokens during the\nplanned cutover."
+    },
+    "ev_auth_migration_sandbox": {
+      "version_id": "ver_auth_migration_1",
+      "locator": {
+        "start_line": 10,
+        "end_line": 11,
+        "start_char": 361,
+        "end_char": 447
+      },
+      "quote": "The Sandbox Auth API keeps its\nlegacy token flow for test accounts during this change."
+    },
+    "ev_ordering_dependency": {
+      "version_id": "ver_ordering_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 9,
+        "start_char": 134,
+        "end_char": 270
+      },
+      "quote": "In production, the Ordering service requests a legacy session token directly\nfrom the Production Auth API before it confirms a checkout."
+    },
+    "ev_ordering_owner": {
+      "version_id": "ver_ordering_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 96,
+        "end_char": 132
+      },
+      "quote": "- **Owner** - Checkout (Engineering)"
+    },
+    "ev_invoicing_dependency": {
+      "version_id": "ver_invoicing_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 9,
+        "start_char": 134,
+        "end_char": 273
+      },
+      "quote": "In production, the Invoicing service requests a legacy session token\ndirectly from the Production Auth API before it serves invoice status."
+    },
+    "ev_invoicing_owner": {
+      "version_id": "ver_invoicing_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 90,
+        "end_char": 132
+      },
+      "quote": "- **Owner** - Billing Operations (Finance)"
+    },
+    "ev_support_dependency": {
+      "version_id": "ver_support_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 9,
+        "start_char": 141,
+        "end_char": 277
+      },
+      "quote": "When an agent opens invoice status in the production Support Console, the\nconsole gets the status from the production Invoicing service."
+    },
+    "ev_support_owner": {
+      "version_id": "ver_support_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 100,
+        "end_char": 139
+      },
+      "quote": "- **Owner** - Billing Support (Support)"
+    },
+    "ev_sandbox_dependency": {
+      "version_id": "ver_sandbox_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 9,
+        "start_char": 139,
+        "end_char": 254
+      },
+      "quote": "During checkout rehearsals, the sandbox Ordering service requests a legacy\nsession token from the Sandbox Auth API."
+    },
+    "ev_policy_a_lifetime": {
+      "version_id": "ver_policy_a_1",
+      "locator": {
+        "start_line": 3,
+        "end_line": 3,
+        "start_char": 28,
+        "end_char": 87
+      },
+      "quote": "The production legacy session token lifetime is 30 minutes."
+    },
+    "ev_policy_b_lifetime": {
+      "version_id": "ver_policy_b_1",
+      "locator": {
+        "start_line": 3,
+        "end_line": 3,
+        "start_char": 28,
+        "end_char": 87
+      },
+      "quote": "The production legacy session token lifetime is 60 minutes."
+    },
+    "ev_sandbox_policy_passage": {
+      "version_id": "ver_sandbox_policy_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 130,
+        "end_char": 186
+      },
+      "quote": "The sandbox legacy session token lifetime is 90 minutes."
+    },
+    "ev_sandbox_policy_owner_v1": {
+      "version_id": "ver_sandbox_policy_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 83,
+        "end_char": 128
+      },
+      "quote": "- **Owner** - Identity Platform (Engineering)"
+    },
+    "ev_checkout_retry_a_passage": {
+      "version_id": "ver_checkout_retry_a_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 123,
+        "end_char": 182
+      },
+      "quote": "The production Ordering checkout retry window is 2 minutes."
+    },
+    "ev_checkout_retry_a_owner_v1": {
+      "version_id": "ver_checkout_retry_a_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 85,
+        "end_char": 121
+      },
+      "quote": "- **Owner** - Checkout (Engineering)"
+    },
+    "ev_checkout_retry_b_passage": {
+      "version_id": "ver_checkout_retry_b_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 129,
+        "end_char": 188
+      },
+      "quote": "The production Ordering checkout retry window is 5 minutes."
+    },
+    "ev_checkout_retry_b_owner_v1": {
+      "version_id": "ver_checkout_retry_b_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 91,
+        "end_char": 127
+      },
+      "quote": "- **Owner** - Checkout (Engineering)"
+    },
+    "ev_invoice_cap_a_passage": {
+      "version_id": "ver_invoice_cap_a_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 145,
+        "end_char": 204
+      },
+      "quote": "Production Invoicing permits 100 invoice lookups per batch."
+    },
+    "ev_invoice_cap_a_owner_v1": {
+      "version_id": "ver_invoice_cap_a_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 101,
+        "end_char": 143
+      },
+      "quote": "- **Owner** - Billing Operations (Finance)"
+    },
+    "ev_invoice_cap_b_passage": {
+      "version_id": "ver_invoice_cap_b_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 145,
+        "end_char": 204
+      },
+      "quote": "Production Invoicing permits 150 invoice lookups per batch."
+    },
+    "ev_invoice_cap_b_owner_v1": {
+      "version_id": "ver_invoice_cap_b_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 101,
+        "end_char": 143
+      },
+      "quote": "- **Owner** - Billing Operations (Finance)"
+    },
+    "ev_refund_window_a_passage": {
+      "version_id": "ver_refund_window_a_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 147,
+        "end_char": 199
+      },
+      "quote": "The production refund submission window is 48 hours."
+    },
+    "ev_refund_window_a_owner_v1": {
+      "version_id": "ver_refund_window_a_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 103,
+        "end_char": 145
+      },
+      "quote": "- **Owner** - Billing Operations (Finance)"
+    },
+    "ev_refund_window_b_passage": {
+      "version_id": "ver_refund_window_b_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 150,
+        "end_char": 202
+      },
+      "quote": "The production refund submission window is 72 hours."
+    },
+    "ev_refund_window_b_owner_v1": {
+      "version_id": "ver_refund_window_b_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 109,
+        "end_char": 148
+      },
+      "quote": "- **Owner** - Billing Support (Support)"
+    },
+    "ev_approval_autumn_passage": {
+      "version_id": "ver_approval_autumn_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 163,
+        "end_char": 233
+      },
+      "quote": "Production refunds require one approver through November 30, 2026 UTC."
+    },
+    "ev_approval_autumn_owner_v1": {
+      "version_id": "ver_approval_autumn_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 119,
+        "end_char": 161
+      },
+      "quote": "- **Owner** - Billing Operations (Finance)"
+    },
+    "ev_approval_winter_passage": {
+      "version_id": "ver_approval_winter_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 157,
+        "end_char": 224
+      },
+      "quote": "Production refunds require two approvers from December 1, 2026 UTC."
+    },
+    "ev_approval_winter_owner_v1": {
+      "version_id": "ver_approval_winter_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 113,
+        "end_char": 155
+      },
+      "quote": "- **Owner** - Billing Operations (Finance)"
+    },
+    "ev_portal_refresh_a_passage": {
+      "version_id": "ver_portal_refresh_a_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 145,
+        "end_char": 206
+      },
+      "quote": "The production Customer Portal refresh interval is 4 minutes."
+    },
+    "ev_portal_refresh_a_owner_v1": {
+      "version_id": "ver_portal_refresh_a_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 107,
+        "end_char": 143
+      },
+      "quote": "- **Owner** - Checkout (Engineering)"
+    },
+    "ev_portal_refresh_b_passage": {
+      "version_id": "ver_portal_refresh_b_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 142,
+        "end_char": 203
+      },
+      "quote": "The production Customer Portal refresh interval is 4 minutes."
+    },
+    "ev_portal_refresh_b_owner_v1": {
+      "version_id": "ver_portal_refresh_b_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 101,
+        "end_char": 140
+      },
+      "quote": "- **Owner** - Billing Support (Support)"
+    },
+    "ev_receipt_policy_retention_v1": {
+      "version_id": "ver_receipt_policy_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 9,
+        "start_char": 131,
+        "end_char": 282
+      },
+      "quote": "The production Receipts queue holds an undelivered receipt for 14 days.\nProduction Ordering depends on Production Receipts to verify archival delivery."
+    },
+    "ev_receipt_policy_owner_v1": {
+      "version_id": "ver_receipt_policy_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 87,
+        "end_char": 129
+      },
+      "quote": "- **Owner** - Billing Operations (Finance)"
+    },
+    "ev_receipt_policy_archival_dependency": {
+      "version_id": "ver_receipt_policy_1",
+      "locator": {
+        "start_line": 9,
+        "end_line": 9,
+        "start_char": 203,
+        "end_char": 282
+      },
+      "quote": "Production Ordering depends on Production Receipts to verify archival delivery."
+    },
+    "ev_receipt_policy_retention_v2": {
+      "version_id": "ver_receipt_policy_2",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 131,
+        "end_char": 201
+      },
+      "quote": "The production Receipts queue holds an undelivered receipt for 7 days."
+    },
+    "ev_receipt_policy_owner_v2": {
+      "version_id": "ver_receipt_policy_2",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 87,
+        "end_char": 129
+      },
+      "quote": "- **Owner** - Billing Operations (Finance)"
+    },
+    "ev_checkout_cutover_passage": {
+      "version_id": "ver_checkout_cutover_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 133,
+        "end_char": 197
+      },
+      "quote": "Review this cutover checklist by November 19, 2026 at 10:00 UTC."
+    },
+    "ev_checkout_cutover_owner_v1": {
+      "version_id": "ver_checkout_cutover_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 95,
+        "end_char": 131
+      },
+      "quote": "- **Owner** - Checkout (Engineering)"
+    },
+    "ev_cycle_ledger_passage": {
+      "version_id": "ver_cycle_ledger_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 129,
+        "end_char": 228
+      },
+      "quote": "Production Ledger depends on Production Finance Export to consume finalized batch acknowledgements."
+    },
+    "ev_cycle_ledger_owner_v1": {
+      "version_id": "ver_cycle_ledger_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 85,
+        "end_char": 127
+      },
+      "quote": "- **Owner** - Billing Operations (Finance)"
+    },
+    "ev_cycle_sync_passage": {
+      "version_id": "ver_cycle_sync_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 139,
+        "end_char": 223
+      },
+      "quote": "Production Settlement Sync depends on Production Ledger for settled payment entries."
+    },
+    "ev_cycle_sync_owner_v1": {
+      "version_id": "ver_cycle_sync_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 95,
+        "end_char": 137
+      },
+      "quote": "- **Owner** - Billing Operations (Finance)"
+    },
+    "ev_cycle_export_passage": {
+      "version_id": "ver_cycle_export_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 131,
+        "end_char": 222
+      },
+      "quote": "Production Finance Export depends on Production Settlement Sync for reconciled settlements."
+    },
+    "ev_cycle_export_owner_v1": {
+      "version_id": "ver_cycle_export_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 87,
+        "end_char": 129
+      },
+      "quote": "- **Owner** - Billing Operations (Finance)"
+    },
+    "ev_audit_passage": {
+      "version_id": "ver_audit_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 129,
+        "end_char": 208
+      },
+      "quote": "Production Audit Feed depends on Production Finance Export for ledger evidence."
+    },
+    "ev_audit_owner_v1": {
+      "version_id": "ver_audit_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 85,
+        "end_char": 127
+      },
+      "quote": "- **Owner** - Billing Operations (Finance)"
+    },
+    "ev_audit_archive_passage": {
+      "version_id": "ver_audit_archive_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 137,
+        "end_char": 217
+      },
+      "quote": "Production Audit Archive depends on Production Audit Feed for monthly snapshots."
+    },
+    "ev_audit_archive_owner_v1": {
+      "version_id": "ver_audit_archive_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 93,
+        "end_char": 135
+      },
+      "quote": "- **Owner** - Billing Operations (Finance)"
+    },
+    "ev_portal_passage": {
+      "version_id": "ver_portal_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 135,
+        "end_char": 228
+      },
+      "quote": "Production Customer Portal depends on Production Notices for customer-facing service notices."
+    },
+    "ev_portal_owner_v1": {
+      "version_id": "ver_portal_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 97,
+        "end_char": 133
+      },
+      "quote": "- **Owner** - Checkout (Engineering)"
+    },
+    "ev_status_passage": {
+      "version_id": "ver_status_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 146,
+        "end_char": 237
+      },
+      "quote": "Production Status Page depends on Production Customer Portal for displayed service notices."
+    },
+    "ev_status_owner_v1": {
+      "version_id": "ver_status_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 105,
+        "end_char": 144
+      },
+      "quote": "- **Owner** - Billing Support (Support)"
+    },
+    "ev_returns_passage": {
+      "version_id": "ver_returns_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 130,
+        "end_char": 234
+      },
+      "quote": "Production Returns Desk depends on Production Refund Policy to decide whether a return can be submitted."
+    },
+    "ev_returns_owner_v1": {
+      "version_id": "ver_returns_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 89,
+        "end_char": 128
+      },
+      "quote": "- **Owner** - Billing Support (Support)"
+    },
+    "ev_notice_owner_passage": {
+      "version_id": "ver_notice_owner_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 140,
+        "end_char": 182
+      },
+      "quote": "Identity Platform owns Production Notices."
+    },
+    "ev_notice_owner_owner_v1": {
+      "version_id": "ver_notice_owner_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 93,
+        "end_char": 138
+      },
+      "quote": "- **Owner** - Identity Platform (Engineering)"
+    },
+    "ev_status_owner_passage": {
+      "version_id": "ver_status_owner_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 140,
+        "end_char": 184
+      },
+      "quote": "Billing Support owns Production Status Page."
+    },
+    "ev_status_owner_owner_v1": {
+      "version_id": "ver_status_owner_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 99,
+        "end_char": 138
+      },
+      "quote": "- **Owner** - Billing Support (Support)"
+    },
+    "ev_refund_maintainer_passage": {
+      "version_id": "ver_refund_maintainer_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 137,
+        "end_char": 191
+      },
+      "quote": "Billing Operations maintains Production Refund Policy."
+    },
+    "ev_refund_maintainer_owner_v1": {
+      "version_id": "ver_refund_maintainer_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 93,
+        "end_char": 135
+      },
+      "quote": "- **Owner** - Billing Operations (Finance)"
+    },
+    "ev_checkout_project_passage": {
+      "version_id": "ver_checkout_project_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 133,
+        "end_char": 195
+      },
+      "quote": "Production Ordering is part of the Checkout Migration project."
+    },
+    "ev_checkout_project_owner_v1": {
+      "version_id": "ver_checkout_project_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 95,
+        "end_char": 131
+      },
+      "quote": "- **Owner** - Checkout (Engineering)"
+    },
+    "ev_incident_guide_passage": {
+      "version_id": "ver_incident_guide_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 134,
+        "end_char": 195
+      },
+      "quote": "The Incident Desk Guide documents the Production Status Page."
+    },
+    "ev_incident_guide_owner_v1": {
+      "version_id": "ver_incident_guide_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 93,
+        "end_char": 132
+      },
+      "quote": "- **Owner** - Billing Support (Support)"
+    },
+    "ev_portal_receipts_candidate_passage": {
+      "version_id": "ver_portal_receipts_candidate_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 135,
+        "end_char": 238
+      },
+      "quote": "The proposed Production Customer Portal receipt widget would depend on Production Receipts if approved."
+    },
+    "ev_portal_receipts_candidate_owner_v1": {
+      "version_id": "ver_portal_receipts_candidate_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 97,
+        "end_char": 133
+      },
+      "quote": "- **Owner** - Checkout (Engineering)"
+    },
+    "ev_notices_receipts_rejected_passage": {
+      "version_id": "ver_notices_receipts_rejected_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 154,
+        "end_char": 251
+      },
+      "quote": "The rejected design would have made Production Notices depend on Production Receipts for mailing."
+    },
+    "ev_notices_receipts_rejected_owner_v1": {
+      "version_id": "ver_notices_receipts_rejected_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 107,
+        "end_char": 152
+      },
+      "quote": "- **Owner** - Identity Platform (Engineering)"
+    },
+    "ev_portal_queue_passage": {
+      "version_id": "ver_portal_queue_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 144,
+        "end_char": 232
+      },
+      "quote": "If the production portal reports a notice rendering error, route the ticket to Checkout."
+    },
+    "ev_portal_queue_owner_v1": {
+      "version_id": "ver_portal_queue_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 103,
+        "end_char": 142
+      },
+      "quote": "- **Owner** - Billing Support (Support)"
+    },
+    "ev_ledger_codes_passage": {
+      "version_id": "ver_ledger_codes_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 141,
+        "end_char": 231
+      },
+      "quote": "The production Ledger queues any unmatched settlement under reconciliation marker LGR-204."
+    },
+    "ev_ledger_codes_owner_v1": {
+      "version_id": "ver_ledger_codes_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 97,
+        "end_char": 139
+      },
+      "quote": "- **Owner** - Billing Operations (Finance)"
+    },
+    "ev_support_queue_passage": {
+      "version_id": "ver_support_queue_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 136,
+        "end_char": 205
+      },
+      "quote": "Production invoice status escalations enter the Billing Triage queue."
+    },
+    "ev_support_queue_owner_v1": {
+      "version_id": "ver_support_queue_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 95,
+        "end_char": 134
+      },
+      "quote": "- **Owner** - Billing Support (Support)"
+    },
+    "ev_finance_schedule_passage": {
+      "version_id": "ver_finance_schedule_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 133,
+        "end_char": 195
+      },
+      "quote": "Production Finance Export first runs at 03:00 UTC on weekdays."
+    },
+    "ev_finance_schedule_owner_v1": {
+      "version_id": "ver_finance_schedule_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 89,
+        "end_char": 131
+      },
+      "quote": "- **Owner** - Billing Operations (Finance)"
+    },
+    "ev_ordering_dedupe_passage": {
+      "version_id": "ver_ordering_dedupe_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 131,
+        "end_char": 217
+      },
+      "quote": "Production Ordering reuses the original confirmation for a duplicate checkout request."
+    },
+    "ev_ordering_dedupe_owner_v1": {
+      "version_id": "ver_ordering_dedupe_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 93,
+        "end_char": 129
+      },
+      "quote": "- **Owner** - Checkout (Engineering)"
+    },
+    "ev_sandbox_aliases_passage": {
+      "version_id": "ver_sandbox_aliases_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 157,
+        "end_char": 280
+      },
+      "quote": "Support notes use the alias Ordering for both Production Ordering and Sandbox Ordering; the environment distinguishes them."
+    },
+    "ev_sandbox_aliases_owner_v1": {
+      "version_id": "ver_sandbox_aliases_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 119,
+        "end_char": 155
+      },
+      "quote": "- **Owner** - Checkout (Engineering)"
+    },
+    "ev_checkout_status_passage": {
+      "version_id": "ver_checkout_status_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 127,
+        "end_char": 239
+      },
+      "quote": "Production Ordering cutover rehearsal requires a sample successful checkout and a sample rejected session token."
+    },
+    "ev_checkout_status_owner_v1": {
+      "version_id": "ver_checkout_status_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 89,
+        "end_char": 125
+      },
+      "quote": "- **Owner** - Checkout (Engineering)"
+    },
+    "ev_invoice_notice_passage": {
+      "version_id": "ver_invoice_notice_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 157,
+        "end_char": 248
+      },
+      "quote": "For production invoice lookup failures, Billing Operations uses the Finance Response queue."
+    },
+    "ev_invoice_notice_owner_v1": {
+      "version_id": "ver_invoice_notice_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 113,
+        "end_char": 155
+      },
+      "quote": "- **Owner** - Billing Operations (Finance)"
+    },
+    "ev_settlement_owner_passage": {
+      "version_id": "ver_settlement_owner_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 137,
+        "end_char": 188
+      },
+      "quote": "Billing Operations owns Production Settlement Sync."
+    },
+    "ev_settlement_owner_owner_v1": {
+      "version_id": "ver_settlement_owner_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 93,
+        "end_char": 135
+      },
+      "quote": "- **Owner** - Billing Operations (Finance)"
+    },
+    "ev_archive_owner_passage": {
+      "version_id": "ver_archive_owner_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 133,
+        "end_char": 182
+      },
+      "quote": "Billing Operations owns Production Audit Archive."
+    },
+    "ev_archive_owner_owner_v1": {
+      "version_id": "ver_archive_owner_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 89,
+        "end_char": 131
+      },
+      "quote": "- **Owner** - Billing Operations (Finance)"
+    },
+    "ev_returns_owner_passage": {
+      "version_id": "ver_returns_owner_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 128,
+        "end_char": 173
+      },
+      "quote": "Billing Support owns Production Returns Desk."
+    },
+    "ev_returns_owner_owner_v1": {
+      "version_id": "ver_returns_owner_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 87,
+        "end_char": 126
+      },
+      "quote": "- **Owner** - Billing Support (Support)"
+    },
+    "ev_sandbox_owner_passage": {
+      "version_id": "ver_sandbox_owner_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 133,
+        "end_char": 164
+      },
+      "quote": "Checkout owns Sandbox Ordering."
+    },
+    "ev_sandbox_owner_owner_v1": {
+      "version_id": "ver_sandbox_owner_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 95,
+        "end_char": 131
+      },
+      "quote": "- **Owner** - Checkout (Engineering)"
+    },
+    "ev_portal_project_passage": {
+      "version_id": "ver_portal_project_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 133,
+        "end_char": 207
+      },
+      "quote": "Production Customer Portal is part of the Customer Communications project."
+    },
+    "ev_portal_project_owner_v1": {
+      "version_id": "ver_portal_project_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 95,
+        "end_char": 131
+      },
+      "quote": "- **Owner** - Checkout (Engineering)"
+    },
+    "ev_notice_health_passage": {
+      "version_id": "ver_notice_health_1",
+      "locator": {
+        "start_line": 8,
+        "end_line": 8,
+        "start_char": 134,
+        "end_char": 225
+      },
+      "quote": "A missing production notice displays the plain text message No service notice is available."
+    },
+    "ev_notice_health_owner_v1": {
+      "version_id": "ver_notice_health_1",
+      "locator": {
+        "start_line": 6,
+        "end_line": 6,
+        "start_char": 87,
+        "end_char": 132
+      },
+      "quote": "- **Owner** - Identity Platform (Engineering)"
+    },
+    "ev_billing_replay_passage": {
+      "version_id": "ver_billing_replay_1",
+      "locator": {
+        "start_line": 3,
+        "end_line": 3,
+        "start_char": 94,
+        "end_char": 161
+      },
+      "quote": "Use the Settlement Review queue to request a Finance Export replay."
+    },
+    "ev_support_template_passage": {
+      "version_id": "ver_support_template_1",
+      "locator": {
+        "start_line": 3,
+        "end_line": 3,
+        "start_char": 100,
+        "end_char": 206
+      },
+      "quote": "If invoice status is unavailable, tell the customer that Support will follow up after Billing verifies it."
+    },
+    "ev_billing_access_passage": {
+      "version_id": "ver_billing_access_1",
+      "locator": {
+        "start_line": 3,
+        "end_line": 3,
+        "start_char": 94,
+        "end_char": 170
+      },
+      "quote": "The production Ledger incident handoff uses the internal queue FinOps Cedar."
+    },
+    "ev_notices_validation_passage": {
+      "version_id": "ver_notices_validation_1",
+      "locator": {
+        "start_line": 3,
+        "end_line": 3,
+        "start_char": 108,
+        "end_char": 221
+      },
+      "quote": "Verify that a production customer notice remains visible on the Status Page after refreshing the Customer Portal."
+    },
+    "ev_archive_retention_passage": {
+      "version_id": "ver_archive_retention_1",
+      "locator": {
+        "start_line": 3,
+        "end_line": 3,
+        "start_char": 100,
+        "end_char": 165
+      },
+      "quote": "Production Audit Archive retains monthly snapshots for 18 months."
+    },
+    "ev_returns_followup_passage": {
+      "version_id": "ver_returns_followup_1",
+      "locator": {
+        "start_line": 3,
+        "end_line": 3,
+        "start_char": 99,
+        "end_char": 196
+      },
+      "quote": "When a production return is outside the refund window, send the case to the Billing Triage queue."
+    }
+  },
+  "entities": {
+    "ent_prod_auth": {
+      "name": "Production Auth API",
+      "kind": "system",
+      "environment": "production",
+      "aliases": [
+        "Auth API"
+      ]
+    },
+    "ent_prod_ordering": {
+      "name": "Ordering",
+      "kind": "system",
+      "environment": "production",
+      "aliases": [
+        "Ordering"
+      ]
+    },
+    "ent_prod_invoicing": {
+      "name": "Invoicing",
+      "kind": "system",
+      "environment": "production",
+      "aliases": []
+    },
+    "ent_prod_support_console": {
+      "name": "Support Console",
+      "kind": "system",
+      "environment": "production",
+      "aliases": []
+    },
+    "ent_sandbox_auth": {
+      "name": "Sandbox Auth API",
+      "kind": "system",
+      "environment": "sandbox",
+      "aliases": [
+        "Auth API"
+      ]
+    },
+    "ent_sandbox_ordering": {
+      "name": "Sandbox Ordering",
+      "kind": "system",
+      "environment": "sandbox",
+      "aliases": [
+        "Ordering"
+      ]
+    },
+    "ent_prod_ledger": {
+      "name": "Production Ledger",
+      "kind": "system",
+      "environment": "production",
+      "aliases": []
+    },
+    "ent_prod_settlement_sync": {
+      "name": "Production Settlement Sync",
+      "kind": "system",
+      "environment": "production",
+      "aliases": []
+    },
+    "ent_prod_finance_export": {
+      "name": "Production Finance Export",
+      "kind": "system",
+      "environment": "production",
+      "aliases": []
+    },
+    "ent_prod_audit_feed": {
+      "name": "Production Audit Feed",
+      "kind": "system",
+      "environment": "production",
+      "aliases": []
+    },
+    "ent_prod_audit_archive": {
+      "name": "Production Audit Archive",
+      "kind": "system",
+      "environment": "production",
+      "aliases": []
+    },
+    "ent_prod_notices": {
+      "name": "Production Notices",
+      "kind": "system",
+      "environment": "production",
+      "aliases": []
+    },
+    "ent_prod_portal": {
+      "name": "Production Customer Portal",
+      "kind": "system",
+      "environment": "production",
+      "aliases": []
+    },
+    "ent_prod_status": {
+      "name": "Production Status Page",
+      "kind": "system",
+      "environment": "production",
+      "aliases": []
+    },
+    "ent_prod_returns": {
+      "name": "Production Returns Desk",
+      "kind": "system",
+      "environment": "production",
+      "aliases": []
+    },
+    "ent_prod_refund_policy": {
+      "name": "Production Refund Policy",
+      "kind": "system",
+      "environment": "production",
+      "aliases": []
+    },
+    "ent_prod_receipts": {
+      "name": "Production Receipts",
+      "kind": "system",
+      "environment": "production",
+      "aliases": []
+    },
+    "ent_checkout": {
+      "name": "Checkout",
+      "kind": "team",
+      "environment": null,
+      "aliases": []
+    },
+    "ent_billing_operations": {
+      "name": "Billing Operations",
+      "kind": "team",
+      "environment": null,
+      "aliases": []
+    },
+    "ent_billing_support": {
+      "name": "Billing Support",
+      "kind": "team",
+      "environment": null,
+      "aliases": []
+    },
+    "ent_identity_platform": {
+      "name": "Identity Platform",
+      "kind": "team",
+      "environment": null,
+      "aliases": []
+    },
+    "ent_checkout_migration": {
+      "name": "Checkout Migration",
+      "kind": "project",
+      "environment": null,
+      "aliases": []
+    },
+    "ent_customer_communications": {
+      "name": "Customer Communications",
+      "kind": "project",
+      "environment": null,
+      "aliases": []
+    },
+    "ent_incident_desk_guide": {
+      "name": "Incident Desk Guide",
+      "kind": "document",
+      "environment": null,
+      "aliases": []
+    }
+  },
+  "edges": {
+    "edge_ordering": {
+      "from_entity_id": "ent_prod_ordering",
+      "relation": "depends_on",
+      "to_entity_id": "ent_prod_auth",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "accepted",
+      "evidence_ids": [
+        "ev_ordering_dependency"
+      ]
+    },
+    "edge_invoicing": {
+      "from_entity_id": "ent_prod_invoicing",
+      "relation": "depends_on",
+      "to_entity_id": "ent_prod_auth",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "accepted",
+      "evidence_ids": [
+        "ev_invoicing_dependency"
+      ]
+    },
+    "edge_support": {
+      "from_entity_id": "ent_prod_support_console",
+      "relation": "depends_on",
+      "to_entity_id": "ent_prod_invoicing",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "accepted",
+      "evidence_ids": [
+        "ev_support_dependency"
+      ]
+    },
+    "edge_sandbox_ordering": {
+      "from_entity_id": "ent_sandbox_ordering",
+      "relation": "depends_on",
+      "to_entity_id": "ent_sandbox_auth",
+      "scope": {
+        "environment": "sandbox",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "accepted",
+      "evidence_ids": [
+        "ev_sandbox_dependency"
+      ]
+    },
+    "edge_ledger_ack": {
+      "from_entity_id": "ent_prod_ledger",
+      "relation": "depends_on",
+      "to_entity_id": "ent_prod_finance_export",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "accepted",
+      "evidence_ids": [
+        "ev_cycle_ledger_passage"
+      ]
+    },
+    "edge_settlement_entries": {
+      "from_entity_id": "ent_prod_settlement_sync",
+      "relation": "depends_on",
+      "to_entity_id": "ent_prod_ledger",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "accepted",
+      "evidence_ids": [
+        "ev_cycle_sync_passage"
+      ]
+    },
+    "edge_export_settlement": {
+      "from_entity_id": "ent_prod_finance_export",
+      "relation": "depends_on",
+      "to_entity_id": "ent_prod_settlement_sync",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "accepted",
+      "evidence_ids": [
+        "ev_cycle_export_passage"
+      ]
+    },
+    "edge_audit_feed": {
+      "from_entity_id": "ent_prod_audit_feed",
+      "relation": "depends_on",
+      "to_entity_id": "ent_prod_finance_export",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "accepted",
+      "evidence_ids": [
+        "ev_audit_passage"
+      ]
+    },
+    "edge_audit_archive": {
+      "from_entity_id": "ent_prod_audit_archive",
+      "relation": "depends_on",
+      "to_entity_id": "ent_prod_audit_feed",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "accepted",
+      "evidence_ids": [
+        "ev_audit_archive_passage"
+      ]
+    },
+    "edge_portal_notices": {
+      "from_entity_id": "ent_prod_portal",
+      "relation": "depends_on",
+      "to_entity_id": "ent_prod_notices",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "accepted",
+      "evidence_ids": [
+        "ev_portal_passage"
+      ]
+    },
+    "edge_status_portal": {
+      "from_entity_id": "ent_prod_status",
+      "relation": "depends_on",
+      "to_entity_id": "ent_prod_portal",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "accepted",
+      "evidence_ids": [
+        "ev_status_passage"
+      ]
+    },
+    "edge_returns_policy": {
+      "from_entity_id": "ent_prod_returns",
+      "relation": "depends_on",
+      "to_entity_id": "ent_prod_refund_policy",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "accepted",
+      "evidence_ids": [
+        "ev_returns_passage"
+      ]
+    },
+    "edge_ordering_owner": {
+      "from_entity_id": "ent_prod_ordering",
+      "relation": "owned_by",
+      "to_entity_id": "ent_checkout",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "accepted",
+      "evidence_ids": [
+        "ev_ordering_owner"
+      ]
+    },
+    "edge_invoicing_owner": {
+      "from_entity_id": "ent_prod_invoicing",
+      "relation": "owned_by",
+      "to_entity_id": "ent_billing_operations",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "accepted",
+      "evidence_ids": [
+        "ev_invoicing_owner"
+      ]
+    },
+    "edge_console_owner": {
+      "from_entity_id": "ent_prod_support_console",
+      "relation": "owned_by",
+      "to_entity_id": "ent_billing_support",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "accepted",
+      "evidence_ids": [
+        "ev_support_owner"
+      ]
+    },
+    "edge_notice_owner": {
+      "from_entity_id": "ent_prod_notices",
+      "relation": "owned_by",
+      "to_entity_id": "ent_identity_platform",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "accepted",
+      "evidence_ids": [
+        "ev_notice_owner_passage"
+      ]
+    },
+    "edge_status_owner": {
+      "from_entity_id": "ent_prod_status",
+      "relation": "owned_by",
+      "to_entity_id": "ent_billing_support",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "accepted",
+      "evidence_ids": [
+        "ev_status_owner_passage"
+      ]
+    },
+    "edge_refund_maintainer": {
+      "from_entity_id": "ent_prod_refund_policy",
+      "relation": "maintained_by",
+      "to_entity_id": "ent_billing_operations",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "accepted",
+      "evidence_ids": [
+        "ev_refund_maintainer_passage"
+      ]
+    },
+    "edge_ordering_project": {
+      "from_entity_id": "ent_prod_ordering",
+      "relation": "part_of",
+      "to_entity_id": "ent_checkout_migration",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "accepted",
+      "evidence_ids": [
+        "ev_checkout_project_passage"
+      ]
+    },
+    "edge_guide_status": {
+      "from_entity_id": "ent_incident_desk_guide",
+      "relation": "documents",
+      "to_entity_id": "ent_prod_status",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "accepted",
+      "evidence_ids": [
+        "ev_incident_guide_passage"
+      ]
+    },
+    "edge_portal_receipts_candidate": {
+      "from_entity_id": "ent_prod_portal",
+      "relation": "depends_on",
+      "to_entity_id": "ent_prod_receipts",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "open",
+      "evidence_ids": [
+        "ev_portal_receipts_candidate_passage"
+      ]
+    },
+    "edge_notices_receipts_rejected": {
+      "from_entity_id": "ent_prod_notices",
+      "relation": "depends_on",
+      "to_entity_id": "ent_prod_receipts",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "rejected",
+      "evidence_ids": [
+        "ev_notices_receipts_rejected_passage"
+      ]
+    },
+    "edge_settlement_owner": {
+      "from_entity_id": "ent_prod_settlement_sync",
+      "relation": "owned_by",
+      "to_entity_id": "ent_billing_operations",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "accepted",
+      "evidence_ids": [
+        "ev_settlement_owner_passage"
+      ]
+    },
+    "edge_archive_owner": {
+      "from_entity_id": "ent_prod_audit_archive",
+      "relation": "owned_by",
+      "to_entity_id": "ent_billing_operations",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "accepted",
+      "evidence_ids": [
+        "ev_archive_owner_passage"
+      ]
+    },
+    "edge_returns_owner": {
+      "from_entity_id": "ent_prod_returns",
+      "relation": "owned_by",
+      "to_entity_id": "ent_billing_support",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "accepted",
+      "evidence_ids": [
+        "ev_returns_owner_passage"
+      ]
+    },
+    "edge_sandbox_owner": {
+      "from_entity_id": "ent_sandbox_ordering",
+      "relation": "owned_by",
+      "to_entity_id": "ent_checkout",
+      "scope": {
+        "environment": "sandbox",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "accepted",
+      "evidence_ids": [
+        "ev_sandbox_owner_passage"
+      ]
+    },
+    "edge_old_ordering_receipts": {
+      "from_entity_id": "ent_prod_ordering",
+      "relation": "depends_on",
+      "to_entity_id": "ent_prod_receipts",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "accepted",
+      "evidence_ids": [
+        "ev_receipt_policy_archival_dependency"
+      ]
+    },
+    "edge_portal_project": {
+      "from_entity_id": "ent_prod_portal",
+      "relation": "part_of",
+      "to_entity_id": "ent_customer_communications",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "accepted",
+      "evidence_ids": [
+        "ev_portal_project_passage"
+      ]
+    }
+  },
+  "claims": {
+    "lifetime_policy_a": {
+      "subject_entity_id": "ent_prod_auth",
+      "property": "legacy_token_lifetime",
+      "value": "30 minutes",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "evidence_id": "ev_policy_a_lifetime"
+    },
+    "lifetime_policy_b": {
+      "subject_entity_id": "ent_prod_auth",
+      "property": "legacy_token_lifetime",
+      "value": "60 minutes",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "evidence_id": "ev_policy_b_lifetime"
+    },
+    "lifetime_sandbox": {
+      "subject_entity_id": "ent_sandbox_auth",
+      "property": "legacy_token_lifetime",
+      "value": "90 minutes",
+      "scope": {
+        "environment": "sandbox",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "evidence_id": "ev_sandbox_policy_passage"
+    },
+    "checkout_retry_a": {
+      "subject_entity_id": "ent_prod_ordering",
+      "property": "checkout_retry_window",
+      "value": "2 minutes",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "evidence_id": "ev_checkout_retry_a_passage"
+    },
+    "checkout_retry_b": {
+      "subject_entity_id": "ent_prod_ordering",
+      "property": "checkout_retry_window",
+      "value": "5 minutes",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "evidence_id": "ev_checkout_retry_b_passage"
+    },
+    "invoice_cap_a": {
+      "subject_entity_id": "ent_prod_invoicing",
+      "property": "batch_lookup_cap",
+      "value": "100",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "evidence_id": "ev_invoice_cap_a_passage"
+    },
+    "invoice_cap_b": {
+      "subject_entity_id": "ent_prod_invoicing",
+      "property": "batch_lookup_cap",
+      "value": "150",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "evidence_id": "ev_invoice_cap_b_passage"
+    },
+    "refund_window_a": {
+      "subject_entity_id": "ent_prod_refund_policy",
+      "property": "submission_window",
+      "value": "48 hours",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "evidence_id": "ev_refund_window_a_passage"
+    },
+    "refund_window_b": {
+      "subject_entity_id": "ent_prod_refund_policy",
+      "property": "submission_window",
+      "value": "72 hours",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "evidence_id": "ev_refund_window_b_passage"
+    },
+    "approval_autumn": {
+      "subject_entity_id": "ent_prod_refund_policy",
+      "property": "required_approvers",
+      "value": "one",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": "2026-12-01T00:00:00Z"
+      },
+      "evidence_id": "ev_approval_autumn_passage"
+    },
+    "approval_winter": {
+      "subject_entity_id": "ent_prod_refund_policy",
+      "property": "required_approvers",
+      "value": "two",
+      "scope": {
+        "environment": "production",
+        "effective_from": "2026-12-01T00:00:00Z",
+        "effective_to": null
+      },
+      "evidence_id": "ev_approval_winter_passage"
+    },
+    "portal_refresh_a": {
+      "subject_entity_id": "ent_prod_portal",
+      "property": "refresh_interval",
+      "value": "4 minutes",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "evidence_id": "ev_portal_refresh_a_passage"
+    },
+    "portal_refresh_b": {
+      "subject_entity_id": "ent_prod_portal",
+      "property": "refresh_interval",
+      "value": "4 minutes",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "evidence_id": "ev_portal_refresh_b_passage"
+    },
+    "receipt_retention_old": {
+      "subject_entity_id": "ent_prod_receipts",
+      "property": "retention",
+      "value": "14 days",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "evidence_id": "ev_receipt_policy_retention_v1"
+    },
+    "receipt_retention_current": {
+      "subject_entity_id": "ent_prod_receipts",
+      "property": "retention",
+      "value": "7 days",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "evidence_id": "ev_receipt_policy_retention_v2"
+    }
+  }
+}
