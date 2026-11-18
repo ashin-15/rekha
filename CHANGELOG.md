@@ -4,6 +4,12 @@
 
 ### Added
 
+- P07a added bounded reverse dependency impact paths with active visible
+  evidence, scoped owners, and cutoff reporting. All five P02 development
+  impact cases passed via PostgreSQL-backed HTTP tests.
+- P06 added permission-scoped entity search and typed graphs with
+  exact-version evidence and per-assertion invalidation. All 22 PostgreSQL
+  HTTP tests passed.
 - P05 added source intake, search, cited answers, and exact-version citation
   inspection. Live G1 passed all ten development cases.
 - P04 added permission-scoped full-text and trigram search, direct and
