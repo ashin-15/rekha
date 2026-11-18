@@ -1,20 +1,24 @@
-# Backend startup and ingestion
+# Backend setup and operation
 
-P03 implements OpenAPI 0.1.0 intake and ingestion-job polling. Run the API
-and worker from `services/api` with Python 3.12 or newer, uv, a PostgreSQL
-database, and a private filesystem directory shared by both processes.
-Set `DATABASE_URL` and `SOURCE_STORAGE_DIR` in both process environments.
-Use an absolute storage path if the services start from different directories.
-The application expects process environment variables. Keep the database and
-uploads outside Git and restrict access to the user running these processes.
+The backend implements OpenAPI 0.1.0 intake, job polling, search, cited
+answers, evidence lookup, entity search, graph inspection, and impact
+analysis through P07a. Start the API and ingestion worker from
+`services/api` with Python 3.12 or newer, uv, and PostgreSQL with the
+`pg_trgm` extension available in `public`. The migration role can install
+it if granted permission. Keep database files and uploads outside Git.
+Configure both processes with the same
+`DATABASE_URL` and private `SOURCE_STORAGE_DIR` using process environment
+variables. Use an absolute storage path to share uploads across working
+directories. See [environment settings](../../services/api/.env.example)
+and [migration instructions](../../services/api/migrations/README.md).
 
 Set distinct opaque `AIGNITE_ENGINEERING_CREDENTIAL` and
 `AIGNITE_SUPPORT_CREDENTIAL` values in the API environment. An unset
 credential disables that persona. The API determines the principal and
 workspace from the bearer token. Engineering can ingest. The importer grants
 the Engineering principal access to the documents it creates. Support is
-read-only, and later read routes need explicit grants for any Support-visible
-sources. Job polling requires ownership and at least one currently granted
+read-only and needs explicit document grants to see sources and derived
+evidence. Job polling requires ownership and at least one currently granted
 source. The worker runs with trusted storage and database access.
 
 ```sh
@@ -32,17 +36,56 @@ uv run --locked python -m p03.worker
 ```
 
 Use `python -m p03.worker --once` through uv to claim at most one job. For a
-manual smoke check, create a synthetic UTF-8 text file, upload it, and poll
-the returned ID with Engineering's credential:
+manual smoke check, upload a synthetic UTF-8 text file and set
+`AIGNITE_SMOKE_JOB_ID` to the returned job ID before polling for completion.
 
 ```sh
+AIGNITE_SMOKE_FILE=$(mktemp /tmp/aignite-smoke.XXXXXX)
+printf '%s\n' 'Production Checkout depends on Production Identity for tokens.' \
+  > "${AIGNITE_SMOKE_FILE}"
+
 curl -fsS http://127.0.0.1:8000/v1/ingestions \
   -H "Authorization: Bearer ${AIGNITE_ENGINEERING_CREDENTIAL}" \
-  -F format=text -F source_key=synthetic-smoke -F file=@/tmp/aignite-smoke.txt
+  -F format=text -F source_key=synthetic-smoke -F "file=@${AIGNITE_SMOKE_FILE}"
 
 curl -fsS "http://127.0.0.1:8000/v1/jobs/${AIGNITE_SMOKE_JOB_ID}" \
   -H "Authorization: Bearer ${AIGNITE_ENGINEERING_CREDENTIAL}"
 ```
+
+## Inspect graph and impact evidence
+
+After ingestion succeeds, find the upstream entity ID using the Engineering
+credential. The API uses opaque IDs. Copy the entity ID from the response
+into `AIGNITE_SMOKE_ENTITY_ID`.
+
+```sh
+curl -fsS --get http://127.0.0.1:8000/v1/entities \
+  -H "Authorization: Bearer ${AIGNITE_ENGINEERING_CREDENTIAL}" \
+  --data-urlencode 'query=Production Identity'
+
+curl -fsS "http://127.0.0.1:8000/v1/entities/${AIGNITE_SMOKE_ENTITY_ID}/graph?depth=1" \
+  -H "Authorization: Bearer ${AIGNITE_ENGINEERING_CREDENTIAL}"
+
+curl -fsS http://127.0.0.1:8000/v1/impact-analyses \
+  -H "Authorization: Bearer ${AIGNITE_ENGINEERING_CREDENTIAL}" \
+  -H 'Content-Type: application/json' \
+  --data @- <<EOF
+{
+  "root_entity_id": "${AIGNITE_SMOKE_ENTITY_ID}",
+  "change": "Rotate tokens",
+  "environment": "production",
+  "as_of": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+}
+EOF
+```
+
+The synthetic impact path goes from Production Identity to Production
+Checkout. Its edge is stored in dependency direction, from Checkout to
+Identity. Retrieve each returned evidence ID with `GET /v1/evidence/{id}`
+under the same session. Graph and impact results depend on current grants and
+active source versions. Impact follows accepted dependencies effective at
+the requested instant. The local graph extractor uses a limited grammar,
+and the analysis describes possible impact from available evidence.
 
 ## Persistence and recovery
 
@@ -67,9 +110,10 @@ curl -fsS "http://127.0.0.1:8000/v1/jobs/${AIGNITE_SMOKE_JOB_ID}" \
   versions. Chunk insertion, activation, and the per-source result commit
   together. Failed replacements preserve the previous active version, and
   an older job finishing late cannot displace a newer active version.
-- P03 publishes LF-normalized text and exact spans. Retrieval indexes,
-  embeddings, cited QA, and the evidence read route are P04 work. The
-  document deletion endpoint and physical cleanup are pending.
+- Keyword search, extractive answers, and graph citations share active
+  evidence resolution. The [retrieval guide](../../services/api/retrieval.md)
+  describes the local baseline and its limits.
 
-[Backend integration tests](../../services/api/tests/README.md) cover the HTTP
-and worker paths. [P04 kickoff](feature-prompts/P04.md) describes the next task.
+The [backend test guide](../../services/api/tests/README.md) covers the HTTP
+and worker paths. [P08a](feature-prompts/P08a.md) adds findings and human
+reviews. Document deletion and physical cleanup remain planned.

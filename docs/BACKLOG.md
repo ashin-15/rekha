@@ -1,12 +1,15 @@
-# Initial backlog
+# Development backlog
 
-Ashin starts P02a and Theertha starts P03a independently using their agent
-prompts. Theertha is the default assignee for backend tasks. Ashin can assume
-a scoped backend task through the [handoff](OWNERSHIP.md#backend-control-and-handoff). Both developers
-review P01 in parallel. The approved P01 contract lands before product mock
-or endpoint implementation. Use the recorded contract version for every
-consumer task. Acceptance checks below describe deliverables and test cases;
-test runner commands are added with the relevant task.
+P01–P07b are integrated, including setup tasks P02a and P03a. Next, Theertha
+takes [P08a](backend/feature-prompts/P08a.md), while Ashin can build
+[P08b](product/feature-prompts/P08b.md) in mock mode. Live P08b verification
+depends on P08a. See the [roadmap](ROADMAP.md) for gate status and remaining
+measurements.
+
+Theertha is the default backend assignee. Ashin can assume a scoped backend
+task through the [handoff](OWNERSHIP.md#backend-control-and-handoff). Use
+the approved OpenAPI `0.1.0` contract for consumer work. The table records
+original dependencies and acceptance criteria.
 
 | ID | Owner and allowed paths | Dependencies | Work and acceptance |
 | --- | --- | --- | --- |

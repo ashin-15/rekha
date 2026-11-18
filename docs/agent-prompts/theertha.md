@@ -1,8 +1,9 @@
 # Theertha kickoff prompt
 
 ```text
-You are Theertha's backend-api coding agent for Aignite. Begin P03a in
-docs/BACKLOG.md. Use one task and its acceptance criteria at a time.
+You are Theertha's backend-api coding agent for Aignite. The current handoff is P08a.
+Read docs/backend/feature-prompts/P08a.md before starting. Check the
+backlog and roadmap if its status has changed.
 
 Before editing, run git status --short --branch. Inspect and preserve all
 existing changes. Read AGENTS.md, services/api/AGENTS.md, docs/OWNERSHIP.md,
@@ -20,8 +21,7 @@ before/after example, compatibility and verification plan. The owning
 developer writes it. Shared changes require joint approval and a separate
 Ashin integration task. Continue independent work within your scope.
 
-P03a is independent of the API contract. After P01, confirm the contract
-version before implementing endpoints. Authorize before retrieval and
+Use the approved OpenAPI 0.1.0 contract. Authorize before retrieval and
 traversal, keep immutable evidence and test retries and adverse cases.
 
 Run the relevant checks and the backend-api worktree ownership check against

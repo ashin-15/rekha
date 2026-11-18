@@ -98,9 +98,12 @@ controls. For actual write prevention, run each agent with a read-only
 repository and Git metadata, writable mounts for approved paths, and separate
 scratch space. Keep tools inside those restrictions and test a denied write.
 
-## Future hosting
+## GitHub hosting
 
-If the team chooses GitHub, configure protected main with no routine bypass,
+The `origin` remote uses GitHub. The repository has no tracked GitHub Actions
+workflows. Remote branch protection settings have not been verified.
+
+Configure protected main with no routine bypass,
 one independent reviewer, and required ownership, relevant package and
 contract checks. Determine lanes from authenticated authors plus branch or
 trusted task metadata. Evaluate a trusted base copy of the guard, review
@@ -109,5 +112,5 @@ pull-request workflows. List both actual developers as reviewer candidates
 in CODEOWNERS to avoid self-review deadlock. CODEOWNERS routes review and can
 support required review, while protected checks can block merges. Local writes
 are governed by filesystem permissions. Verify feature availability for the
-selected plan. No hosting enforcement or CI is active.
+selected plan.
 [Research and GitHub references](research/01-team-ownership.md#primary-sources)

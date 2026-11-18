@@ -6,8 +6,8 @@ PostgreSQL database where the test role can create and drop its own schemas.
 ```sh
 uv sync --locked
 uv run --locked python -m pytest -q
-uv run --locked ruff check main.py p03 p04 tests
-uv run --locked ruff format --check main.py p03 p04 tests
+uv run --locked ruff check .
+uv run --locked ruff format --check .
 ```
 
 Tests create separate schemas and temporary upload directories, start a
@@ -17,7 +17,17 @@ expiry, fencing, retry exhaustion, and out-of-order completion. HTTP results
 are checked against OpenAPI 0.1.0 response schemas. The integration tests
 skip when the test database variable is unset.
 
-P04 coverage includes full-text and typo-tolerant retrieval, exact Unicode
-citations, supersession, access revocation during answering, abstention, and
-backfilling chunks created on the P03 schema. Install the PostgreSQL
-`pg_trgm` extension in `public` or grant the test role permission to install it.
+Install the PostgreSQL `pg_trgm` extension in `public` or grant the test role
+permission to install it.
+
+- Retrieval checks cover full-text and typo-tolerant search, exact Unicode
+  citations, role scoping, abstention, and the ten P02 G1 questions.
+- Graph checks cover backfilling assertions and exact spans, ambiguous
+  aliases, cycles, version replacement, grant revocation, and rejection of
+  one assertion while another still supports the same edge.
+- Impact checks cover all five P02 development scenarios, evidence and
+  owner visibility, effective-date bounds, and traversal limits.
+
+The merged P06/P07a tree passed all 25 tests against disposable PostgreSQL.
+The [browser acceptance guide](../../../tests/e2e/README.md) covers the
+separate live G1 and P07b journeys.

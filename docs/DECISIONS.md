@@ -37,8 +37,9 @@ require a consumer migration plan.
 
 ## Open implementation questions
 
-- Confirm provider/model IDs, token/spend caps, PostgreSQL/pgvector versions,
-  runtime and migration tooling, and local DB/worker startup.
+- Confirm provider/model IDs, token and spend caps, and the deployment
+  PostgreSQL version and pgvector plan. Local PostgreSQL startup,
+  migrations, and worker commands are in the [backend setup](backend/README.md).
 - Confirm time available, demo scenario details, host and deployment target,
   organizer deadline, submission format and reuse rules. Switch to the
   reduced plan if available hours are close to 100 combined.
