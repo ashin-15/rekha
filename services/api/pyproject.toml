@@ -1,9 +1,20 @@
 [project]
 name = "aignite-api"
-version = "0.0.0"
-description = "Aignite API scaffold"
+version = "0.1.0"
+description = "Aignite evidence API"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115,<1",
+    "psycopg[binary]>=3.2,<4",
+    "python-multipart>=0.0.26,<1",
     "uvicorn>=0.34,<1",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28,<1",
+    "jsonschema>=4.23,<5",
+    "pytest>=8,<10",
+    "pyyaml>=6,<7",
+    "ruff>=0.15,<1",
 ]
