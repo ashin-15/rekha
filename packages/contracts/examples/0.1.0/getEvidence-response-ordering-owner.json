@@ -1,0 +1,21 @@
+{
+  "id": "ev_ordering_owner",
+  "chunk_id": "chunk_ordering_1",
+  "source": {
+    "document_id": "doc_ordering",
+    "version_id": "ver_ordering_1",
+    "title": "Ordering checkout dependency",
+    "origin": "markdown_upload",
+    "source_url": null,
+    "source_updated_at": null,
+    "ingested_at": "2026-11-20T10:00:00Z",
+    "content_sha256": "af5f7feb0e7d8c28741d245fc69266a6ec8f90faccb0e0266322f19f1a01caf9"
+  },
+  "locator": {
+    "start_line": 6,
+    "end_line": 6,
+    "start_char": 96,
+    "end_char": 132
+  },
+  "quote": "- **Owner** - Checkout (Engineering)"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "job_ordering_1",
+  "kind": "ingestion",
+  "status": "running",
+  "counts": {
+    "total": 1,
+    "unchanged": 0,
+    "succeeded": 0,
+    "failed": 0
+  },
+  "errors": [],
+  "created_at": "2026-11-20T10:00:00Z",
+  "updated_at": "2026-11-20T10:00:00Z"
+}

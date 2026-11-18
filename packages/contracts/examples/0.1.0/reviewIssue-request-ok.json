@@ -1,0 +1,4 @@
+{
+  "decision": "accept",
+  "reason": "Both production runbooks apply and specify different lifetimes."
+}

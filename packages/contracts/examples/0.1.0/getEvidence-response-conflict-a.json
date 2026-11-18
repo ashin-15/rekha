@@ -1,0 +1,21 @@
+{
+  "id": "ev_policy_a_lifetime",
+  "chunk_id": "chunk_policy_a_1",
+  "source": {
+    "document_id": "doc_policy_a",
+    "version_id": "ver_policy_a_1",
+    "title": "Synthetic token policy A",
+    "origin": "markdown_upload",
+    "source_url": null,
+    "source_updated_at": null,
+    "ingested_at": "2026-11-20T10:00:00Z",
+    "content_sha256": "3ce631e8fe4a575939814719ec75ee550fa2c7316f12bddbbc8ada36be374114"
+  },
+  "locator": {
+    "start_line": 3,
+    "end_line": 3,
+    "start_char": 28,
+    "end_char": 87
+  },
+  "quote": "The production legacy session token lifetime is 30 minutes."
+}

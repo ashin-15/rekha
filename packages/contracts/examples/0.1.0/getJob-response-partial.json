@@ -1,0 +1,20 @@
+{
+  "id": "job_export_1",
+  "kind": "ingestion",
+  "status": "partial_failure",
+  "counts": {
+    "total": 2,
+    "unchanged": 0,
+    "succeeded": 1,
+    "failed": 1
+  },
+  "errors": [
+    {
+      "input_index": 1,
+      "code": "duplicate_source_key",
+      "message": "The source key repeats an earlier record in this file."
+    }
+  ],
+  "created_at": "2026-11-20T10:00:00Z",
+  "updated_at": "2026-11-20T10:00:01Z"
+}

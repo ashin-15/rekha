@@ -1,0 +1,6 @@
+{
+  "code": "unsupported_format",
+  "message": "The upload format is unsupported.",
+  "request_id": "req_example_415",
+  "details": []
+}

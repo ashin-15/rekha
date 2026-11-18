@@ -1,0 +1,158 @@
+{
+  "root_entity_id": "ent_prod_auth",
+  "environment": "production",
+  "as_of": "2026-11-20T10:00:00Z",
+  "entities": [
+    {
+      "id": "ent_prod_auth",
+      "name": "Production Auth API",
+      "kind": "system",
+      "environment": "production",
+      "aliases": [
+        "Auth API"
+      ]
+    },
+    {
+      "id": "ent_prod_ordering",
+      "name": "Ordering",
+      "kind": "system",
+      "environment": "production",
+      "aliases": []
+    },
+    {
+      "id": "ent_prod_invoicing",
+      "name": "Invoicing",
+      "kind": "system",
+      "environment": "production",
+      "aliases": []
+    },
+    {
+      "id": "ent_prod_support_console",
+      "name": "Support Console",
+      "kind": "system",
+      "environment": "production",
+      "aliases": []
+    },
+    {
+      "id": "ent_checkout",
+      "name": "Checkout",
+      "kind": "team",
+      "environment": null,
+      "aliases": []
+    },
+    {
+      "id": "ent_billing_operations",
+      "name": "Billing Operations",
+      "kind": "team",
+      "environment": null,
+      "aliases": []
+    },
+    {
+      "id": "ent_billing_support",
+      "name": "Billing Support",
+      "kind": "team",
+      "environment": null,
+      "aliases": []
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge_ordering",
+      "from_entity_id": "ent_prod_ordering",
+      "relation": "depends_on",
+      "to_entity_id": "ent_prod_auth",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "accepted",
+      "evidence_ids": [
+        "ev_ordering_dependency"
+      ]
+    },
+    {
+      "id": "edge_invoicing",
+      "from_entity_id": "ent_prod_invoicing",
+      "relation": "depends_on",
+      "to_entity_id": "ent_prod_auth",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "accepted",
+      "evidence_ids": [
+        "ev_invoicing_dependency"
+      ]
+    },
+    {
+      "id": "edge_support",
+      "from_entity_id": "ent_prod_support_console",
+      "relation": "depends_on",
+      "to_entity_id": "ent_prod_invoicing",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "accepted",
+      "evidence_ids": [
+        "ev_support_dependency"
+      ]
+    }
+  ],
+  "paths": [
+    {
+      "entity_ids": [
+        "ent_prod_auth",
+        "ent_prod_ordering"
+      ],
+      "edge_ids": [
+        "edge_ordering"
+      ]
+    },
+    {
+      "entity_ids": [
+        "ent_prod_auth",
+        "ent_prod_invoicing",
+        "ent_prod_support_console"
+      ],
+      "edge_ids": [
+        "edge_invoicing",
+        "edge_support"
+      ]
+    }
+  ],
+  "owners": [
+    {
+      "entity_id": "ent_prod_ordering",
+      "owner_entity_id": "ent_checkout",
+      "evidence_ids": [
+        "ev_ordering_owner"
+      ]
+    },
+    {
+      "entity_id": "ent_prod_invoicing",
+      "owner_entity_id": "ent_billing_operations",
+      "evidence_ids": [
+        "ev_invoicing_owner"
+      ]
+    },
+    {
+      "entity_id": "ent_prod_support_console",
+      "owner_entity_id": "ent_billing_support",
+      "evidence_ids": [
+        "ev_support_owner"
+      ]
+    }
+  ],
+  "limits": {
+    "max_depth": 3,
+    "max_nodes": 100,
+    "max_paths": 10,
+    "truncated": false,
+    "cutoff_reasons": []
+  },
+  "caveat": "Documented dependencies identify possible impact from available evidence."
+}

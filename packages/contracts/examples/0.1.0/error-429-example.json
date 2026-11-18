@@ -1,0 +1,6 @@
+{
+  "code": "rate_limited",
+  "message": "Too many requests. Try again later.",
+  "request_id": "req_example_429",
+  "details": []
+}

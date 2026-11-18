@@ -1,0 +1,6 @@
+{
+  "code": "invalid_request",
+  "message": "The request is malformed.",
+  "request_id": "req_example_400",
+  "details": []
+}

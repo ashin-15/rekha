@@ -1,0 +1,21 @@
+{
+  "id": "ev_sandbox_dependency",
+  "chunk_id": "chunk_sandbox_1",
+  "source": {
+    "document_id": "doc_sandbox",
+    "version_id": "ver_sandbox_1",
+    "title": "Sandbox checkout rehearsal",
+    "origin": "markdown_upload",
+    "source_url": null,
+    "source_updated_at": null,
+    "ingested_at": "2026-11-20T10:00:00Z",
+    "content_sha256": "a4dfec17e17e9652e142db72e440d11b09741f0f99345f2ada89e07662d9139f"
+  },
+  "locator": {
+    "start_line": 8,
+    "end_line": 9,
+    "start_char": 139,
+    "end_char": 254
+  },
+  "quote": "During checkout rehearsals, the sandbox Ordering service requests a legacy\nsession token from the Sandbox Auth API."
+}

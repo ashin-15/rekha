@@ -1,0 +1,6 @@
+{
+  "code": "not_found",
+  "message": "The requested resource was not found.",
+  "request_id": "req_example_404",
+  "details": []
+}

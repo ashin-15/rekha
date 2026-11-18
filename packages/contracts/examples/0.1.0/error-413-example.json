@@ -1,0 +1,6 @@
+{
+  "code": "too_large",
+  "message": "The upload exceeds the file size limit.",
+  "request_id": "req_example_413",
+  "details": []
+}

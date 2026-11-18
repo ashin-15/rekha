@@ -1,0 +1,6 @@
+{
+  "code": "conflict",
+  "message": "The resource state changed. Refresh and try again.",
+  "request_id": "req_example_409",
+  "details": []
+}

@@ -1,0 +1,5 @@
+{
+  "format": "markdown",
+  "source_key": "ordering",
+  "file": "# Ordering checkout dependency\n\n**Synthetic fixture**\n\n- **Source** - Ordering checkout runbook\n- **Owner** - Checkout (Engineering)\n\nIn production, the Ordering service requests a legacy session token directly\nfrom the Production Auth API before it confirms a checkout. If Ordering\ncannot obtain the token, checkout confirmation pauses.\n"
+}

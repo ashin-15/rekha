@@ -4,6 +4,8 @@
 
 ### Added
 
+- P01 froze OpenAPI 0.1.0 for 11 operations and added 47 validated synthetic
+  payloads. Contract checks and generated TypeScript declarations passed.
 - Scaffolded the Next.js web and FastAPI environments, with an OpenAPI
   placeholder, setup instructions, research archive, roadmap and backlog.
 - Added ownership rules for Ashin and Theertha, a local ownership checker,

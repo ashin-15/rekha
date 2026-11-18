@@ -1,0 +1,21 @@
+{
+  "id": "ev_cutover_checklist_review_due",
+  "chunk_id": "chunk_cutover_checklist_1",
+  "source": {
+    "document_id": "doc_cutover_checklist",
+    "version_id": "ver_cutover_checklist_1",
+    "title": "Synthetic cutover checklist",
+    "origin": "markdown_upload",
+    "source_url": null,
+    "source_updated_at": null,
+    "ingested_at": "2026-11-20T10:00:00Z",
+    "content_sha256": "1e0abd2506f4e51dd839c56f0e7fb4e8e448eb2a2eafbdce29c0a6d8cdd8d54e"
+  },
+  "locator": {
+    "start_line": 3,
+    "end_line": 3,
+    "start_char": 31,
+    "end_char": 95
+  },
+  "quote": "Review this cutover checklist by November 19, 2026 at 10:00 UTC."
+}

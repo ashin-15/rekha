@@ -1,0 +1,89 @@
+{
+  "root_entity_id": "ent_prod_auth",
+  "entities": [
+    {
+      "id": "ent_prod_auth",
+      "name": "Production Auth API",
+      "kind": "system",
+      "environment": "production",
+      "aliases": [
+        "Auth API"
+      ]
+    },
+    {
+      "id": "ent_prod_ordering",
+      "name": "Ordering",
+      "kind": "system",
+      "environment": "production",
+      "aliases": []
+    },
+    {
+      "id": "ent_prod_invoicing",
+      "name": "Invoicing",
+      "kind": "system",
+      "environment": "production",
+      "aliases": []
+    },
+    {
+      "id": "ent_prod_support_console",
+      "name": "Support Console",
+      "kind": "system",
+      "environment": "production",
+      "aliases": []
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge_ordering",
+      "from_entity_id": "ent_prod_ordering",
+      "relation": "depends_on",
+      "to_entity_id": "ent_prod_auth",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "accepted",
+      "evidence_ids": [
+        "ev_ordering_dependency"
+      ]
+    },
+    {
+      "id": "edge_invoicing",
+      "from_entity_id": "ent_prod_invoicing",
+      "relation": "depends_on",
+      "to_entity_id": "ent_prod_auth",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "accepted",
+      "evidence_ids": [
+        "ev_invoicing_dependency"
+      ]
+    },
+    {
+      "id": "edge_support",
+      "from_entity_id": "ent_prod_support_console",
+      "relation": "depends_on",
+      "to_entity_id": "ent_prod_invoicing",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "accepted",
+      "evidence_ids": [
+        "ev_support_dependency"
+      ]
+    }
+  ],
+  "limits": {
+    "max_depth": 2,
+    "max_nodes": 100,
+    "max_paths": null,
+    "truncated": false,
+    "cutoff_reasons": []
+  }
+}

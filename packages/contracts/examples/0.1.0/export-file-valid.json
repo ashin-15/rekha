@@ -1,0 +1,13 @@
+{
+  "version": "1",
+  "records": [
+    {
+      "source_key": "synthetic_migration_ticket",
+      "kind": "ticket",
+      "title": "Synthetic cutover rehearsal",
+      "text": "Rehearse the production Auth API cutover with test inputs.",
+      "source_url": "https://tickets.example.com/synthetic-migration",
+      "source_updated_at": "2026-11-20T10:00:00Z"
+    }
+  ]
+}

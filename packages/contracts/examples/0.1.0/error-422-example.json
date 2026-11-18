@@ -1,0 +1,6 @@
+{
+  "code": "unprocessable",
+  "message": "Check the request fields and try again.",
+  "request_id": "req_example_422",
+  "details": []
+}

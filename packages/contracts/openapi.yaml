@@ -1,6 +1,1534 @@
 openapi: 3.1.0
 info:
-  title: Aignite API contract placeholder
-  version: 0.0.0
-  description: P01 draft. No approved product operations.
-paths: {}
+  title: Aignite API
+  version: 0.1.0
+  description: Evidence-backed search, questions, and change impact for the Aignite MVP.
+security:
+  - sessionBearer: []
+paths:
+  /v1/ingestions:
+    post:
+      operationId: createIngestion
+      summary: Queue a source ingestion
+      description: Accept one Markdown/text document or one JSON export file. A valid export envelope
+        can contain rejected records. Return immediate rejections and process the accepted records as
+        a durable job. Identical retries for the same source identity and content reuse the existing version.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/IngestionRequest'
+            examples:
+              markdown:
+                externalValue: ./examples/0.1.0/createIngestion-request-markdown.json
+              export:
+                externalValue: ./examples/0.1.0/createIngestion-request-export.json
+      responses:
+        '202':
+          description: Accepted for background processing.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IngestionAccepted'
+              examples:
+                ok:
+                  externalValue: ./examples/0.1.0/createIngestion-response-ok.json
+                partial:
+                  externalValue: ./examples/0.1.0/createIngestion-response-partial.json
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedFormat'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /v1/jobs/{id}:
+    get:
+      operationId: getJob
+      summary: Read an owned background job
+      description: Return the caller's job while its relevant access is valid. Mask inaccessible jobs
+        and project counts and errors over visible sources only. Initial rejection errors contain input
+        positions and generic messages.
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      responses:
+        '200':
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+              examples:
+                running:
+                  externalValue: ./examples/0.1.0/getJob-response-running.json
+                partial:
+                  externalValue: ./examples/0.1.0/getJob-response-partial.json
+                cleanup:
+                  externalValue: ./examples/0.1.0/getJob-response-cleanup.json
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /v1/search:
+    post:
+      operationId: searchSources
+      summary: Search active authorized source versions
+      description: Rank only evidence visible to the current session. A valid search with no visible matches
+        returns an empty list.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchRequest'
+            examples:
+              ok:
+                externalValue: ./examples/0.1.0/searchSources-request-ok.json
+      responses:
+        '200':
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResult'
+              examples:
+                ok:
+                  externalValue: ./examples/0.1.0/searchSources-response-ok.json
+                empty:
+                  externalValue: ./examples/0.1.0/searchSources-response-empty.json
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /v1/questions:
+    post:
+      operationId: answerQuestion
+      summary: Answer a question with claim-level citations
+      description: Each returned claim must cite evidence in the response. An unsupported question returns
+        a successful abstention with safe wording. Authorization is checked before retrieval and again
+        before response.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuestionRequest'
+            examples:
+              ok:
+                externalValue: ./examples/0.1.0/answerQuestion-request-ok.json
+              unsupported:
+                externalValue: ./examples/0.1.0/answerQuestion-request-unsupported.json
+      responses:
+        '200':
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionResult'
+              examples:
+                answered:
+                  externalValue: ./examples/0.1.0/answerQuestion-response-answered.json
+                abstained:
+                  externalValue: ./examples/0.1.0/answerQuestion-response-abstained.json
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /v1/entities:
+    get:
+      operationId: listEntities
+      summary: List visible entities
+      description: Search entity names and authorized aliases. The cursor is opaque and bound to the current
+        session, filters and permission state. A null next cursor ends the list.
+      parameters:
+        - name: query
+          in: query
+          description: Optional name or alias search.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 1000
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/PageLimit'
+      responses:
+        '200':
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EntityPage'
+              examples:
+                ok:
+                  externalValue: ./examples/0.1.0/listEntities-response-ok.json
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /v1/entities/{id}/graph:
+    get:
+      operationId: getEntityGraph
+      summary: Read a bounded visible neighborhood
+      description: Return the root and connected entities with current supporting evidence. Follow both
+        edge directions in the neighborhood. Return at most 200 edges and report the relevant cutoff if
+        a cap prevents further authorized expansion.
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+        - name: depth
+          in: query
+          description: Maximum hops from the root.
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 3
+            default: 1
+      responses:
+        '200':
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Graph'
+              examples:
+                ok:
+                  externalValue: ./examples/0.1.0/getEntityGraph-response-ok.json
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /v1/impact-analyses:
+    post:
+      operationId: analyzeImpact
+      summary: Trace possible impact from a hypothetical change
+      description: Traverse incoming depends_on edges within the supplied environment and effective time.
+        The root must belong to that environment or be environment-neutral. Return up to 10 simple paths
+        ordered by hop count, shortest first. Path entities are listed in traversal order from the changed
+        root. Edges retain their stored assertion direction. Owners require visible supporting evidence.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImpactRequest'
+            examples:
+              ok:
+                externalValue: ./examples/0.1.0/analyzeImpact-request-ok.json
+      responses:
+        '200':
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImpactAnalysis'
+              examples:
+                ok:
+                  externalValue: ./examples/0.1.0/analyzeImpact-response-ok.json
+                empty:
+                  externalValue: ./examples/0.1.0/analyzeImpact-response-empty.json
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /v1/issues:
+    get:
+      operationId: listIssues
+      summary: List visible candidate findings
+      description: A finding is visible only when all required supporting evidence is visible. A conflict
+        requires both passages, matching subject, property and environment, and overlapping effective
+        periods.
+      parameters:
+        - name: kind
+          in: query
+          description: Filter by finding kind.
+          schema:
+            type: string
+            enum:
+              - conflict
+              - freshness
+              - edge_review
+        - name: status
+          in: query
+          description: Filter by review state.
+          schema:
+            $ref: '#/components/schemas/ReviewStatus'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/PageLimit'
+      responses:
+        '200':
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssuePage'
+              examples:
+                ok:
+                  externalValue: ./examples/0.1.0/listIssues-response-ok.json
+                freshness:
+                  externalValue: ./examples/0.1.0/listIssues-response-freshness.json
+                edge-review:
+                  externalValue: ./examples/0.1.0/listIssues-response-edge-review.json
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /v1/issues/{id}/reviews:
+    post:
+      operationId: reviewIssue
+      summary: Record an issue review
+      description: Review an open issue atomically. The session supplies the reviewer identity. An already
+        reviewed issue returns 409. A visible issue with insufficient action permissions returns 403.
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewRequest'
+            examples:
+              ok:
+                externalValue: ./examples/0.1.0/reviewIssue-request-ok.json
+      responses:
+        '201':
+          description: Review created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+              examples:
+                ok:
+                  externalValue: ./examples/0.1.0/reviewIssue-response-ok.json
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /v1/evidence/{id}:
+    get:
+      operationId: getEvidence
+      summary: Read the exact authorized source passage
+      description: Resolve the immutable source version and locator for the evidence ID. A missing, inaccessible
+        or invalidated citation returns the same 404 response.
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      responses:
+        '200':
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Evidence'
+              examples:
+                ordering:
+                  externalValue: ./examples/0.1.0/getEvidence-response-ordering.json
+                invoicing:
+                  externalValue: ./examples/0.1.0/getEvidence-response-invoicing.json
+                support:
+                  externalValue: ./examples/0.1.0/getEvidence-response-support.json
+                ordering-owner:
+                  externalValue: ./examples/0.1.0/getEvidence-response-ordering-owner.json
+                invoicing-owner:
+                  externalValue: ./examples/0.1.0/getEvidence-response-invoicing-owner.json
+                support-owner:
+                  externalValue: ./examples/0.1.0/getEvidence-response-support-owner.json
+                conflict-a:
+                  externalValue: ./examples/0.1.0/getEvidence-response-conflict-a.json
+                conflict-b:
+                  externalValue: ./examples/0.1.0/getEvidence-response-conflict-b.json
+                freshness:
+                  externalValue: ./examples/0.1.0/getEvidence-response-freshness.json
+                sandbox:
+                  externalValue: ./examples/0.1.0/getEvidence-response-sandbox.json
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /v1/documents/{id}:
+    delete:
+      operationId: deleteDocument
+      summary: Tombstone a visible managed source
+      description: Tombstone the document and invalidate access and derived evidence before returning.
+        The job performs subsequent cleanup. A missing, deleted or invisible document returns the same
+        404 response.
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      responses:
+        '202':
+          description: Accepted for background processing.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobAccepted'
+              examples:
+                ok:
+                  externalValue: ./examples/0.1.0/deleteDocument-response-ok.json
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+components:
+  securitySchemes:
+    sessionBearer:
+      type: http
+      scheme: bearer
+      description: Opaque session credential bound to server-managed demo identity and permissions.
+  parameters:
+    ResourceId:
+      name: id
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/Id'
+    Cursor:
+      name: cursor
+      in: query
+      description: Opaque next_cursor from the prior response.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 1024
+    PageLimit:
+      name: limit
+      in: query
+      description: Maximum visible items to return.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+  responses:
+    InvalidRequest:
+      description: The request is malformed.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            example:
+              externalValue: ./examples/0.1.0/error-400-example.json
+    Unauthenticated:
+      description: A valid session is required.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            example:
+              externalValue: ./examples/0.1.0/error-401-example.json
+      headers:
+        WWW-Authenticate:
+          description: Authentication challenge.
+          schema:
+            type: string
+            const: Bearer
+    Forbidden:
+      description: This action is unavailable to your session.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            example:
+              externalValue: ./examples/0.1.0/error-403-example.json
+    NotFound:
+      description: The requested resource was not found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            example:
+              externalValue: ./examples/0.1.0/error-404-example.json
+    Conflict:
+      description: The resource state changed. Refresh and try again.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            example:
+              externalValue: ./examples/0.1.0/error-409-example.json
+    TooLarge:
+      description: The upload exceeds the file size limit.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            example:
+              externalValue: ./examples/0.1.0/error-413-example.json
+    UnsupportedFormat:
+      description: The upload format is unsupported.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            example:
+              externalValue: ./examples/0.1.0/error-415-example.json
+    Unprocessable:
+      description: Check the request fields and try again.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            example:
+              externalValue: ./examples/0.1.0/error-422-example.json
+    RateLimited:
+      description: Too many requests. Try again later.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            example:
+              externalValue: ./examples/0.1.0/error-429-example.json
+      headers:
+        Retry-After:
+          description: Seconds before retry.
+          schema:
+            type: integer
+            minimum: 1
+    InternalError:
+      description: The request could not be completed.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            example:
+              externalValue: ./examples/0.1.0/error-500-example.json
+    Unavailable:
+      description: The service is temporarily unavailable.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            example:
+              externalValue: ./examples/0.1.0/error-503-example.json
+  schemas:
+    Id:
+      type: string
+      minLength: 1
+      maxLength: 128
+      pattern: ^[A-Za-z0-9_-]+$
+      description: Opaque identifier. Clients compare it as a string.
+    Timestamp:
+      type: string
+      format: date-time
+      pattern: Z$
+      description: UTC timestamp with a Z suffix.
+    Environment:
+      type: string
+      enum:
+        - production
+        - staging
+        - sandbox
+    ErrorCode:
+      type: string
+      enum:
+        - invalid_request
+        - unauthenticated
+        - forbidden
+        - not_found
+        - conflict
+        - too_large
+        - unsupported_format
+        - unprocessable
+        - rate_limited
+        - internal_error
+        - unavailable
+    ErrorDetail:
+      type: object
+      additionalProperties: false
+      required:
+        - field
+        - message
+      properties:
+        field:
+          type: string
+          minLength: 1
+        message:
+          type: string
+          minLength: 1
+    Error:
+      type: object
+      additionalProperties: false
+      required:
+        - code
+        - message
+        - request_id
+        - details
+      properties:
+        code:
+          $ref: '#/components/schemas/ErrorCode'
+        message:
+          type: string
+          minLength: 1
+        request_id:
+          $ref: '#/components/schemas/Id'
+        details:
+          type: array
+          items:
+            $ref: '#/components/schemas/ErrorDetail'
+    IngestionFormat:
+      type: string
+      enum:
+        - markdown
+        - text
+        - export_json
+    IngestionRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - format
+        - file
+      properties:
+        format:
+          $ref: '#/components/schemas/IngestionFormat'
+        file:
+          type: string
+          format: binary
+          description: A UTF-8 file of at most 2 MiB.
+        source_key:
+          $ref: '#/components/schemas/Id'
+          description: Required for Markdown and text. Omit for exports, whose records carry stable source
+            keys.
+      if:
+        properties:
+          format:
+            const: export_json
+      then:
+        not:
+          required:
+            - source_key
+      else:
+        required:
+          - source_key
+    ExportRecord:
+      type: object
+      additionalProperties: false
+      required:
+        - source_key
+        - kind
+        - title
+        - text
+      properties:
+        source_key:
+          $ref: '#/components/schemas/Id'
+        kind:
+          type: string
+          enum:
+            - ticket
+            - message
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        text:
+          type: string
+          minLength: 1
+          maxLength: 100000
+        source_url:
+          $ref: '#/components/schemas/SourceUrl'
+        source_updated_at:
+          $ref: '#/components/schemas/Timestamp'
+    ExportFile:
+      type: object
+      additionalProperties: false
+      required:
+        - version
+        - records
+      properties:
+        version:
+          const: '1'
+          type: string
+        records:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExportRecord'
+          minItems: 1
+          maxItems: 50
+    SourceUrl:
+      type:
+        - string
+        - 'null'
+      format: uri
+      pattern: ^https?://
+      description: Original HTTP(S) source link, if present.
+    SourceFailure:
+      type: object
+      additionalProperties: false
+      required:
+        - input_index
+        - code
+        - message
+      properties:
+        input_index:
+          type: integer
+          minimum: 0
+          description: Zero-based record index in the submitted file. A single text source uses zero.
+        code:
+          type: string
+          enum:
+            - invalid_source
+            - duplicate_source_key
+            - unsupported_source
+            - indexing_failed
+        message:
+          type: string
+          minLength: 1
+    JobAccepted:
+      type: object
+      additionalProperties: false
+      required:
+        - job_id
+      properties:
+        job_id:
+          $ref: '#/components/schemas/Id'
+    IngestionAccepted:
+      type: object
+      additionalProperties: false
+      required:
+        - job_id
+        - rejected_sources
+      properties:
+        job_id:
+          $ref: '#/components/schemas/Id'
+        rejected_sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/SourceFailure'
+    JobCounts:
+      type: object
+      additionalProperties: false
+      required:
+        - total
+        - unchanged
+        - succeeded
+        - failed
+      properties:
+        total:
+          type: integer
+          minimum: 0
+        unchanged:
+          type: integer
+          minimum: 0
+        succeeded:
+          type: integer
+          minimum: 0
+        failed:
+          type: integer
+          minimum: 0
+    Job:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - kind
+        - status
+        - counts
+        - errors
+        - created_at
+        - updated_at
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        kind:
+          type: string
+          enum:
+            - ingestion
+            - deletion
+        status:
+          type: string
+          enum:
+            - queued
+            - running
+            - succeeded
+            - partial_failure
+            - failed
+        counts:
+          $ref: '#/components/schemas/JobCounts'
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/SourceFailure'
+        created_at:
+          $ref: '#/components/schemas/Timestamp'
+        updated_at:
+          $ref: '#/components/schemas/Timestamp'
+    Source:
+      type: object
+      additionalProperties: false
+      required:
+        - document_id
+        - version_id
+        - title
+        - origin
+        - source_url
+        - source_updated_at
+        - ingested_at
+        - content_sha256
+      properties:
+        document_id:
+          $ref: '#/components/schemas/Id'
+        version_id:
+          $ref: '#/components/schemas/Id'
+        title:
+          type: string
+          minLength: 1
+        origin:
+          type: string
+          enum:
+            - markdown_upload
+            - text_upload
+            - ticket_import
+            - message_import
+        source_url:
+          $ref: '#/components/schemas/SourceUrl'
+        source_updated_at:
+          anyOf:
+            - $ref: '#/components/schemas/Timestamp'
+            - type: 'null'
+        ingested_at:
+          $ref: '#/components/schemas/Timestamp'
+        content_sha256:
+          type: string
+          pattern: ^[a-f0-9]{64}$
+    Locator:
+      type: object
+      additionalProperties: false
+      required:
+        - start_line
+        - end_line
+        - start_char
+        - end_char
+      properties:
+        start_line:
+          type: integer
+          minimum: 1
+        end_line:
+          type: integer
+          minimum: 1
+        start_char:
+          type: integer
+          minimum: 0
+        end_char:
+          type: integer
+          minimum: 1
+    Evidence:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - chunk_id
+        - source
+        - locator
+        - quote
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        chunk_id:
+          $ref: '#/components/schemas/Id'
+        source:
+          $ref: '#/components/schemas/Source'
+        locator:
+          $ref: '#/components/schemas/Locator'
+        quote:
+          type: string
+          minLength: 1
+    SearchRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - query
+      properties:
+        query:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 20
+          default: 10
+    SearchHit:
+      type: object
+      additionalProperties: false
+      required:
+        - rank
+        - evidence
+      properties:
+        rank:
+          type: integer
+          minimum: 1
+        evidence:
+          $ref: '#/components/schemas/Evidence'
+    SearchResult:
+      type: object
+      additionalProperties: false
+      required:
+        - hits
+      properties:
+        hits:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchHit'
+          maxItems: 20
+    QuestionRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - question
+      properties:
+        question:
+          type: string
+          minLength: 1
+          maxLength: 1000
+    AnswerClaim:
+      type: object
+      additionalProperties: false
+      required:
+        - text
+        - evidence_ids
+      properties:
+        text:
+          type: string
+          minLength: 1
+        evidence_ids:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+          minItems: 1
+          uniqueItems: true
+    Answered:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - claims
+        - evidence
+        - duration_ms
+      properties:
+        status:
+          type: string
+          const: answered
+        claims:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnswerClaim'
+          minItems: 1
+          maxItems: 8
+        evidence:
+          type: array
+          items:
+            $ref: '#/components/schemas/Evidence'
+          minItems: 1
+          maxItems: 8
+        duration_ms:
+          type: integer
+          minimum: 0
+    Abstained:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - reason
+        - message
+        - duration_ms
+      properties:
+        status:
+          type: string
+          const: abstained
+        reason:
+          type: string
+          enum:
+            - insufficient_evidence
+            - conflicting_evidence
+            - scope_required
+        message:
+          type: string
+          minLength: 1
+        duration_ms:
+          type: integer
+          minimum: 0
+    QuestionResult:
+      oneOf:
+        - $ref: '#/components/schemas/Answered'
+        - $ref: '#/components/schemas/Abstained'
+    Entity:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - kind
+        - environment
+        - aliases
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        name:
+          type: string
+          minLength: 1
+        kind:
+          type: string
+          enum:
+            - person
+            - team
+            - project
+            - system
+            - process
+            - document
+        environment:
+          anyOf:
+            - $ref: '#/components/schemas/Environment'
+            - type: 'null'
+        aliases:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          uniqueItems: true
+    EntityPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next_cursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Entity'
+          maxItems: 100
+        next_cursor:
+          type:
+            - string
+            - 'null'
+          minLength: 1
+          maxLength: 1024
+    ReviewStatus:
+      type: string
+      enum:
+        - open
+        - accepted
+        - rejected
+    Relation:
+      type: string
+      enum:
+        - depends_on
+        - owned_by
+        - maintained_by
+        - documents
+        - part_of
+    Scope:
+      type: object
+      additionalProperties: false
+      required:
+        - environment
+        - effective_from
+        - effective_to
+      properties:
+        environment:
+          $ref: '#/components/schemas/Environment'
+        effective_from:
+          anyOf:
+            - $ref: '#/components/schemas/Timestamp'
+            - type: 'null'
+        effective_to:
+          anyOf:
+            - $ref: '#/components/schemas/Timestamp'
+            - type: 'null'
+    Edge:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - from_entity_id
+        - relation
+        - to_entity_id
+        - scope
+        - review_status
+        - evidence_ids
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        from_entity_id:
+          $ref: '#/components/schemas/Id'
+        relation:
+          $ref: '#/components/schemas/Relation'
+        to_entity_id:
+          $ref: '#/components/schemas/Id'
+        scope:
+          $ref: '#/components/schemas/Scope'
+        review_status:
+          $ref: '#/components/schemas/ReviewStatus'
+        evidence_ids:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+          minItems: 1
+          uniqueItems: true
+    Limits:
+      type: object
+      additionalProperties: false
+      required:
+        - max_depth
+        - max_nodes
+        - max_paths
+        - truncated
+        - cutoff_reasons
+      properties:
+        max_depth:
+          type: integer
+          minimum: 0
+          maximum: 3
+        max_nodes:
+          type: integer
+          minimum: 1
+          maximum: 100
+        max_paths:
+          type:
+            - integer
+            - 'null'
+          minimum: 1
+          maximum: 10
+        truncated:
+          type: boolean
+        cutoff_reasons:
+          type: array
+          items:
+            type: string
+            enum:
+              - depth
+              - node_limit
+              - edge_limit
+              - path_limit
+              - timeout
+          uniqueItems: true
+    Graph:
+      type: object
+      additionalProperties: false
+      required:
+        - root_entity_id
+        - entities
+        - edges
+        - limits
+      properties:
+        root_entity_id:
+          $ref: '#/components/schemas/Id'
+        entities:
+          type: array
+          items:
+            $ref: '#/components/schemas/Entity'
+          minItems: 1
+          maxItems: 100
+        edges:
+          type: array
+          items:
+            $ref: '#/components/schemas/Edge'
+          maxItems: 200
+        limits:
+          $ref: '#/components/schemas/Limits'
+    ImpactRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - root_entity_id
+        - change
+        - environment
+        - as_of
+      properties:
+        root_entity_id:
+          $ref: '#/components/schemas/Id'
+        change:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        environment:
+          $ref: '#/components/schemas/Environment'
+        as_of:
+          $ref: '#/components/schemas/Timestamp'
+        max_depth:
+          type: integer
+          minimum: 1
+          maximum: 3
+          default: 3
+    ImpactPath:
+      type: object
+      additionalProperties: false
+      required:
+        - entity_ids
+        - edge_ids
+      properties:
+        entity_ids:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+          minItems: 2
+          maxItems: 4
+          uniqueItems: true
+        edge_ids:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+          minItems: 1
+          maxItems: 3
+          uniqueItems: true
+    ImpactOwner:
+      type: object
+      additionalProperties: false
+      required:
+        - entity_id
+        - owner_entity_id
+        - evidence_ids
+      properties:
+        entity_id:
+          $ref: '#/components/schemas/Id'
+        owner_entity_id:
+          $ref: '#/components/schemas/Id'
+        evidence_ids:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+          minItems: 1
+          uniqueItems: true
+    ImpactAnalysis:
+      type: object
+      additionalProperties: false
+      required:
+        - root_entity_id
+        - environment
+        - as_of
+        - entities
+        - edges
+        - paths
+        - owners
+        - limits
+        - caveat
+      properties:
+        root_entity_id:
+          $ref: '#/components/schemas/Id'
+        environment:
+          $ref: '#/components/schemas/Environment'
+        as_of:
+          $ref: '#/components/schemas/Timestamp'
+        entities:
+          type: array
+          items:
+            $ref: '#/components/schemas/Entity'
+          minItems: 1
+          maxItems: 100
+        edges:
+          type: array
+          items:
+            $ref: '#/components/schemas/Edge'
+          maxItems: 200
+        paths:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImpactPath'
+          maxItems: 10
+        owners:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImpactOwner'
+          maxItems: 100
+        limits:
+          $ref: '#/components/schemas/Limits'
+        caveat:
+          type: string
+          minLength: 1
+    IssueClaim:
+      type: object
+      additionalProperties: false
+      required:
+        - subject_entity_id
+        - property
+        - value
+        - scope
+        - evidence_id
+      properties:
+        subject_entity_id:
+          $ref: '#/components/schemas/Id'
+        property:
+          type: string
+          minLength: 1
+        value:
+          type: string
+          minLength: 1
+        scope:
+          $ref: '#/components/schemas/Scope'
+        evidence_id:
+          $ref: '#/components/schemas/Id'
+    ConflictIssue:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - kind
+        - rule_id
+        - message
+        - review_status
+        - detected_at
+        - claims
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        kind:
+          type: string
+          const: conflict
+        rule_id:
+          $ref: '#/components/schemas/Id'
+        message:
+          type: string
+          minLength: 1
+        review_status:
+          $ref: '#/components/schemas/ReviewStatus'
+        detected_at:
+          $ref: '#/components/schemas/Timestamp'
+        claims:
+          type: array
+          items:
+            $ref: '#/components/schemas/IssueClaim'
+          minItems: 2
+          maxItems: 2
+    FreshnessIssue:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - kind
+        - rule_id
+        - message
+        - review_status
+        - detected_at
+        - rule
+        - evidence_ids
+        - review_due_at
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        kind:
+          type: string
+          const: freshness
+        rule_id:
+          $ref: '#/components/schemas/Id'
+        message:
+          type: string
+          minLength: 1
+        review_status:
+          $ref: '#/components/schemas/ReviewStatus'
+        detected_at:
+          $ref: '#/components/schemas/Timestamp'
+        rule:
+          type: string
+          enum:
+            - review_due
+            - superseded
+            - linked_system_changed
+            - owner_confirmed_obsolete
+        evidence_ids:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+          minItems: 1
+          uniqueItems: true
+        review_due_at:
+          anyOf:
+            - $ref: '#/components/schemas/Timestamp'
+            - type: 'null'
+    EdgeReviewIssue:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - kind
+        - rule_id
+        - message
+        - review_status
+        - detected_at
+        - edge
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        kind:
+          type: string
+          const: edge_review
+        rule_id:
+          $ref: '#/components/schemas/Id'
+        message:
+          type: string
+          minLength: 1
+        review_status:
+          $ref: '#/components/schemas/ReviewStatus'
+        detected_at:
+          $ref: '#/components/schemas/Timestamp'
+        edge:
+          $ref: '#/components/schemas/Edge'
+    Issue:
+      oneOf:
+        - $ref: '#/components/schemas/ConflictIssue'
+        - $ref: '#/components/schemas/FreshnessIssue'
+        - $ref: '#/components/schemas/EdgeReviewIssue'
+    IssuePage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next_cursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Issue'
+          maxItems: 100
+        next_cursor:
+          type:
+            - string
+            - 'null'
+          minLength: 1
+          maxLength: 1024
+    ReviewRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - decision
+        - reason
+      properties:
+        decision:
+          type: string
+          enum:
+            - accept
+            - reject
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 1000
+    Review:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - issue_id
+        - reviewer_id
+        - decision
+        - reason
+        - reviewed_at
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        issue_id:
+          $ref: '#/components/schemas/Id'
+        reviewer_id:
+          $ref: '#/components/schemas/Id'
+        decision:
+          type: string
+          enum:
+            - accept
+            - reject
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        reviewed_at:
+          $ref: '#/components/schemas/Timestamp'

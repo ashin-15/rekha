@@ -1,0 +1,21 @@
+{
+  "id": "ev_support_owner",
+  "chunk_id": "chunk_support_1",
+  "source": {
+    "document_id": "doc_support",
+    "version_id": "ver_support_1",
+    "title": "Support invoice lookup dependency",
+    "origin": "markdown_upload",
+    "source_url": null,
+    "source_updated_at": null,
+    "ingested_at": "2026-11-20T10:00:00Z",
+    "content_sha256": "32e49888723dfff29066d9f6fca3c37207a0da4320d5c768157dac3da4e6d8b0"
+  },
+  "locator": {
+    "start_line": 6,
+    "end_line": 6,
+    "start_char": 100,
+    "end_char": 139
+  },
+  "quote": "- **Owner** - Billing Support (Support)"
+}

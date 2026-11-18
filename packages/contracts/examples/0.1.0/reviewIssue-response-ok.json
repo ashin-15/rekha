@@ -1,0 +1,8 @@
+{
+  "id": "review_legacy_token_lifetime",
+  "issue_id": "issue_legacy_token_lifetime",
+  "reviewer_id": "persona_engineering",
+  "decision": "accept",
+  "reason": "Both production runbooks apply and specify different lifetimes.",
+  "reviewed_at": "2026-11-20T10:00:00Z"
+}

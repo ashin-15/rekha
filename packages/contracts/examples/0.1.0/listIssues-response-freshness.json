@@ -1,0 +1,18 @@
+{
+  "items": [
+    {
+      "id": "issue_checklist_due",
+      "kind": "freshness",
+      "rule_id": "review_due_v1",
+      "message": "The cutover checklist is past its explicit review date.",
+      "review_status": "open",
+      "detected_at": "2026-11-20T10:00:00Z",
+      "rule": "review_due",
+      "review_due_at": "2026-11-19T10:00:00Z",
+      "evidence_ids": [
+        "ev_cutover_checklist_review_due"
+      ]
+    }
+  ],
+  "next_cursor": null
+}

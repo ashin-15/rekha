@@ -1,0 +1,6 @@
+{
+  "code": "unauthenticated",
+  "message": "A valid session is required.",
+  "request_id": "req_example_401",
+  "details": []
+}

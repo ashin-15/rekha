@@ -1,0 +1,6 @@
+{
+  "code": "forbidden",
+  "message": "This action is unavailable to your session.",
+  "request_id": "req_example_403",
+  "details": []
+}

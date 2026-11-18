@@ -1,0 +1,37 @@
+{
+  "items": [
+    {
+      "id": "issue_legacy_token_lifetime",
+      "kind": "conflict",
+      "rule_id": "scope_overlap_v1",
+      "message": "Two applicable production passages give different legacy token lifetimes.",
+      "review_status": "open",
+      "detected_at": "2026-11-20T10:00:00Z",
+      "claims": [
+        {
+          "subject_entity_id": "ent_prod_auth",
+          "property": "legacy_token_lifetime",
+          "value": "30 minutes",
+          "scope": {
+            "environment": "production",
+            "effective_from": null,
+            "effective_to": null
+          },
+          "evidence_id": "ev_policy_a_lifetime"
+        },
+        {
+          "subject_entity_id": "ent_prod_auth",
+          "property": "legacy_token_lifetime",
+          "value": "60 minutes",
+          "scope": {
+            "environment": "production",
+            "effective_from": null,
+            "effective_to": null
+          },
+          "evidence_id": "ev_policy_b_lifetime"
+        }
+      ]
+    }
+  ],
+  "next_cursor": null
+}

@@ -1,0 +1,27 @@
+{
+  "root_entity_id": "ent_prod_auth",
+  "environment": "production",
+  "as_of": "2026-11-20T10:00:00Z",
+  "entities": [
+    {
+      "id": "ent_prod_auth",
+      "name": "Production Auth API",
+      "kind": "system",
+      "environment": "production",
+      "aliases": [
+        "Auth API"
+      ]
+    }
+  ],
+  "edges": [],
+  "paths": [],
+  "owners": [],
+  "limits": {
+    "max_depth": 3,
+    "max_nodes": 100,
+    "max_paths": 10,
+    "truncated": false,
+    "cutoff_reasons": []
+  },
+  "caveat": "No documented path was found within the visible corpus and limits."
+}

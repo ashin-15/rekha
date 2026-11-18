@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "id": "issue_edge_ordering",
+      "kind": "edge_review",
+      "rule_id": "candidate_edge_v1",
+      "message": "Verify the proposed ordering dependency before using it for impact.",
+      "review_status": "open",
+      "detected_at": "2026-11-20T10:00:00Z",
+      "edge": {
+        "id": "edge_ordering",
+        "from_entity_id": "ent_prod_ordering",
+        "relation": "depends_on",
+        "to_entity_id": "ent_prod_auth",
+        "scope": {
+          "environment": "production",
+          "effective_from": null,
+          "effective_to": null
+        },
+        "review_status": "open",
+        "evidence_ids": [
+          "ev_ordering_dependency"
+        ]
+      }
+    }
+  ],
+  "next_cursor": null
+}

@@ -1,0 +1,14 @@
+{
+  "items": [
+    {
+      "id": "ent_prod_auth",
+      "name": "Production Auth API",
+      "kind": "system",
+      "environment": "production",
+      "aliases": [
+        "Auth API"
+      ]
+    }
+  ],
+  "next_cursor": null
+}

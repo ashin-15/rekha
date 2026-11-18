@@ -1,0 +1,6 @@
+{
+  "status": "abstained",
+  "reason": "insufficient_evidence",
+  "message": "The available sources do not establish the fallback token cache expiry.",
+  "duration_ms": 42
+}

@@ -1,0 +1,6 @@
+{
+  "code": "unavailable",
+  "message": "The service is temporarily unavailable.",
+  "request_id": "req_example_503",
+  "details": []
+}

@@ -1,0 +1,21 @@
+{
+  "id": "ev_invoicing_dependency",
+  "chunk_id": "chunk_invoicing_1",
+  "source": {
+    "document_id": "doc_invoicing",
+    "version_id": "ver_invoicing_1",
+    "title": "Invoice lookup dependency",
+    "origin": "markdown_upload",
+    "source_url": null,
+    "source_updated_at": null,
+    "ingested_at": "2026-11-20T10:00:00Z",
+    "content_sha256": "b7f07078ddef47d72ea34c0c59c8e1c8f0a66691dcb3c7f6684293b1c0f8a639"
+  },
+  "locator": {
+    "start_line": 8,
+    "end_line": 9,
+    "start_char": 134,
+    "end_char": 273
+  },
+  "quote": "In production, the Invoicing service requests a legacy session token\ndirectly from the Production Auth API before it serves invoice status."
+}

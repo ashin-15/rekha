@@ -1,0 +1,35 @@
+{
+  "status": "answered",
+  "claims": [
+    {
+      "text": "Ordering obtains a legacy session token from the Production Auth API before confirming checkout.",
+      "evidence_ids": [
+        "ev_ordering_dependency"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev_ordering_dependency",
+      "chunk_id": "chunk_ordering_1",
+      "source": {
+        "document_id": "doc_ordering",
+        "version_id": "ver_ordering_1",
+        "title": "Ordering checkout dependency",
+        "origin": "markdown_upload",
+        "source_url": null,
+        "source_updated_at": null,
+        "ingested_at": "2026-11-20T10:00:00Z",
+        "content_sha256": "af5f7feb0e7d8c28741d245fc69266a6ec8f90faccb0e0266322f19f1a01caf9"
+      },
+      "locator": {
+        "start_line": 8,
+        "end_line": 9,
+        "start_char": 134,
+        "end_char": 270
+      },
+      "quote": "In production, the Ordering service requests a legacy session token directly\nfrom the Production Auth API before it confirms a checkout."
+    }
+  ],
+  "duration_ms": 42
+}

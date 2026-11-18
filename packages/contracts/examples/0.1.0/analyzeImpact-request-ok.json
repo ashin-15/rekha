@@ -1,0 +1,7 @@
+{
+  "root_entity_id": "ent_prod_auth",
+  "change": "Retire legacy session token issuance.",
+  "environment": "production",
+  "as_of": "2026-11-20T10:00:00Z",
+  "max_depth": 3
+}

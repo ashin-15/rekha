@@ -1,0 +1,10 @@
+{
+  "job_id": "job_export_1",
+  "rejected_sources": [
+    {
+      "input_index": 1,
+      "code": "duplicate_source_key",
+      "message": "The source key repeats an earlier record in this file."
+    }
+  ]
+}
