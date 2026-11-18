@@ -4,6 +4,8 @@
 
 ### Added
 
+- P05 added source intake, search, cited answers, and exact-version citation
+  inspection. Live G1 passed all ten development cases.
 - P04 added permission-scoped full-text and trigram search, direct and
   cross-source cited answers, and exact active-version evidence lookup.
   All ten P02 development smoke questions passed via HTTP on PostgreSQL.
