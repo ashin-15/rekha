@@ -4,9 +4,9 @@
 
 ### Added
 
-- P04 added permission-scoped full-text and trigram search, direct cited
-  answers, and exact active-version evidence lookup. Sixteen PostgreSQL-backed
-  HTTP integration tests passed. Cross-source QA remains open.
+- P04 added permission-scoped full-text and trigram search, direct and
+  cross-source cited answers, and exact active-version evidence lookup.
+  All ten P02 development smoke questions passed via HTTP on PostgreSQL.
 - P03 added durable Markdown, text, and JSON export ingestion, retry-safe
   source versions, and permission-scoped job status. Seven PostgreSQL-backed
   HTTP integration tests passed.
