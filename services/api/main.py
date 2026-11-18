@@ -1,3 +1,4 @@
+import json
 import logging
 from collections.abc import AsyncIterator
 from uuid import UUID, uuid4
@@ -7,6 +8,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from psycopg import Error as DatabaseError
 from psycopg import OperationalError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from python_multipart.exceptions import MultipartParseError
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile
@@ -15,6 +17,8 @@ from starlette.formparsers import MultiPartException, MultiPartParser
 from p03.config import Principal, Settings
 from p03.intake import MAX_UPLOAD_BYTES, SOURCE_KEY, IntakeError, parse_upload
 from p03.jobs import queue, read_job
+from p04.evidence import ranked_ids, resolve
+from p04.questions import answer
 
 app = FastAPI(title="Aignite API", version="0.1.0")
 LOGGER = logging.getLogger(__name__)
@@ -55,7 +59,7 @@ async def handle_validation_error(
 @app.exception_handler(DatabaseError)
 @app.exception_handler(OSError)
 async def handle_storage_error(_: Request, error: Exception) -> JSONResponse:
-    LOGGER.error("Ingestion storage failure (%s)", type(error).__name__)
+    LOGGER.error("API storage failure (%s)", type(error).__name__)
     return error_response(
         503 if isinstance(error, (OperationalError, OSError)) else 500
     )
@@ -154,3 +158,78 @@ def get_job(id: str, request: Request) -> dict:
     if job is None:
         raise IntakeError(404)
     return job
+
+
+class SearchRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    query: str = Field(min_length=1, max_length=1000)
+    limit: int = Field(default=10, ge=1, le=20)
+
+
+class QuestionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    question: str = Field(min_length=1, max_length=1000)
+
+
+async def read_json[Model: BaseModel](request: Request, schema: type[Model]) -> Model:
+    if (
+        request.headers.get("content-type", "").split(";", 1)[0].lower().strip()
+        != "application/json"
+    ):
+        raise IntakeError(400)
+    body = bytearray()
+    async for chunk in request.stream():
+        if len(chunk) + len(body) > 16 * 1024:
+            raise IntakeError(422)
+        body.extend(chunk)
+    try:
+        payload = json.loads(body.decode("utf-8"))
+    except (ValueError, RecursionError):
+        raise IntakeError(400) from None
+    try:
+        return schema.model_validate(payload)
+    except ValidationError:
+        raise IntakeError(422) from None
+
+
+@app.post("/v1/search", operation_id="searchSources")
+async def search(request: Request) -> dict:
+    settings = Settings.from_env()
+    principal = session(request, settings)
+    params = await read_json(request, SearchRequest)
+    ids = await run_in_threadpool(ranked_ids, settings, principal, params.query, 40)
+    passages = await run_in_threadpool(resolve, settings, principal, ids)
+    return {
+        "hits": [
+            {"rank": index, "evidence": passage.evidence()}
+            for index, passage in enumerate(passages[: params.limit], start=1)
+        ],
+    }
+
+
+@app.post("/v1/questions", operation_id="answerQuestion")
+async def ask(request: Request) -> dict:
+    settings = Settings.from_env()
+    principal = session(request, settings)
+    params = await read_json(request, QuestionRequest)
+    return await run_in_threadpool(answer, settings, principal, params.question)
+
+
+@app.get("/v1/evidence/{id}", operation_id="getEvidence")
+def get_evidence(id: str, request: Request) -> dict:
+    settings = Settings.from_env()
+    principal = session(request, settings)
+    if not SOURCE_KEY.fullmatch(id):
+        raise IntakeError(422)
+    try:
+        chunk_id = UUID(hex=id.removeprefix("ev_"))
+    except ValueError:
+        raise IntakeError(404) from None
+    if id != f"ev_{chunk_id.hex}":
+        raise IntakeError(404)
+    passages = resolve(settings, principal, [chunk_id])
+    if not passages:
+        raise IntakeError(404)
+    return passages[0].evidence()

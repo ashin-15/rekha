@@ -147,6 +147,13 @@ def _save(
             state = "failed"
             error = "indexing_failed"
         else:
+            conn.execute(
+                """
+                UPDATE source_versions SET canonical_text = %s, indexed_at = clock_timestamp()
+                WHERE id = %s
+                """,
+                (text, row["id"]),
+            )
             with conn.cursor() as cursor:
                 cursor.executemany(
                     """
@@ -156,13 +163,6 @@ def _save(
                     """,
                     [(uuid4(), row["id"], *span) for span in spans],
                 )
-            conn.execute(
-                """
-                UPDATE source_versions SET canonical_text = %s, indexed_at = clock_timestamp()
-                WHERE id = %s
-                """,
-                (text, row["id"]),
-            )
             active = conn.execute(
                 "SELECT ordinal FROM source_versions WHERE id = %s",
                 (document["active_version_id"],),

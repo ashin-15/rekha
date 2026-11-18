@@ -15,20 +15,23 @@ def connect(settings: Settings) -> psycopg.Connection[DictRow]:
 
 
 def migrate(settings: Settings) -> None:
-    migration = Path(__file__).resolve().parents[1] / "migrations" / "001_ingestion.sql"
+    migrations = Path(__file__).resolve().parents[1] / "migrations"
     with connect(settings) as conn:
         conn.execute("SELECT pg_advisory_xact_lock(1601656512)")
         conn.execute(
             "CREATE TABLE IF NOT EXISTS schema_migrations (version text PRIMARY KEY)"
         )
-        if conn.execute(
-            "SELECT 1 FROM schema_migrations WHERE version = %s", (migration.stem,)
-        ).fetchone():
-            return
-        conn.execute(migration.read_text(encoding="utf-8"))
-        conn.execute(
-            "INSERT INTO schema_migrations (version) VALUES (%s)", (migration.stem,)
-        )
+        applied = {
+            row["version"]
+            for row in conn.execute("SELECT version FROM schema_migrations")
+        }
+        for migration in sorted(migrations.glob("[0-9][0-9][0-9]_*.sql")):
+            if migration.stem not in applied:
+                conn.execute(migration.read_text(encoding="utf-8"))
+                conn.execute(
+                    "INSERT INTO schema_migrations (version) VALUES (%s)",
+                    (migration.stem,),
+                )
 
 
 if __name__ == "__main__":

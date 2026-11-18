@@ -1,0 +1,256 @@
+from hashlib import sha256
+from uuid import uuid4
+
+import pytest
+from test_ingestion import (
+    ENGINEERING,
+    SUPPORT,
+    accept,
+    run_worker,
+    safe_error,
+    upload,
+    validate,
+)
+
+from p03.db import connect, migrate
+from p04 import questions
+
+
+def ingest(client, text, key):
+    accept(upload(client, "markdown", text.encode(), key))
+    run_worker()
+
+
+def search(client, query, headers=ENGINEERING, limit=10):
+    response = client.post(
+        "/v1/search", json={"query": query, "limit": limit}, headers=headers
+    )
+    assert response.status_code == 200, response.text
+    data = response.json()
+    validate("SearchResult", data)
+    assert [item["rank"] for item in data["hits"]] == list(
+        range(1, len(data["hits"]) + 1)
+    )
+    return [item["evidence"] for item in data["hits"]]
+
+
+def ask(client, question, headers=ENGINEERING):
+    response = client.post(
+        "/v1/questions", json={"question": question}, headers=headers
+    )
+    assert response.status_code == 200, response.text
+    data = response.json()
+    validate("QuestionResult", data)
+    return data
+
+
+def evidence(client, evidence_id, headers=ENGINEERING):
+    return client.get(f"/v1/evidence/{evidence_id}", headers=headers)
+
+
+def grant_support(settings, key):
+    with connect(settings) as conn:
+        conn.execute(
+            """
+            INSERT INTO document_grants (document_id, principal_id)
+            SELECT id, 'support' FROM documents WHERE workspace = 'demo' AND source_key = %s
+            """,
+            (key,),
+        )
+
+
+def test_exact_cited_unicode_passage_and_replacement(service):
+    _, client = service
+    raw = (
+        "# Synthetic policy 🧪\r\n\r\nThe Receipt delivery window is fourteen days.\r\n"
+    )
+    ingest(client, raw, "receipt")
+    [first] = search(client, "receipt delivery window")
+    answer = ask(client, "What is the Receipt delivery window?")
+    assert answer["status"] == "answered"
+    [claim] = answer["claims"]
+    assert claim == {
+        "text": "The Receipt delivery window is fourteen days.",
+        "evidence_ids": [first["id"]],
+    }
+    assert answer["evidence"] == [first]
+    exact = evidence(client, first["id"])
+    assert exact.status_code == 200
+    validate("Evidence", exact.json())
+    assert exact.json() == first
+    canonical = raw.replace("\r\n", "\n")
+    locator = first["locator"]
+    assert canonical[locator["start_char"] : locator["end_char"]] == first["quote"]
+    assert locator["start_line"] == 1 and locator["end_line"] == 3
+    assert first["source"]["content_sha256"] == sha256(raw.encode()).hexdigest()
+
+    ingest(client, raw.replace("fourteen", "seven"), "receipt")
+    [second] = search(client, "receipt delivery window")
+    assert second["source"]["document_id"] == first["source"]["document_id"]
+    assert second["source"]["version_id"] != first["source"]["version_id"]
+    assert second["id"] != first["id"]
+    assert "fourteen" not in second["quote"]
+    assert ask(client, "What is the Receipt delivery window?")["evidence"] == [second]
+    assert safe_error(evidence(client, first["id"]), 404, "not_found") == safe_error(
+        evidence(client, f"ev_{uuid4().hex}"), 404, "not_found"
+    )
+
+
+def test_stems_and_trigrams_supply_independent_search_matches(service):
+    _, client = service
+    ingest(client, "The optics guide describes the sky.", "optics")
+    ingest(client, "The workflow schedules stewardship reminders.", "schedules")
+    assert search(client, "skies", limit=1)[0]["source"]["title"] == "optics"
+    assert search(client, "stewardshhip", limit=1)[0]["source"]["title"] == "schedules"
+    assert search(client, "zzzzqqqq", limit=1) == []
+
+
+def test_roles_filter_ranking_answers_and_evidence(service):
+    settings, client = service
+    ingest(client, "The Restricted invoice routing code is RUBY-671.", "restricted")
+    ingest(client, "The Support handbook lists ticket escalation hours.", "handbook")
+    grant_support(settings, "handbook")
+    [restricted] = search(client, "RUBY-671")
+    assert search(client, "RUBY-671", headers=SUPPORT) == []
+    assert search(client, "ticket escalation", headers=SUPPORT)
+    assert (
+        ask(client, "What is the Restricted invoice routing code?")["status"]
+        == "answered"
+    )
+    denied = ask(
+        client, "What is the Restricted invoice routing code?", headers=SUPPORT
+    )
+    absent = ask(
+        client, "What is the unrelated quasar calibration value?", headers=SUPPORT
+    )
+    assert {key: value for key, value in denied.items() if key != "duration_ms"} == {
+        key: value for key, value in absent.items() if key != "duration_ms"
+    }
+    assert safe_error(
+        evidence(client, restricted["id"], SUPPORT), 404, "not_found"
+    ) == safe_error(evidence(client, f"ev_{uuid4().hex}", SUPPORT), 404, "not_found")
+
+
+def test_answers_abstain_when_grant_is_revoked_during_extraction(service, monkeypatch):
+    settings, client = service
+    ingest(client, "The Support handbook rotation interval is four weeks.", "handbook")
+    grant_support(settings, "handbook")
+    [allowed] = search(client, "rotation interval", headers=SUPPORT)
+    original = questions._extract
+
+    def revoke_after_extract(question, passages):
+        claim = original(question, passages)
+        assert claim is not None
+        with connect(settings) as conn:
+            conn.execute("DELETE FROM document_grants WHERE principal_id = 'support'")
+        return claim
+
+    monkeypatch.setattr(questions, "_extract", revoke_after_extract)
+    answer = ask(
+        client, "What is the Support handbook rotation interval?", headers=SUPPORT
+    )
+    assert answer["status"] == "abstained"
+    assert answer["reason"] == "insufficient_evidence"
+    assert search(client, "rotation interval", headers=SUPPORT) == []
+    safe_error(evidence(client, allowed["id"], SUPPORT), 404, "not_found")
+
+
+def test_holds_back_unsupported_answers_even_with_related_search_hits(service):
+    _, client = service
+    ingest(
+        client,
+        "The production Auth API issues legacy session tokens before cutover.",
+        "auth",
+    )
+    assert search(client, "production token fallback cache expiry")
+    answer = ask(client, "What is the production token fallback cache expiry?")
+    assert answer["status"] == "abstained"
+    assert answer["reason"] == "insufficient_evidence"
+    assert "evidence" not in answer and "claims" not in answer
+
+
+def test_contract_errors_and_authentication_precede_retrieval(service):
+    _, client = service
+    response = client.post(
+        "/v1/questions", content="{", headers={"Content-Type": "application/json"}
+    )
+    safe_error(response, 401, "unauthenticated")
+    assert response.headers["WWW-Authenticate"] == "Bearer"
+    safe_error(
+        client.post(
+            "/v1/questions",
+            content="{",
+            headers={**ENGINEERING, "Content-Type": "application/json"},
+        ),
+        400,
+        "invalid_request",
+    )
+    safe_error(
+        client.post(
+            "/v1/search", json={"query": "term", "limit": True}, headers=ENGINEERING
+        ),
+        422,
+        "unprocessable",
+    )
+    safe_error(
+        client.post(
+            "/v1/search",
+            json={"query": "term", "workspace": "other"},
+            headers=ENGINEERING,
+        ),
+        422,
+        "unprocessable",
+    )
+    safe_error(evidence(client, "wrong.id"), 422, "unprocessable")
+
+
+@pytest.mark.parametrize("service", ["p03_only"], indirect=True)
+def test_migration_backfills_preexisting_chunks_and_keeps_identifiers(service):
+    settings, client = service
+    ingest(client, "The historical handbook describes indexing.", "old")
+    with connect(settings) as conn:
+        old_id = conn.execute("SELECT id FROM evidence_chunks").fetchone()["id"]
+    migrate(settings)
+    migrate(settings)
+    [result] = search(client, "historical handbook")
+    assert result["chunk_id"] == str(old_id)
+    assert result["quote"] == "The historical handbook describes indexing."
+
+
+def test_compound_questions_require_every_claim_to_be_supported(service):
+    _, client = service
+    ingest(client, "The backup retention window is twelve weeks.", "retention")
+    ingest(client, "The archive recovery code is OCEAN-23.", "recovery")
+    answer = ask(
+        client,
+        "What is the backup retention window and what is the archive recovery code?",
+    )
+    assert answer["status"] == "answered"
+    assert [claim["text"] for claim in answer["claims"]] == [
+        "The backup retention window is twelve weeks.",
+        "The archive recovery code is OCEAN-23.",
+    ]
+    assert len(answer["evidence"]) == 2
+    assert (
+        ask(
+            client,
+            "What is the backup retention window and what is the migration launch date?",
+        )["status"]
+        == "abstained"
+    )
+
+
+def test_competing_named_destinations_cause_abstention(service):
+    _, client = service
+    ingest(
+        client, "Production translation requests enter the Linguistics queue.", "guide"
+    )
+    ingest(
+        client,
+        "Production translation requests enter the Localization queue.",
+        "notice",
+    )
+    assert (
+        ask(client, "Which queue receives production translation requests?")["status"]
+        == "abstained"
+    )
