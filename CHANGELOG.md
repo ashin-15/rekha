@@ -38,5 +38,7 @@
 
 ### Changed
 
+- Require README and relevant project documentation updates before feature
+  handoff.
 - Updated the roadmap with verified progress through P07b, remaining G2
   measurements, and the P08a/P08b handoffs.

@@ -55,6 +55,25 @@ Before committing, retry and wait until the upstream check succeeds. In a
 local-only repository, compare against the agreed local base and report that
 no remote check applies.
 
+## Documentation maintenance
+
+Before handoff, review the root README, affected package READMEs, and the
+documents people use to set up, run, test, or integrate the changed feature.
+Update the relevant sections when behavior, prerequisites, configuration,
+commands, or supported workflows change. Fix stale instructions and links
+within the task scope. Verify changed commands and links where feasible and
+report any verification limits in the handoff.
+
+When work changes the project's status, update the applicable roadmap or
+backlog entries with what has landed, what was verified, and what remains
+open. Keep planned, mock, and live-verified behavior clear. Follow the
+[changelog rule](#commit-and-changelog-rule) when committing.
+
+Keep documentation edits in the approved task lane. If a shared or
+other-owned document needs an update, include the exact path and proposed
+wording in the handoff and use the
+[shared change procedure](docs/OWNERSHIP.md#shared-change-procedure).
+
 ## Commit and changelog rule
 
 Commit only when the requested feature, fix, documentation change, or other
