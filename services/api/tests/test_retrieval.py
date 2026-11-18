@@ -254,3 +254,47 @@ def test_competing_named_destinations_cause_abstention(service):
         ask(client, "Which queue receives production translation requests?")["status"]
         == "abstained"
     )
+
+
+def test_causal_answer_requires_all_links_to_share_the_requested_scope(service):
+    _, client = service
+    ingest(
+        client,
+        "The Staging Identity Hub will stop providing signed credentials during the planned shutdown.",
+        "identity",
+    )
+    ingest(
+        client,
+        "When an operator views task state in the staging Review Console, "
+        "the console reads the state from the staging Requests service.",
+        "review",
+    )
+    dependency = (
+        "In staging, the Requests service retrieves a signed credential from the "
+        "Staging Identity Hub before it returns task state."
+    )
+    ingest(client, dependency.replace("In staging", "In production"), "requests")
+    question = "Why could the Staging Identity Hub shutdown affect the Review Console task view?"
+    assert ask(client, question)["status"] == "abstained"
+
+    ingest(client, dependency, "requests")
+    answer = ask(client, question)
+    assert answer["status"] == "answered"
+    assert len(answer["claims"]) == 3
+    assert len(answer["evidence"]) == 3
+
+
+def test_conditional_route_does_not_answer_a_different_case(service):
+    _, client = service
+    ingest(
+        client,
+        "When the scan summary is available, production scan summary escalations enter the Scanner Support queue.",
+        "routes",
+    )
+    ingest(
+        client,
+        "If scan summary is unavailable, tell the operator that Support will follow up after the scan is verified.",
+        "template",
+    )
+    question = "Which queue receives an unavailable scan summary escalation and what can Support tell the operator?"
+    assert ask(client, question)["status"] == "abstained"

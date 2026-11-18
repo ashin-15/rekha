@@ -10,8 +10,9 @@ succeeds.
   active chunks granted to the caller in the caller's workspace. The API
   rechecks those grants before building the response.
 - `POST /v1/questions` takes `{"question": "..."}`. The local extractive
-  answerer selects verbatim excerpts for direct questions and independently
-  supported clauses, then re-resolves each citation and verifies the claim
+  answerer selects verbatim excerpts for direct questions, supported
+  clauses, and explicit dependency chains, then re-resolves each citation
+  and verifies the claim
   text verbatim before returning it. Unsupported questions return
   `insufficient_evidence` with the same wording regardless of access scope.
 - `GET /v1/evidence/{id}` returns the active version's exact chunk, original
@@ -20,8 +21,11 @@ succeeds.
 
 This implementation uses built-in full text and `pg_trgm` for retrieval.
 Learned embeddings, pgvector, and a structured-output model remain open
-provider and deployment decisions. The local answerer abstains on causal
-inference and paraphrases it cannot verify. The two retrieval signals scan
+provider and deployment decisions. The local answerer follows explicit
+three-passage dependency chains within one environment and pairs a general
+routing rule with a separately cited response instruction for the same
+topic. Other causal patterns and paraphrases can still lead to abstention.
+The two retrieval signals scan
 authorized chunks and fuse up to 40 ranks each, which targets the demo
 corpus. Large-workspace latency has not been measured.
 
@@ -35,9 +39,14 @@ the document grant when it first imports a source.
 
 ## Development smoke result
 
-The ten P02 development smoke questions ran through the live HTTP API
-against the synthetic corpus and its Engineering and Support grants.
-All six direct answers matched the expected passage and source hash. Both
-expected abstentions matched. The answerer also abstained on the two
-cross-source questions. All six displayed citations resolved to identical
-evidence. The status match was 8 of 10. The browser G1 gate remains open.
+All ten P02 development smoke questions matched over HTTP on disposable
+PostgreSQL. The test verifies the exact excerpt and source hash for every
+claim, opens each citation under the asking persona, and confirms that
+Support cannot answer the cutover question when a dependency is restricted.
+Run the test from `services/api` with `AIGNITE_TEST_DATABASE_URL` set.
+
+```sh
+uv run --locked python -m pytest -q tests/test_p04_development.py
+```
+
+This verifies the API path. The P05 browser G1 suite needs a separate run.
