@@ -26,3 +26,42 @@ Before handoff, review committed, staged, unstaged and untracked changes as
 applicable. Report paths, contract version, exact verification commands and
 outcomes, remaining placeholders and cross-scope requests. Commit or push
 only when explicitly instructed. Never add an agent co-author trailer.
+
+## Commit and changelog rule
+
+Commit only when the requested feature, fix, documentation change, or other
+task is complete. Confirm its acceptance criteria, run the relevant checks,
+review the staged diff, and stage only the completed work. Keep in-progress,
+blocked, and unrelated changes out of the commit. Report any verification
+limits in the handoff.
+
+Before committing, record the completed work under **Unreleased** in
+[CHANGELOG.md](CHANGELOG.md). Use a short entry describing the outcome and
+include the backlog ID when there is one. Use one entry for the task even if
+it spans several commits. Explicit authorization to commit is still required.
+
+Ashin's integration lane writes the shared changelog. Product and backend
+agents supply the proposed entry in their handoff and wait for Ashin to
+record it before committing. See the
+[changelog handoff](docs/OWNERSHIP.md#changelog-handoff).
+
+## Feature handoff prompts
+
+After each completed feature, write or refresh one copy-paste kickoff prompt
+for the next actionable feature before closing the task. Also prepare or
+refresh the prompt when asked to get an upcoming feature ready to start.
+Name it `<next-task-id>.md` and include its destination in the task allowlist.
+
+- Product lane: `docs/product/feature-prompts/`.
+- Backend lane, including Ashin during a handoff: `docs/backend/feature-prompts/`.
+- Integration lane: `docs/agent-prompts/feature-prompts/` with the shared
+  approval required for that path.
+
+Include the next task ID and lane, exact writable and read-only paths,
+prerequisites and contract version, relevant files, completed behavior and
+verification, remaining work, acceptance criteria, and verification commands
+or scenarios. Record blockers and any cross-scope requests. Tell the receiving
+agent to inspect Git status, preserve existing changes, and commit or push only
+when explicitly instructed. Link the prompt in the handoff. For a cross-lane
+handoff, save it in the sending lane's directory and state the receiving
+lane's scope. If no feature is agreed next, record that in the handoff.

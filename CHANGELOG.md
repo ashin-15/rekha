@@ -1,0 +1,14 @@
+# Changelog
+
+## Unreleased
+
+### Added
+
+- Scaffolded the Next.js web and FastAPI environments, with an OpenAPI
+  placeholder, setup instructions, research archive, roadmap and backlog.
+- Added ownership rules for Ashin and Theertha, a local ownership checker,
+  and coding-agent kickoff and feature handoff instructions.
+- Added a repository rule to commit only completed, verified work and record
+  it in this changelog before committing.
+- Added a shared skill lockfile and setup instructions so both teammates can
+  install the same four project skills.

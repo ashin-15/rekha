@@ -28,5 +28,9 @@ test runner commands are added with the relevant task.
 
 Integrate one small slice daily with one happy-path and one negative check.
 Report what changed, what now works and what blocks the other owner.
+After each completed feature, link a paste-ready kickoff prompt for the next
+actionable task. Prepare or refresh it when queueing that task for an agent.
+Follow the [feature handoff prompt rules](../AGENTS.md#feature-handoff-prompts)
+for where to save it and what to include.
 Use the [shared change procedure](OWNERSHIP.md#shared-change-procedure) when a
 task needs edits outside its listed paths.

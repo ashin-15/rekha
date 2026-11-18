@@ -59,6 +59,22 @@ against product endpoints. When Ashin takes over a backend task, use the
 - [Decisions and open questions](docs/DECISIONS.md)
 - [Research summary and source reports](docs/RESEARCH.md)
 
+## Shared coding-agent skills
+
+The project lockfile, [skills-lock.json](skills-lock.json), pins the upstream
+revision and content hash of each skill. After cloning, restore the project
+skills from the repository root:
+
+```sh
+npx skills install --frozen-lockfile
+npx skills list
+```
+
+This installs the locked skills into `.agents/skills/` for that checkout.
+Install from a fresh checkout to reproduce the locked set. Git shares the
+lockfile; local agent files and installed copies stay ignored.
+[Skills CLI reference](https://github.com/vercel-labs/skills/blob/main/docs/commands.md)
+
 ## Intended verification
 
 Run the [local ownership checks](docs/OWNERSHIP.md#local-checks) and

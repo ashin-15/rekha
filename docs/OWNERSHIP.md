@@ -10,7 +10,7 @@ file beneath the named directory. Unlisted locations are denied by default.
 | `ashin-product` | Ashin | `apps/web/**`, `fixtures/**`, `tests/e2e/**`, `docs/product/**`, `docs/demo/**` | Web manifest/lockfile, generated web client, synthetic corpus, browser journeys, evaluation report |
 | `backend-api` | Theertha by default, or Ashin after handoff | `services/api/**`, `docs/backend/**` | API, worker, migrations, backend tests and `uv.lock` |
 | `ashin-integration` | Ashin with Theertha's approval | `packages/contracts/**`, `.github/**`, `infra/**`, `scripts/**`, `docs/agent-prompts/**`, `docs/research/**` | OpenAPI, shared examples, CI, orchestration, ownership checker, prompts and research archive |
-| `ashin-integration` | Ashin with Theertha's approval | `AGENTS.md`, `README.md`, `.gitignore`, `.env.example`, `docs/ARCHITECTURE.md`, `docs/BACKLOG.md`, `docs/DECISIONS.md`, `docs/OWNERSHIP.md`, `docs/REQUIREMENTS.md`, `docs/RESEARCH.md`, `docs/ROADMAP.md` | Shared project instructions, defaults and planning |
+| `ashin-integration` | Ashin with Theertha's approval | `AGENTS.md`, `README.md`, `CHANGELOG.md`, `.gitignore`, `.env.example`, `skills-lock.json`, `docs/ARCHITECTURE.md`, `docs/BACKLOG.md`, `docs/DECISIONS.md`, `docs/OWNERSHIP.md`, `docs/REQUIREMENTS.md`, `docs/RESEARCH.md`, `docs/ROADMAP.md` | Shared project instructions, changelog, skill pins, defaults and planning |
 
 Ashin's integration lane requires its own task and approved subset of these
 paths. Preserve the archived research verbatim. Internal package dependency
@@ -59,6 +59,16 @@ Use separate clones, or worktrees on the same machine. Use short-lived
 Review the diff together and integrate one small slice at a time. Reassignment
 requires stopping writers, coordinating existing changes and reviewing updated
 rules before resuming.
+
+## Changelog handoff
+
+Product and backend agents propose an **Unreleased** entry once the task is
+complete. Include the task ID when available, the outcome and the verification
+summary in the handoff. Ashin records the entry in the approved integration
+task and confirms it before the feature author commits. Keep the changelog
+change on the integration branch for lane checks and land it alongside the
+completed work. The [commit rule](../AGENTS.md#commit-and-changelog-rule)
+applies to all lanes. The ownership checker checks paths only.
 
 ## Local checks
 

@@ -11,10 +11,10 @@ PREFIXES = {
     "ashin-integration": ("packages/contracts/", ".github/", "infra/", "scripts/", "docs/agent-prompts/", "docs/research/"),
 }
 INTEGRATION_FILES = frozenset({
-    ".env.example", ".gitignore", "AGENTS.md", "README.md",
+    ".env.example", ".gitignore", "AGENTS.md", "CHANGELOG.md", "README.md",
     "docs/ARCHITECTURE.md", "docs/BACKLOG.md", "docs/DECISIONS.md",
     "docs/OWNERSHIP.md", "docs/REQUIREMENTS.md", "docs/RESEARCH.md",
-    "docs/ROADMAP.md",
+    "docs/ROADMAP.md", "skills-lock.json",
 })
 
 

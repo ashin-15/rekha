@@ -1,4 +1,5 @@
 # Local agent and cloud settings
+# Restore project skills from the shared skills-lock.json.
 /.agents/
 /.codex/
 /.aws/
