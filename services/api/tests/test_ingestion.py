@@ -98,7 +98,7 @@ def test_markdown_retry_preserves_raw_bytes_and_exact_version_spans(service):
             """
             SELECT v.*, d.active_version_id, c.start_char, c.end_char, c.start_line, c.end_line
             FROM documents d JOIN source_versions v ON v.document_id = d.id
-            JOIN evidence_chunks c ON c.version_id = v.id
+            JOIN evidence_chunks c ON c.version_id = v.id AND c.searchable
             """
         ).fetchall()
     [row] = rows

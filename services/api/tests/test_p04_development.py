@@ -16,12 +16,9 @@ FAMILIES = {
 }
 
 
-def test_development_questions_match_exact_passages_and_access_scope(service):
+def seed_development_corpus(service):
     settings, client = service
     manifest = json.loads((P02 / "manifest.json").read_bytes())
-    smoke_ids = set(json.loads((P02 / "checks.json").read_bytes())["g1_smoke_case_ids"])
-    cases = json.loads((P02 / "gold/development.json").read_bytes())["cases"]
-    versions = {record["version_id"]: record for record in manifest["records"]}
     records = sorted(manifest["records"], key=lambda row: row["status"] != "superseded")
     exports = set()
     for row in records:
@@ -48,6 +45,15 @@ def test_development_questions_match_exact_passages_and_access_scope(service):
                     (FAMILIES[row["origin"]], row["source_key"]),
                 )
 
+    return manifest
+
+
+def test_development_questions_match_exact_passages_and_access_scope(service):
+    _, client = service
+    manifest = seed_development_corpus(service)
+    smoke_ids = set(json.loads((P02 / "checks.json").read_bytes())["g1_smoke_case_ids"])
+    cases = json.loads((P02 / "gold/development.json").read_bytes())["cases"]
+    versions = {record["version_id"]: record for record in manifest["records"]}
     checked = set()
     for case in cases:
         if case["id"] not in smoke_ids:

@@ -1,24 +1,34 @@
 import json
 import logging
 from collections.abc import AsyncIterator
+from datetime import datetime
+from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from psycopg import Error as DatabaseError
 from psycopg import OperationalError
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 from python_multipart.exceptions import MultipartParseError
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile
 from starlette.formparsers import MultiPartException, MultiPartParser
 
 from p03.config import Principal, Settings
-from p03.intake import MAX_UPLOAD_BYTES, SOURCE_KEY, IntakeError, parse_upload
+from p03.intake import (
+    MAX_UPLOAD_BYTES,
+    SOURCE_KEY,
+    UTC_TIMESTAMP,
+    IntakeError,
+    parse_upload,
+)
 from p03.jobs import queue, read_job
 from p04.evidence import ranked_ids, resolve
 from p04.questions import answer
+from p06.graph import list_entities, neighborhood
+from p07a.impact import analyze
 
 app = FastAPI(title="Aignite API", version="0.1.0")
 LOGGER = logging.getLogger(__name__)
@@ -233,3 +243,64 @@ def get_evidence(id: str, request: Request) -> dict:
     if not passages:
         raise IntakeError(404)
     return passages[0].evidence()
+
+
+def graph_session(request: Request) -> Principal:
+    return session(request, Settings.from_env())
+
+
+@app.get("/v1/entities", operation_id="listEntities")
+def entities(
+    principal: Annotated[Principal, Depends(graph_session)],
+    query: Annotated[str | None, Query(min_length=1, max_length=1000)] = None,
+    cursor: Annotated[str | None, Query(min_length=1, max_length=1024)] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+) -> dict:
+    return list_entities(Settings.from_env(), principal, query, limit, cursor)
+
+
+@app.get("/v1/entities/{id}/graph", operation_id="getEntityGraph")
+def entity_graph(
+    id: str,
+    principal: Annotated[Principal, Depends(graph_session)],
+    depth: Annotated[int, Query(ge=0, le=3)] = 1,
+) -> dict:
+    if not SOURCE_KEY.fullmatch(id):
+        raise IntakeError(422)
+    return neighborhood(Settings.from_env(), principal, id, depth)
+
+
+class ImpactRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    root_entity_id: str = Field(
+        min_length=1, max_length=128, pattern=r"^[A-Za-z0-9_-]+$"
+    )
+    change: str = Field(min_length=1, max_length=1000)
+    environment: Literal["production", "staging", "sandbox"]
+    as_of: str
+    max_depth: int = Field(default=3, ge=1, le=3)
+
+    @field_validator("as_of")
+    @classmethod
+    def utc_timestamp(cls, value: str) -> str:
+        if not UTC_TIMESTAMP.fullmatch(value):
+            raise ValueError("Expected a UTC timestamp")
+        datetime.fromisoformat(value)
+        return value
+
+
+@app.post("/v1/impact-analyses", operation_id="analyzeImpact")
+async def impact(request: Request) -> dict:
+    settings = Settings.from_env()
+    principal = session(request, settings)
+    params = await read_json(request, ImpactRequest)
+    return await run_in_threadpool(
+        analyze,
+        settings,
+        principal,
+        params.root_entity_id,
+        params.environment,
+        params.as_of,
+        params.max_depth,
+    )

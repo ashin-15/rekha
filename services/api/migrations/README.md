@@ -11,7 +11,11 @@ takes a transaction-scoped advisory lock.
   PostgreSQL `pg_trgm` extension installed in `public`. The migration can
   install the extension if its role has permission. Keep the app and
   migration search paths pointed to the same application schema.
+- Migration 003 backfills typed assertions and aliases from indexed versions.
+  It reuses existing evidence IDs where spans match and keeps extra graph
+  citations out of keyword search ranking. Graph reads evaluate grants and
+  active versions when they construct the response snapshot.
 
-Stop P03 workers before upgrading. Apply the migration, then start the
+Stop ingestion workers before upgrading. Apply the migration, then start the
 updated API and workers together. The updated worker persists canonical text
 before inserting its chunks in the same transaction.

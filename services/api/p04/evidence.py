@@ -13,7 +13,7 @@ from p03.db import connect
 VISIBLE_CHUNKS = """
 SELECT c.id, c.start_char, c.end_char, c.start_line, c.end_line, c.search_terms,
        v.id AS version_id, v.indexed_at, v.title, v.source_updated_at, v.source_url,
-       v.content_hash, v.format, d.id AS document_id, d.family,
+       v.content_hash, v.format, d.id AS document_id, d.family, c.searchable,
        substring(v.canonical_text FROM c.start_char + 1 FOR c.end_char - c.start_char) AS quote
 FROM document_grants g
 JOIN documents d ON d.id = g.document_id
@@ -30,7 +30,7 @@ query AS (
 scores AS MATERIALIZED (
     SELECT id, ts_rank_cd(search_terms, query.terms, 32) AS lexical,
            public.word_similarity(%(phrase)s, quote) AS trigram
-    FROM visible CROSS JOIN query
+    FROM visible CROSS JOIN query WHERE searchable
 ),
 lexical AS (
     SELECT id, row_number() OVER (ORDER BY lexical DESC, id) AS rank
