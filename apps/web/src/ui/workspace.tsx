@@ -6,7 +6,7 @@ import { CREDENTIAL_PATTERN } from "../contract";
 import { EvidenceDialog } from "./evidence-dialog";
 import { Intake } from "./intake";
 import { QueryDesk } from "./query-desk";
-import type { CitationTarget } from "./query-desk";
+import type { CitationTarget } from "./evidence-dialog";
 
 export function Workspace({ mode }: { mode: "mock" | "live" }) {
   const [credential, setCredential] = useState<string>();
@@ -47,7 +47,7 @@ export function Workspace({ mode }: { mode: "mock" | "live" }) {
         {mock && <p className="mock-banner">Synthetic mock results from OpenAPI 0.1.0. Uploads here simulate indexing.</p>}
         {mock || credential ? (
           <div className="workbench">
-            <QueryDesk credential={credential} open={setCitation} />
+            <QueryDesk credential={credential} mock={mock} open={setCitation} />
             <Intake credential={credential} />
           </div>
         ) : (

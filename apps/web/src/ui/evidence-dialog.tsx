@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Evidence } from "../contract";
 import { errorMessage, WorkspaceError, workspaceRequest } from "./api";
-import type { CitationTarget } from "./query-desk";
+export type CitationTarget = { id: string; versionId?: string };
 
 const originLabels: Record<Evidence["source"]["origin"], string> = {
   markdown_upload: "Markdown upload",
@@ -36,7 +36,10 @@ export function EvidenceDialog({ id, versionId, credential, close }: CitationTar
     async function load() {
       try {
         const result = await workspaceRequest<Evidence>(`evidence/${encodeURIComponent(id)}`, credential, controller.signal);
-        if (result.id !== id || result.source?.version_id !== versionId) throw new WorkspaceError(404);
+        // Impact references carry immutable evidence IDs without a separate version ID.
+        if (result.id !== id || !result.source?.version_id || (versionId !== undefined && result.source.version_id !== versionId)) {
+          throw new WorkspaceError(404);
+        }
         if (!controller.signal.aborted) setEvidence(result);
       } catch (error) {
         if (!controller.signal.aborted) setFailure(errorMessage(error));
