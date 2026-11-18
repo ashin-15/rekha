@@ -1,0 +1,349 @@
+{
+  "synthetic": true,
+  "contract_version": "0.1.0",
+  "split": "holdout",
+  "cases": [
+    {
+      "id": "P02-D09",
+      "category": "direct",
+      "persona": "persona_engineering",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "What is the active hold period for undelivered production receipts?"
+      },
+      "expected": {
+        "status": "answered",
+        "claims": [
+          {
+            "text": "The active policy holds undelivered receipts for 7 days.",
+            "evidence_ids": [
+              "ev_receipt_policy_retention_v2"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "P02-D10",
+      "category": "direct",
+      "persona": "persona_engineering",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "At what time was the checkout cutover checklist due for review?"
+      },
+      "expected": {
+        "status": "answered",
+        "claims": [
+          {
+            "text": "It was due November 19, 2026 at 10:00 UTC.",
+            "evidence_ids": [
+              "ev_checkout_cutover_passage"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "P02-D11",
+      "category": "direct",
+      "persona": "persona_engineering",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "What text is displayed when a production notice is missing?"
+      },
+      "expected": {
+        "status": "answered",
+        "claims": [
+          {
+            "text": "The message is No service notice is available.",
+            "evidence_ids": [
+              "ev_notice_health_passage"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "P02-D12",
+      "category": "direct",
+      "persona": "persona_engineering",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "How long does Production Audit Archive retain monthly snapshots?"
+      },
+      "expected": {
+        "status": "answered",
+        "claims": [
+          {
+            "text": "It retains them for 18 months.",
+            "evidence_ids": [
+              "ev_archive_retention_passage"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "P02-X06",
+      "category": "cross_source",
+      "persona": "persona_engineering",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "Who maintains the policy that Production Returns Desk depends on?"
+      },
+      "expected": {
+        "status": "answered",
+        "claims": [
+          {
+            "text": "Returns Desk depends on Production Refund Policy to determine whether a return can be submitted.",
+            "evidence_ids": [
+              "ev_returns_passage"
+            ]
+          },
+          {
+            "text": "Billing Operations maintains the Production Refund Policy.",
+            "evidence_ids": [
+              "ev_refund_maintainer_passage"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "P02-X07",
+      "category": "cross_source",
+      "persona": "persona_engineering",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "How do production and sandbox Auth behavior differ during the cutover, and what still uses the sandbox token?"
+      },
+      "expected": {
+        "status": "answered",
+        "claims": [
+          {
+            "text": "Production Auth API will stop issuing legacy tokens.",
+            "evidence_ids": [
+              "ev_auth_migration_decision"
+            ]
+          },
+          {
+            "text": "Sandbox Auth API keeps legacy tokens for test accounts during the change.",
+            "evidence_ids": [
+              "ev_auth_migration_sandbox"
+            ]
+          },
+          {
+            "text": "Sandbox Ordering requests a legacy token from Sandbox Auth API in rehearsals.",
+            "evidence_ids": [
+              "ev_sandbox_dependency"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "P02-X08",
+      "category": "cross_source",
+      "persona": "persona_engineering",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "What does the archive need from Audit Feed, and how long are the resulting snapshots retained?"
+      },
+      "expected": {
+        "status": "answered",
+        "claims": [
+          {
+            "text": "Production Audit Archive uses Production Audit Feed for monthly snapshots.",
+            "evidence_ids": [
+              "ev_audit_archive_passage"
+            ]
+          },
+          {
+            "text": "Production Audit Archive retains monthly snapshots for 18 months.",
+            "evidence_ids": [
+              "ev_archive_retention_passage"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "P02-I06",
+      "category": "impact",
+      "persona": "persona_support",
+      "operation_id": "analyzeImpact",
+      "request": {
+        "root_entity_id": "ent_prod_auth",
+        "change": "Retire production legacy issuance while signed in as Support.",
+        "environment": "production",
+        "as_of": "2026-11-20T12:00:00Z",
+        "max_depth": 3
+      },
+      "expected": {
+        "reachable_entity_ids": [
+          "ent_prod_ordering"
+        ],
+        "required_paths": [
+          [
+            "ent_prod_auth",
+            "ent_prod_ordering"
+          ]
+        ],
+        "cutoff_reasons": []
+      }
+    },
+    {
+      "id": "P02-I07",
+      "category": "impact",
+      "persona": "persona_engineering",
+      "operation_id": "analyzeImpact",
+      "request": {
+        "root_entity_id": "ent_prod_portal",
+        "change": "Change how the portal publishes service notices.",
+        "environment": "production",
+        "as_of": "2026-11-20T12:00:00Z",
+        "max_depth": 3
+      },
+      "expected": {
+        "reachable_entity_ids": [
+          "ent_prod_status"
+        ],
+        "required_paths": [
+          [
+            "ent_prod_portal",
+            "ent_prod_status"
+          ]
+        ],
+        "cutoff_reasons": []
+      }
+    },
+    {
+      "id": "P02-I08",
+      "category": "impact",
+      "persona": "persona_engineering",
+      "operation_id": "analyzeImpact",
+      "request": {
+        "root_entity_id": "ent_prod_receipts",
+        "change": "Adjust undelivered receipt retention.",
+        "environment": "production",
+        "as_of": "2026-11-20T12:00:00Z",
+        "max_depth": 3
+      },
+      "expected": {
+        "reachable_entity_ids": [],
+        "required_paths": [],
+        "cutoff_reasons": []
+      }
+    },
+    {
+      "id": "P02-H04",
+      "category": "documentation_health",
+      "persona": "persona_engineering",
+      "operation_id": "listIssues",
+      "request": {
+        "kind": "conflict",
+        "status": "open"
+      },
+      "expected": {
+        "conflict": true,
+        "reason": "active_values_disagree"
+      },
+      "context": {
+        "claim_pair": [
+          "refund_window_a",
+          "refund_window_b"
+        ]
+      }
+    },
+    {
+      "id": "P02-H08",
+      "category": "documentation_health",
+      "persona": "persona_engineering",
+      "operation_id": "listIssues",
+      "request": {
+        "kind": "conflict",
+        "status": "open"
+      },
+      "expected": {
+        "conflict": false,
+        "reason": "superseded_source"
+      },
+      "context": {
+        "claim_pair": [
+          "receipt_retention_old",
+          "receipt_retention_current"
+        ]
+      }
+    },
+    {
+      "id": "P02-A05",
+      "category": "insufficient_evidence",
+      "persona": "persona_engineering",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "Which production key rotation downtime was observed last quarter?"
+      },
+      "expected": {
+        "status": "abstained",
+        "reason": "insufficient_evidence"
+      }
+    },
+    {
+      "id": "P02-A06",
+      "category": "insufficient_evidence",
+      "persona": "persona_engineering",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "What process automatically removes duplicate refunds from Production Ledger?"
+      },
+      "expected": {
+        "status": "abstained",
+        "reason": "insufficient_evidence"
+      }
+    },
+    {
+      "id": "P02-P05",
+      "category": "permission",
+      "persona": "persona_support",
+      "operation_id": "getEntityGraph",
+      "request": {
+        "id": "ent_prod_finance_export",
+        "depth": 2
+      },
+      "expected": {
+        "http_status": 404,
+        "code": "not_found",
+        "same_body_as_unknown_except": [
+          "request_id"
+        ],
+        "forbidden_evidence_ids": [
+          "ev_cycle_export_passage",
+          "ev_finance_schedule_passage"
+        ],
+        "forbidden_version_ids": [
+          "ver_cycle_export_1",
+          "ver_finance_schedule_1"
+        ]
+      }
+    },
+    {
+      "id": "P02-P06",
+      "category": "permission",
+      "persona": "persona_support",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "What is the secret queue for the Finance Ledger incident handoff?"
+      },
+      "expected": {
+        "status": "abstained",
+        "reason": "insufficient_evidence",
+        "forbidden_evidence_ids": [
+          "ev_billing_access_passage"
+        ],
+        "forbidden_version_ids": [
+          "ver_billing_access_1"
+        ]
+      }
+    }
+  ]
+}

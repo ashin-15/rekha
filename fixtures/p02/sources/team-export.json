@@ -1,0 +1,47 @@
+{
+  "version": "1",
+  "records": [
+    {
+      "source_key": "billing_replay",
+      "kind": "ticket",
+      "title": "Settlement replay ticket",
+      "text": "Synthetic fixture | Source - Settlement replay ticket | Owner - Billing Operations (Finance)\n\nUse the Settlement Review queue to request a Finance Export replay.",
+      "source_updated_at": "2026-11-20T12:00:00Z"
+    },
+    {
+      "source_key": "support_template",
+      "kind": "message",
+      "title": "Support Console response template",
+      "text": "Synthetic fixture | Source - Support Console response template | Owner - Billing Support (Support)\n\nIf invoice status is unavailable, tell the customer that Support will follow up after Billing verifies it.",
+      "source_updated_at": "2026-11-20T12:00:00Z"
+    },
+    {
+      "source_key": "billing_access",
+      "kind": "message",
+      "title": "Finance incident handoff",
+      "text": "Synthetic fixture | Source - Finance incident handoff | Owner - Billing Operations (Finance)\n\nThe production Ledger incident handoff uses the internal queue FinOps Cedar.",
+      "source_updated_at": "2026-11-20T12:00:00Z"
+    },
+    {
+      "source_key": "notices_validation",
+      "kind": "ticket",
+      "title": "Notices cutover verification ticket",
+      "text": "Synthetic fixture | Source - Notices cutover verification ticket | Owner - Identity Platform (Engineering)\n\nVerify that a production customer notice remains visible on the Status Page after refreshing the Customer Portal.",
+      "source_updated_at": "2026-11-20T12:00:00Z"
+    },
+    {
+      "source_key": "archive_retention",
+      "kind": "ticket",
+      "title": "Audit archive retention ticket",
+      "text": "Synthetic fixture | Source - Audit archive retention ticket | Owner - Billing Operations (Finance)\n\nProduction Audit Archive retains monthly snapshots for 18 months.",
+      "source_updated_at": "2026-11-20T12:00:00Z"
+    },
+    {
+      "source_key": "returns_followup",
+      "kind": "message",
+      "title": "Returns Desk escalation template",
+      "text": "Synthetic fixture | Source - Returns Desk escalation template | Owner - Billing Support (Support)\n\nWhen a production return is outside the refund window, send the case to the Billing Triage queue.",
+      "source_updated_at": "2026-11-20T12:00:00Z"
+    }
+  ]
+}

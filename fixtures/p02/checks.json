@@ -1,0 +1,64 @@
+{
+  "synthetic": true,
+  "contract_version": "0.1.0",
+  "g1_smoke_case_ids": [
+    "P02-D01",
+    "P02-D02",
+    "P02-D03",
+    "P02-D04",
+    "P02-D05",
+    "P02-D06",
+    "P02-X01",
+    "P02-X03",
+    "P02-A01",
+    "P02-P02"
+  ],
+  "lifecycle": [
+    {
+      "id": "duplicate_markdown",
+      "document_id": "doc_ordering",
+      "active_version_id": "ver_ordering_1",
+      "expectation": "Retry identical source key and bytes. Reuse the active version, chunks and edge assertions."
+    },
+    {
+      "id": "version_replacement",
+      "document_id": "doc_receipt_policy",
+      "old_version_id": "ver_receipt_policy_1",
+      "active_version_id": "ver_receipt_policy_2",
+      "expectation": "Seed v1 then replace with v2. A failed replacement leaves v1 active. After successful activation, new answers cite v2 and the former citation returns 404."
+    },
+    {
+      "id": "grant_revocation",
+      "document_id": "doc_support",
+      "active_version_id": "ver_support_1",
+      "persona": "persona_support",
+      "expectation": "Warm Support search and citation caches. Revoke Support's grant using fixture administration. Verify search, citations, derived dependencies and cached results omit the revoked version."
+    },
+    {
+      "id": "source_tombstone",
+      "document_id": "doc_invoicing",
+      "active_version_id": "ver_invoicing_1",
+      "expectation": "Tombstone the document as Engineering. Before cleanup, its former citation returns 404 and the production Auth path through Invoicing disappears."
+    }
+  ],
+  "graph": {
+    "happy_path_case_ids": [
+      "P02-I01",
+      "P02-I02",
+      "P02-I03"
+    ],
+    "cycle_case_id": "P02-I05",
+    "cycle_edge_ids": [
+      "edge_ledger_ack",
+      "edge_settlement_entries",
+      "edge_export_settlement"
+    ],
+    "alias": {
+      "value": "Ordering",
+      "candidate_ids": [
+        "ent_prod_ordering",
+        "ent_sandbox_ordering"
+      ]
+    }
+  }
+}
