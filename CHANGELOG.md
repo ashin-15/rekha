@@ -35,3 +35,8 @@
   install the same four project skills.
 - Added upstream checks before edits and commits to catch overlapping changes
   and protect work in progress.
+
+### Changed
+
+- Updated the roadmap with verified progress through P07b, remaining G2
+  measurements, and the P08a/P08b handoffs.

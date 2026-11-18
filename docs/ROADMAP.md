@@ -5,6 +5,24 @@ deadline and format separately. Plan assumes four focused hours per person
 daily, about 200 combined hours. Use the reduced scope below near 100 hours.
 Task IDs refer to the [backlog](BACKLOG.md).
 
+## Status as of November 18, 2026
+
+Main includes work through P07b at `21b0e21` under OpenAPI `0.1.0`.
+P02 provides 56 synthetic source versions and 48 gold cases, including 16
+reserved holdout cases. P03–P05 deliver durable intake, scoped search, and
+cited answers. P06–P07b add typed evidence graphs, bounded reverse dependency
+traversal, and a browser workspace for inspecting impact paths and their
+supporting evidence. See the [changelog](../CHANGELOG.md) and
+[browser verification](../tests/e2e/README.md).
+
+- Theertha implements scoped conflict and freshness findings and persists
+  human reviews. [P08a kickoff](backend/feature-prompts/P08a.md)
+- Ashin builds conflict comparison and review workflows using the approved
+  mock examples. Live verification depends on P08a.
+  [P08b kickoff](product/feature-prompts/P08b.md)
+
+## Schedule
+
 | Date | Ashin | Theertha | Integration exit |
 | --- | --- | --- | --- |
 | Nov 19 | Draft synthetic story and web workflow; write approved P01 contract | Verify API shell and propose data/identity model | Agree stable IDs, evidence, direction, errors and personas |
@@ -42,13 +60,13 @@ cases (32 development, 16 stratified holdout). Include 12 direct, 8 cross-source
 evidence and 6 permission cases. Keep deterministic lifecycle and graph checks
 separate. Report full-suite and holdout numerators/denominators separately.
 
-| Gate | Planned target | Failure response |
-| --- | --- | --- |
-| G1 Nov 23 | Two formats, 10 smoke questions, all displayed citations resolve, unsupported query abstains | Pause graph expansion to repair |
-| G2 Nov 29 | Relevant-source recall@5 ≥80%, shown edge precision ≥90%, three impact fixtures pass | Narrow relation types and use reviewed edges; cut optional formats/connectors |
-| G3 Dec 3 | Both passages per alert; ≥3/4 actual conflicts and ≤1/4 decoys flagged | Narrow rules and disclose uncertainty |
-| G4 Dec 7 | Zero permission leaks in cases and direct API checks, zero broken displayed citations, ≥90% factual claim support, ≥5/6 abstentions across full suite | Block release on leakage and fix trust failures |
-| G5 Dec 10 | Two clean boots, two uninterrupted timed demo runs, latency and tokens measured on ≥20 runs with model/hardware recorded | Reduce demo scope and use labeled recorded backup if needed |
+| Gate | Planned target | Status | Failure response |
+| --- | --- | --- | --- |
+| G1 Nov 23 | Two formats, 10 smoke questions, all displayed citations resolve, unsupported query abstains | **Passed.** All ten live development cases matched, including both abstentions. The browser opened 10 search and 11 answer citations. | Pause graph expansion to repair |
+| G2 Nov 29 | Relevant-source recall@5 ≥80%, shown edge precision ≥90%, three impact fixtures pass | **Open.** All three live browser impact cases passed and eight hop citations opened. Recall@5 and shown-edge precision remain unmeasured. | Narrow relation types and use reviewed edges; cut optional formats/connectors |
+| G3 Dec 3 | Both passages per alert; ≥3/4 actual conflicts and ≤1/4 decoys flagged | Planned after P08a and P08b integrate. | Narrow rules and disclose uncertainty |
+| G4 Dec 7 | Zero permission leaks in cases and direct API checks, zero broken displayed citations, ≥90% factual claim support, ≥5/6 abstentions across full suite | Planned with P09a/P09b and full-suite evaluation. | Block release on leakage and fix trust failures |
+| G5 Dec 10 | Two clean boots, two uninterrupted timed demo runs, latency and tokens measured on ≥20 runs with model/hardware recorded | Planned with P10 evaluation and rehearsal. | Reduce demo scope and use labeled recorded backup if needed |
 
 Track missed edges alongside precision. Compare graph-assisted and
 retrieval-only results on the same cases. Holdout is for final evaluation and
