@@ -1,19 +1,71 @@
+import entityExample from "../../../../packages/contracts/examples/0.1.0/listEntities-response-ok.json";
 import acceptedUpload from "../../../../packages/contracts/examples/0.1.0/createIngestion-response-ok.json";
 import partialUpload from "../../../../packages/contracts/examples/0.1.0/createIngestion-response-partial.json";
 import runningJob from "../../../../packages/contracts/examples/0.1.0/getJob-response-running.json";
 import partialJob from "../../../../packages/contracts/examples/0.1.0/getJob-response-partial.json";
 import orderingEvidence from "../../../../packages/contracts/examples/0.1.0/getEvidence-response-ordering.json";
+import invoicingEvidence from "../../../../packages/contracts/examples/0.1.0/getEvidence-response-invoicing.json";
+import supportEvidence from "../../../../packages/contracts/examples/0.1.0/getEvidence-response-support.json";
+import orderingOwner from "../../../../packages/contracts/examples/0.1.0/getEvidence-response-ordering-owner.json";
+import invoicingOwner from "../../../../packages/contracts/examples/0.1.0/getEvidence-response-invoicing-owner.json";
+import supportOwner from "../../../../packages/contracts/examples/0.1.0/getEvidence-response-support-owner.json";
 import searchResult from "../../../../packages/contracts/examples/0.1.0/searchSources-response-ok.json";
 import emptySearch from "../../../../packages/contracts/examples/0.1.0/searchSources-response-empty.json";
 import answeredRequest from "../../../../packages/contracts/examples/0.1.0/answerQuestion-request-ok.json";
 import answered from "../../../../packages/contracts/examples/0.1.0/answerQuestion-response-answered.json";
 import abstained from "../../../../packages/contracts/examples/0.1.0/answerQuestion-response-abstained.json";
+import impactExample from "../../../../packages/contracts/examples/0.1.0/analyzeImpact-response-ok.json";
+import emptyImpact from "../../../../packages/contracts/examples/0.1.0/analyzeImpact-response-empty.json";
 import { ID_PATTERN, MAX_UPLOAD_BYTES, uploadFormat } from "../contract";
-import type { Job } from "../contract";
+import type { Job, RequestBody } from "../contract";
 import { errorResponse, noStore } from "./workspace";
 
 function json(data: unknown, status = 200) {
   return Response.json(data, { status, headers: noStore });
+}
+
+const evidenceExamples = new Map([
+  orderingEvidence, invoicingEvidence, supportEvidence, orderingOwner, invoicingOwner, supportOwner,
+].map((item) => [item.id, item]));
+
+function mockImpact(data: Partial<RequestBody<"analyzeImpact">> | null) {
+  const { root_entity_id: root, change, environment, as_of: asOf, max_depth: maxDepth = 3 } = data ?? {};
+  if (typeof root !== "string" || !ID_PATTERN.test(root)
+    || typeof change !== "string" || !change.trim() || change.length > 1000
+    || (environment !== "production" && environment !== "staging" && environment !== "sandbox")
+    || typeof asOf !== "string" || !asOf.endsWith("Z") || !Number.isFinite(Date.parse(asOf))
+    || !Number.isInteger(maxDepth) || maxDepth < 1 || maxDepth > 3) {
+    return errorResponse(422, "Check the impact request fields.");
+  }
+  if (root !== impactExample.root_entity_id || environment !== impactExample.environment) {
+    return errorResponse(404, "The requested resource was not found.");
+  }
+  if (Date.parse(asOf) !== Date.parse(impactExample.as_of)) {
+    return json({ ...emptyImpact, as_of: asOf, limits: { ...emptyImpact.limits, max_depth: maxDepth } });
+  }
+
+  const truncated = impactExample.paths.some((path) => path.edge_ids.length > maxDepth);
+  const limits = { ...impactExample.limits, max_depth: maxDepth, truncated, cutoff_reasons: truncated ? ["depth"] : [] };
+  if (!truncated) return json({ ...impactExample, as_of: asOf, limits });
+
+  // The single contract snapshot has one direct path and one two-hop path.
+  const paths = impactExample.paths.map((path) => ({
+    entity_ids: path.entity_ids.slice(0, maxDepth + 1),
+    edge_ids: path.edge_ids.slice(0, maxDepth),
+  }));
+  const traversed = new Set(paths.flatMap((path) => path.entity_ids));
+  const owners = impactExample.owners.filter((owner) => traversed.has(owner.entity_id));
+  const visible = new Set([...traversed, ...owners.map((owner) => owner.owner_entity_id)]);
+  const edgeIds = new Set(paths.flatMap((path) => path.edge_ids));
+  return json({
+    ...impactExample,
+    as_of: asOf,
+    limits,
+    paths,
+    owners,
+    entities: impactExample.entities.filter((entity) => visible.has(entity.id)),
+    edges: impactExample.edges.filter((edge) => edgeIds.has(edge.id)),
+  });
 }
 
 function exportCounts(data: unknown) {
@@ -103,10 +155,19 @@ export async function mockWorkspace(request: Request, [name, id]: string[]) {
   if (name === "ingestions") return mockIntake(request);
   if (name === "jobs" && id) return mockJob(id);
   if (name === "evidence") {
-    return id === orderingEvidence.id ? json(orderingEvidence)
-      : errorResponse(404, "The requested resource was not found.");
+    const item = evidenceExamples.get(id);
+    return item ? json(item) : errorResponse(404, "The requested resource was not found.");
+  }
+  if (name === "entities") {
+    const { searchParams } = new URL(request.url);
+    const query = searchParams.get("query")?.trim().toLowerCase() ?? "";
+    const items = entityExample.items.filter(({ name, aliases }) =>
+      [name, ...aliases].some((label) => label.toLowerCase().includes(query)),
+    );
+    return json({ items, next_cursor: null });
   }
   const data = await request.json();
+  if (name === "impact-analyses") return mockImpact(data);
   const query = data?.[name === "search" ? "query" : "question"];
   if (typeof query !== "string" || !query.trim() || query.length > 1000) {
     return errorResponse(422, "Enter a query between 1 and 1000 characters.");

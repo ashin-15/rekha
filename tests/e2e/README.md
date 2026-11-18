@@ -81,3 +81,37 @@ development cases matched, including the expected source hashes for
 answered questions and both abstentions. The browser opened 10 search
 citations and 11 answer citations. Support received indistinguishable
 errors for a restricted and an unknown citation, excluding the request ID.
+
+## P07b impact analysis
+
+After building the web package, run the synthetic impact journey.
+
+```sh
+AIGNITE_MODE=mock python3 .agents/skills/webapp-testing/scripts/with_server.py \
+  --server 'cd apps/web && exec node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3107' \
+  --port 3107 -- uv run --isolated --no-project --with playwright==1.65.2 \
+  python tests/e2e/p07b_impact.py mock
+```
+
+The runner checks entity search, direct and indirect paths in traversal
+order, exact-version dependency and owner evidence, depth cutoff, no-path
+results, unavailable evidence, and keyboard and narrow-viewport behavior.
+
+For live acceptance, start P06 and P07a with the API and ingestion worker.
+Apply the current migrations to disposable PostgreSQL before running
+`p05_seed.py` as described under Live G1. Start the web application in live
+mode and set `AIGNITE_E2E_ENGINEERING_CREDENTIAL` for the browser runner.
+
+```sh
+uv run --isolated --no-project --with playwright==1.65.2 \
+  python tests/e2e/p07b_impact.py live --base http://127.0.0.1:3000
+```
+
+The live runner selects roots through the visible entity search and checks
+P02-I01 through P02-I03 against the development gold paths. It compares
+environment-scoped entity names and uses IDs returned by the API for
+requests and evidence resolution.
+
+The live browser run passed all three development cases and opened eight
+hop citations after ingesting 56 source versions and assigning 38 Support
+grants in disposable PostgreSQL.

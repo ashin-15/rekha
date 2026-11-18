@@ -36,9 +36,10 @@ async function handle(request: Request, context: Context) {
   const { operation } = await context.params;
   const [name, id] = operation;
   const isPost = request.method === "POST";
+  const entityLookup = !isPost && operation.length === 1 && name === "entities";
   const allowed = isPost
-    ? operation.length === 1 && (name === "ingestions" || name === "search" || name === "questions")
-    : operation.length === 2 && (name === "jobs" || name === "evidence") && ID_PATTERN.test(id);
+    ? operation.length === 1 && (name === "ingestions" || name === "search" || name === "questions" || name === "impact-analyses")
+    : entityLookup || (operation.length === 2 && (name === "jobs" || name === "evidence") && ID_PATTERN.test(id));
   if (!allowed) return errorResponse(404, "The requested resource was not found.");
 
   const mock = workspaceMode() === "mock";
@@ -78,6 +79,13 @@ async function handle(request: Request, context: Context) {
   const base = process.env.AIGNITE_API_BASE_URL ?? "http://127.0.0.1:8000";
   try {
     const url = new URL(`${base.replace(/\/+$/, "")}/v1/${operation.join("/")}`);
+    if (entityLookup) {
+      const query = new URL(request.url).searchParams;
+      for (const key of ["query", "cursor", "limit"]) {
+        const value = query.get(key);
+        if (value !== null) url.searchParams.set(key, value);
+      }
+    }
     if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) {
       return errorResponse(503, "The API is unavailable.");
     }

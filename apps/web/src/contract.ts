@@ -8,10 +8,12 @@ export type Ingestion = Schema["IngestionAccepted"];
 export type SourceFailure = Schema["SourceFailure"];
 export type SearchResult = Schema["SearchResult"];
 export type QuestionResult = Schema["QuestionResult"];
+export type EntityPage = Schema["EntityPage"];
+export type ImpactAnalysis = Schema["ImpactAnalysis"];
 export type ErrorCode = Schema["ErrorCode"];
 export type IngestionFormat = Schema["IngestionFormat"];
 
-export type RequestBody<T extends "searchSources" | "answerQuestion"> =
+export type RequestBody<T extends "searchSources" | "answerQuestion" | "analyzeImpact"> =
   operations[T]["requestBody"]["content"]["application/json"];
 
 export const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;

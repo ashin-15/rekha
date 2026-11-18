@@ -18,8 +18,15 @@ Live is the default. Set `AIGNITE_API_BASE_URL` to the API's base URL and
 enter the issued Aignite session credential in the browser. Use HTTPS when
 accessing a non-local workspace. The credential lives in workspace memory
 for the session. Disconnect or reload to clear it. The Next.js route forwards
-the credential and only the P05 operations. The API determines the effective
-persona, grants, and source visibility.
+the credential and the allowlisted workspace operations. The API determines
+the effective persona, grants, and source visibility.
+
+To trace impact, find the changed entity by name or alias, describe the
+proposed change, and choose a UTC effective time and hop limit. Open the
+evidence next to each dependency or owner to inspect the cited version.
+In mock mode, the prefilled Auth API example shows a direct and an indirect
+path. Choose one hop to try the cutoff or change the effective time to
+try the no-path example. Live impact analysis requires P06 and P07a.
 
 The [browser test guide](../../tests/e2e/README.md) contains the mock,
 scaffold, and live G1 commands. The P04 cross-source follow-up passed

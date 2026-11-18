@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import type { FormEvent } from "react";
+import type { CitationTarget } from "./evidence-dialog";
 import type { Evidence, QuestionResult, RequestBody, SearchResult } from "../contract";
 import { errorMessage, useLatestRequest, workspaceRequest } from "./api";
+import { ImpactDesk } from "./impact-desk";
 
-export type CitationTarget = { id: string; versionId: string };
-type Mode = "search" | "question";
+type Mode = "search" | "question" | "impact";
 type Result = { mode: "search"; data: SearchResult } | { mode: "question"; data: QuestionResult };
 
 function CitationButton({ evidence, open }: { evidence: Evidence; open: (target: CitationTarget) => void }) {
@@ -65,7 +66,7 @@ function QueryResult({ result, open }: { result: Result; open: (target: Citation
   );
 }
 
-export function QueryDesk({ credential, open }: { credential?: string; open: (target: CitationTarget) => void }) {
+export function QueryDesk({ credential, mock, open }: { credential?: string; mock: boolean; open: (target: CitationTarget) => void }) {
   const [mode, setMode] = useState<Mode>("search");
   const [input, setInput] = useState("");
   const [lastQuery, setLastQuery] = useState("");
@@ -105,7 +106,7 @@ export function QueryDesk({ credential, open }: { credential?: string; open: (ta
         received = { mode, data: await workspaceRequest<SearchResult>("search", credential, signal, body) };
       } else {
         const body: RequestBody<"answerQuestion"> = { question: text };
-        received = { mode, data: await workspaceRequest<QuestionResult>("questions", credential, signal, body) };
+        received = { mode: "question", data: await workspaceRequest<QuestionResult>("questions", credential, signal, body) };
       }
       if (!signal.aborted) setResult(received);
     } catch (error) {
@@ -121,35 +122,42 @@ export function QueryDesk({ credential, open }: { credential?: string; open: (ta
         <h1 id="query-heading">Explore your sources</h1>
         <div className="modes" role="group" aria-label="Query mode">
           <button type="button" aria-pressed={searching} onClick={() => changeMode("search")}>Search</button>
-          <button type="button" aria-pressed={!searching} onClick={() => changeMode("question")}>Ask a question</button>
+          <button type="button" aria-pressed={mode === "question"} onClick={() => changeMode("question")}>Ask a question</button>
+          <button type="button" aria-pressed={mode === "impact"} onClick={() => changeMode("impact")}>Trace impact</button>
         </div>
       </div>
-      <form onSubmit={submit} className="query-form">
-        <label htmlFor="query">{searching ? "Search terms" : "Your question"}</label>
-        <div className="query-entry">
-          <input id="query" type="text" value={input} onChange={(event) => setInput(event.target.value)}
-            maxLength={1000} autoComplete="off"
-            placeholder={searching ? "For example, ordering checkout" : "What does Ordering need before checkout?"} />
-          <button type="submit" className="primary" disabled={pending}>
-            {searching ? "Search sources" : "Get answer"}
-          </button>
-        </div>
-      </form>
-      <section className="result-area" aria-labelledby="results-heading">
-        <div className="results-header">
-          <h2 id="results-heading">{searching ? "Search results" : "Answer"}</h2>
-          {result?.mode === "search" && <span>{result.data.hits.length} {result.data.hits.length === 1 ? "match" : "matches"}</span>}
-        </div>
-        <div role="status" aria-live="polite">
-          {pending && <p className="empty">{searching ? "Searching sources…" : "Finding supporting evidence…"}</p>}
-          {!result && !failure && !pending && (
-            <p className="empty">{searching ? "Enter a term to find matching passages." : "Ask a question to see an answer with citations."}</p>
-          )}
-          {result && <span className="sr-only">{`Result for ${lastQuery} is ready.`}</span>}
-        </div>
-        {failure && <p className="error" role="alert">{failure}</p>}
-        <div aria-busy={pending}>{result && <QueryResult result={result} open={open} />}</div>
-      </section>
+      {mode === "impact" ? (
+        <ImpactDesk credential={credential} mock={mock} open={open} />
+      ) : (
+        <>
+          <form onSubmit={submit} className="query-form">
+            <label htmlFor="query">{searching ? "Search terms" : "Your question"}</label>
+            <div className="query-entry">
+              <input id="query" type="text" value={input} onChange={(event) => setInput(event.target.value)}
+                maxLength={1000} autoComplete="off"
+                placeholder={searching ? "For example, ordering checkout" : "What does Ordering need before checkout?"} />
+              <button type="submit" className="primary" disabled={pending}>
+                {searching ? "Search sources" : "Get answer"}
+              </button>
+            </div>
+          </form>
+          <section className="result-area" aria-labelledby="results-heading">
+            <div className="results-header">
+              <h2 id="results-heading">{searching ? "Search results" : "Answer"}</h2>
+              {result?.mode === "search" && <span>{result.data.hits.length} {result.data.hits.length === 1 ? "match" : "matches"}</span>}
+            </div>
+            <div role="status" aria-live="polite">
+              {pending && <p className="empty">{searching ? "Searching sources…" : "Finding supporting evidence…"}</p>}
+              {!result && !failure && !pending && (
+                <p className="empty">{searching ? "Enter a term to find matching passages." : "Ask a question to see an answer with citations."}</p>
+              )}
+              {result && <span className="sr-only">{`Result for ${lastQuery} is ready.`}</span>}
+            </div>
+            {failure && <p className="error" role="alert">{failure}</p>}
+            <div aria-busy={pending}>{result && <QueryResult result={result} open={open} />}</div>
+          </section>
+        </>
+      )}
     </section>
   );
 }
