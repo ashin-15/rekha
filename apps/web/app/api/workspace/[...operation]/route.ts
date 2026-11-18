@@ -1,0 +1,111 @@
+import { CREDENTIAL_PATTERN, ID_PATTERN, MAX_UPLOAD_BYTES } from "../../../../src/contract";
+import { mockWorkspace } from "../../../../src/server/mock-workspace";
+import { errorResponse, noStore, workspaceMode } from "../../../../src/server/workspace";
+
+type Context = { params: Promise<{ operation: string[] }> };
+
+async function readWithinLimit(stream: ReadableStream<Uint8Array>, limit: number) {
+  const reader = stream.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > limit) {
+        await reader.cancel();
+        return;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return bytes.buffer;
+}
+
+async function handle(request: Request, context: Context) {
+  const { operation } = await context.params;
+  const [name, id] = operation;
+  const isPost = request.method === "POST";
+  const allowed = isPost
+    ? operation.length === 1 && (name === "ingestions" || name === "search" || name === "questions")
+    : operation.length === 2 && (name === "jobs" || name === "evidence") && ID_PATTERN.test(id);
+  if (!allowed) return errorResponse(404, "The requested resource was not found.");
+
+  const mock = workspaceMode() === "mock";
+  const authorization = request.headers.get("authorization") ?? "";
+  if (!mock && (!authorization.startsWith("Bearer ") || !CREDENTIAL_PATTERN.test(authorization.slice(7)))) {
+    return errorResponse(401, "A valid session is required.");
+  }
+  const mediaType = request.headers.get("content-type") ?? "";
+  let body: ArrayBuffer | undefined;
+  if (isPost) {
+    const maxBody = name === "ingestions" ? MAX_UPLOAD_BYTES + 16_384 : 16_384;
+    const requiredType = name === "ingestions" ? "multipart/form-data" : "application/json";
+    if (mediaType.split(";", 1)[0].trim().toLowerCase() !== requiredType) {
+      return errorResponse(415, "Unsupported request format.");
+    }
+    if (Number(request.headers.get("content-length")) > maxBody) {
+      return errorResponse(413, "The request exceeds the allowed size.");
+    }
+    if (!request.body) return errorResponse(400, "The request body is required.");
+    try {
+      body = await readWithinLimit(request.body, maxBody);
+      if (!body) return errorResponse(413, "The request exceeds the allowed size.");
+    } catch {
+      return errorResponse(400, "The request could not be read.");
+    }
+  }
+  const headers = new Headers({ Accept: "application/json" });
+  if (isPost) headers.set("Content-Type", mediaType);
+  if (mock) {
+    try {
+      return await mockWorkspace(new Request(request.url, { method: request.method, headers, body }), operation);
+    } catch {
+      return errorResponse(400, "The request could not be read.");
+    }
+  }
+
+  const base = process.env.AIGNITE_API_BASE_URL ?? "http://127.0.0.1:8000";
+  try {
+    const url = new URL(`${base.replace(/\/+$/, "")}/v1/${operation.join("/")}`);
+    if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) {
+      return errorResponse(503, "The API is unavailable.");
+    }
+    headers.set("Authorization", authorization);
+    const response = await fetch(url, {
+      method: request.method,
+      headers,
+      body,
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(30_000)]),
+    });
+    // The UI reads status for failures. Never return upstream error details to the browser.
+    if (!response.ok) {
+      if (response.status === 404) return errorResponse(404, "The requested resource was not found.");
+      return errorResponse(response.status, "The API could not complete the request.");
+    }
+    if (!response.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
+      return errorResponse(503, "The API sent an unexpected response.");
+    }
+    return new Response(response.body, {
+      status: response.status,
+      headers: { ...noStore, "Content-Type": "application/json" },
+    });
+  } catch {
+    return errorResponse(503, "The API is unavailable.");
+  }
+}
+
+export const POST = handle;
+export const GET = handle;

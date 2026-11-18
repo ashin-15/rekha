@@ -1,0 +1,33 @@
+import type { components, operations } from "./generated/contract";
+
+type Schema = components["schemas"];
+
+export type Evidence = Schema["Evidence"];
+export type Job = Schema["Job"];
+export type Ingestion = Schema["IngestionAccepted"];
+export type SourceFailure = Schema["SourceFailure"];
+export type SearchResult = Schema["SearchResult"];
+export type QuestionResult = Schema["QuestionResult"];
+export type ErrorCode = Schema["ErrorCode"];
+export type IngestionFormat = Schema["IngestionFormat"];
+
+export type RequestBody<T extends "searchSources" | "answerQuestion"> =
+  operations[T]["requestBody"]["content"]["application/json"];
+
+export const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
+export const ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
+export const CREDENTIAL_PATTERN = /^[\x21-\x7e]{1,4096}$/;
+
+const formats: Readonly<Record<string, IngestionFormat>> = {
+  md: "markdown",
+  markdown: "markdown",
+  txt: "text",
+  json: "export_json",
+};
+
+export function uploadFormat(name: string): IngestionFormat | undefined {
+  const dot = name.lastIndexOf(".");
+  if (dot < 0) return;
+  const extension = name.slice(dot + 1).toLowerCase();
+  return Object.hasOwn(formats, extension) ? formats[extension] : undefined;
+}
