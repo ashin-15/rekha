@@ -12,3 +12,5 @@
   it in this changelog before committing.
 - Added a shared skill lockfile and setup instructions so both teammates can
   install the same four project skills.
+- Added upstream checks before edits and commits to catch overlapping changes
+  and protect work in progress.

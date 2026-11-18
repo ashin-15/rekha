@@ -1,7 +1,7 @@
 # Aignite repository instructions
 
-Run `git status --short --branch` before editing and preserve every existing
-change. Read [ownership](docs/OWNERSHIP.md) and use one explicit task lane.
+Check [upstream changes](#upstream-check) before editing and preserve every
+existing change. Read [ownership](docs/OWNERSHIP.md) and use one explicit task lane.
 
 - `ashin-product` writes only `apps/web/**`, `fixtures/**`, `tests/e2e/**`,
   `docs/product/**`, and `docs/demo/**`.
@@ -26,6 +26,34 @@ Before handoff, review committed, staged, unstaged and untracked changes as
 applicable. Report paths, contract version, exact verification commands and
 outcomes, remaining placeholders and cross-scope requests. Commit or push
 only when explicitly instructed. Never add an agent co-author trailer.
+
+## Upstream check
+
+Before the first edit and again immediately before committing, run
+`git status --short --branch`, fetch the relevant remote, and compare HEAD
+with the refreshed upstream. Check the integration base too when the branch
+tracks a remote feature branch. For a new branch without a tracking ref,
+use the agreed integration base, usually `origin/main`. For any ref being
+checked, replace `<ref>` with its name, such as `@{upstream}`.
+
+```sh
+git log --oneline --left-right "HEAD...<ref>"
+git diff --name-status "HEAD...<ref>"
+```
+
+Review upstream changes against the planned or staged paths, including shared
+contracts and dependencies the task relies on. If upstream advanced without
+overlap, bring it in when safe and rerun the relevant checks. For overlap or a
+diverged branch, reconcile the changes with the affected owner before editing
+those paths or committing. Preserve staged, unstaged and untracked work.
+Use fetch to inspect before deciding how to integrate. Avoid automatic pull,
+stash, reset or rebase of existing work.
+
+If fetch fails, report that the comparison uses cached refs. Before edits,
+pause any affected work whose scope or dependencies cannot be confirmed.
+Before committing, retry and wait until the upstream check succeeds. In a
+local-only repository, compare against the agreed local base and report that
+no remote check applies.
 
 ## Commit and changelog rule
 
