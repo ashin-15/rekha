@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ID_PATTERN } from "../contract";
 import type { Evidence } from "../contract";
 import { errorMessage, WorkspaceError, workspaceRequest } from "./api";
+
 export type CitationTarget = { id: string; versionId?: string };
 
 export async function loadEvidence(
@@ -35,10 +37,18 @@ function originalLink(value: string | null): string | undefined {
   }
 }
 
-export function EvidenceDialog({ id, versionId, credential, close }: CitationTarget & { credential?: string; close: () => void }) {
+export function EvidenceDialog({ id, versionId, credential, close, deleteSource }: CitationTarget & {
+  credential?: string;
+  close: () => void;
+  deleteSource: (documentId: string) => Promise<void>;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const removeButton = useRef<HTMLButtonElement>(null);
   const [evidence, setEvidence] = useState<Evidence>();
   const [failure, setFailure] = useState<string>();
+  const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string>();
 
   useEffect(() => {
     const target = dialog.current;
@@ -56,14 +66,43 @@ export function EvidenceDialog({ id, versionId, credential, close }: CitationTar
     return () => controller.abort();
   }, [credential, id, versionId]);
 
+  async function remove() {
+    if (!credential || !evidence || deleting) return;
+    setDeleting(true);
+    setDeleteError(undefined);
+    try {
+      await deleteSource(evidence.source.document_id);
+    } catch (error) {
+      setDeleteError(errorMessage(error));
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   const sourceUrl = evidence && originalLink(evidence.source.source_url);
   return (
-    <dialog className="citation-dialog" ref={dialog} onClose={close} aria-labelledby="citation-heading">
+    <dialog className="citation-dialog" ref={dialog} onClose={close} aria-labelledby="citation-heading"
+      aria-describedby={confirming ? "delete-description" : undefined}
+      onCancel={(event) => { if (deleting) event.preventDefault(); }}>
       <div className="dialog-header">
-        <h2 id="citation-heading">Source citation</h2>
-        <form method="dialog"><button className="secondary" type="submit" autoFocus>Close</button></form>
+        <h2 id="citation-heading">{confirming ? "Delete source?" : "Source citation"}</h2>
+        {!confirming && <form method="dialog"><button className="secondary" type="submit" autoFocus>Close</button></form>}
       </div>
-      {failure ? <p className="error" role="alert">{failure}</p> : evidence ? (
+      {confirming && evidence ? (
+        <div className="citation-body">
+          <p id="delete-description">Delete {evidence.source.title} and all its versions? The source will be removed from workspace results immediately. Cleanup runs in the background.</p>
+          <div className="claim-citations">
+            <button className="secondary" type="button" autoFocus disabled={deleting} onClick={() => {
+              setConfirming(false);
+              setDeleteError(undefined);
+              requestAnimationFrame(() => removeButton.current?.focus());
+            }}>Keep source</button>
+            <button className="primary" type="button" disabled={deleting} onClick={remove}>Delete source</button>
+          </div>
+          {deleting && <p role="status">Deleting source…</p>}
+          {deleteError && <p className="error" role="alert">{deleteError}</p>}
+        </div>
+      ) : failure ? <p className="error" role="alert">{failure}</p> : evidence ? (
         <div className="citation-body">
           <h3>{evidence.source.title}</h3>
           <p className="muted">{originLabels[evidence.source.origin]}</p>
@@ -74,6 +113,11 @@ export function EvidenceDialog({ id, versionId, credential, close }: CitationTar
             <dt>Character range</dt><dd>{evidence.locator.start_char}–{evidence.locator.end_char} (end exclusive)</dd>
           </dl>
           {sourceUrl && <a href={sourceUrl} rel="noreferrer noopener" target="_blank">Open original source (new tab)</a>}
+          {credential && ID_PATTERN.test(evidence.source.document_id) && (
+            <button className="secondary" type="button" ref={removeButton} onClick={() => setConfirming(true)}>
+              Delete this source
+            </button>
+          )}
           <p className="sr-only" role="status">Citation loaded.</p>
         </div>
       ) : <p role="status" className="muted">Opening exact source version…</p>}

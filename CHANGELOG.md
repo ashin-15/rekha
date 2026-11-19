@@ -4,6 +4,9 @@
 
 ### Added
 
+- P09b added live source deletion and scoped cleanup status. Live browser
+  checks passed for persona switching, source replacement, and deletion
+  across search, answers, impact, and findings.
 - P09a: Added immediate tombstoning, permission-scoped deletion jobs and retryable cleanup.
 - P08b added documentation findings with exact conflict passages, freshness
   rules and human reviews. The live browser detected all three development

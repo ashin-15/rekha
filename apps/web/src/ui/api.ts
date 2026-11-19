@@ -42,15 +42,16 @@ export async function workspaceRequest<Result>(
   path: string,
   credential: string | undefined,
   signal: AbortSignal,
-  body?: FormData | Record<string, unknown>,
+  submission?: FormData | Record<string, unknown> | "DELETE",
 ): Promise<Result> {
   const headers = new Headers({ Accept: "application/json" });
   if (credential) headers.set("Authorization", `Bearer ${credential}`);
-  if (body && !(body instanceof FormData)) headers.set("Content-Type", "application/json");
+  const payload = submission === "DELETE" ? undefined : submission;
+  if (payload && !(payload instanceof FormData)) headers.set("Content-Type", "application/json");
   const response = await fetch(`/api/workspace/${path}`, {
-    method: body ? "POST" : "GET",
+    method: submission === "DELETE" ? "DELETE" : payload ? "POST" : "GET",
     headers,
-    body: body instanceof FormData ? body : body ? JSON.stringify(body) : undefined,
+    body: payload instanceof FormData ? payload : payload ? JSON.stringify(payload) : undefined,
     cache: "no-store",
     signal,
   });

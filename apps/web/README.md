@@ -21,6 +21,18 @@ for the session. Disconnect or reload to clear it. The Next.js route forwards
 the credential and the allowlisted workspace operations. The API determines
 the effective persona, grants, and source visibility.
 
+To switch personas, choose **Disconnect** and connect with the other issued
+credential. Disconnecting clears results, citations, and job status from the
+previous session. To replace a source, import the new file using the same
+source key and format. A completed import that indexed changes clears the
+current query results so the next query resolves the active versions.
+
+In live mode, open a citation and choose **Delete this source** to confirm
+deleting the whole source and its versions. The API decides whether the
+session can delete it. After acceptance the workspace clears the cited
+results and shows cleanup status. Use **Retry status** after a polling error
+to resume checking the same job. This flow requires P09a and migration 005.
+
 To trace impact, find the changed entity by name or alias, describe the
 proposed change, and choose a UTC effective time and hop limit. Open the
 evidence next to each dependency or owner to inspect the cited version.
@@ -36,8 +48,9 @@ Refresh findings to see the recorded status. Live findings require P08a
 and migration 004. Mock reviews are simulated and persist across reloads
 in the current browser session.
 
-The [browser test guide](../../tests/e2e/README.md) contains the mock,
-scaffold, and live G1 commands. The P04 cross-source follow-up passed
+The [browser test guide](../../tests/e2e/README.md) contains the mock and
+live acceptance commands, including the P09b lifecycle journey.
+The P04 cross-source follow-up passed
 the live browser run with all ten development cases. See the test guide
 for the tested backend revision and earlier baseline results.
 
