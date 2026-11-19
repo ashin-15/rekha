@@ -4,6 +4,9 @@
 
 ### Added
 
+- P10/G4 added a reproducible evaluation and refreshed six reserved cases.
+  The reviewed backend snapshot passed the original 48-case regression
+  and scored 44/48 with the refreshed split, including 12/16 on holdout.
 - P09b added live source deletion and scoped cleanup status. Live browser
   checks passed for persona switching, source replacement, and deletion
   across search, answers, impact, and findings.
