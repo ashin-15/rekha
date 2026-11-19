@@ -19,7 +19,10 @@ takes a transaction-scoped advisory lock.
   creates the issue-review audit table. Findings are generated only from
   active versions and current document grants; review records are retained
   independently of later evidence changes.
+- Migration 005 adds immediate document tombstones and durable deletion jobs.
+  The worker removes derived rows and unreferenced raw blobs after the
+  tombstone commits; content-addressed blobs shared by another document stay
+  available. Restarting the worker retries an interrupted cleanup.
 
-Stop ingestion workers before upgrading. Apply the migration, then start the
-updated API and workers together. The updated worker persists canonical text
-before inserting its chunks in the same transaction.
+Stop workers before upgrading. Apply the migration, then start the updated API
+and workers together. The worker handles ingestion and deletion jobs.

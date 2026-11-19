@@ -20,6 +20,7 @@ JOIN documents d ON d.id = g.document_id
 JOIN source_versions v ON v.id = d.active_version_id
 JOIN evidence_chunks c ON c.version_id = v.id
 WHERE g.principal_id = %(principal)s AND d.workspace = %(workspace)s
+  AND d.deleted_at IS NULL
   AND c.end_char <= char_length(v.canonical_text)
 """
 RANK_SQL = f"""

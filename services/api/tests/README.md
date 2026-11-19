@@ -30,8 +30,12 @@ permission to install it.
 - Findings checks cover the P02 development conflict/decoy cases, explicit
   freshness dates, active evidence filtering, pagination, read-only review
   denial, serialized concurrent reviews, and audit visibility after review.
+- Lifecycle checks cover immediate tombstoning across citations, search,
+  graph, findings and reviews; identical hidden/missing deletion responses;
+  initiator-only cleanup-job polling; retry after cleanup failure; and keeping
+  content-addressed blobs used by other documents.
 
-The P08a branch passed all 29 tests against disposable PostgreSQL 18.7 with
+The P09a branch passed all 32 tests against disposable PostgreSQL 18.7 with
 `pg_trgm` installed. Re-run the full suite against disposable PostgreSQL for
 subsequent backend changes.
 The [browser acceptance guide](../../../tests/e2e/README.md) covers the
