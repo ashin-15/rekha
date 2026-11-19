@@ -1,10 +1,30 @@
 # G4 evaluation and backend follow-up
 
-**The backend review snapshot met the measured G4 thresholds.** G4 remains
-open on `main` pending integration and a repeat run on the integrated
-revision. The refreshed evaluation scored **44/48**, including **12/16**
-on holdout. The original suite scored **48/48 as a regression** after six
-of its holdout cases informed the backend fix.
+**G4 passed on integrated candidate `cb4a51b`.** The refreshed evaluation
+scored **44/48**, including **32/32 development** and **12/16 holdout**.
+The original suite scored **48/48 as a regression** after six of its
+holdout cases informed the backend fix.
+
+## Integrated verification
+
+Theertha merged backend commit `a699f3d` into local `main` at `cb4a51b`
+and reported 38/38 API tests passing. Product independently reran both
+48-case HTTP suites from that exact revision against fresh disposable
+PostgreSQL 18.7 with the live API and worker. The masked-evidence, strict
+abstention, claim support and citation counts matched the table below.
+The refreshed run found zero permission leaks, zero broken citations in
+114 references, 22/22 supported emitted claims, 6/6 correct abstention
+reasons and 35/35 masked evidence probes. Both runs used 56 seeded source
+versions and 38 Support grants.
+
+With the integrated API on localhost port 8029 and disposable environment
+settings, run from the repository root:
+
+```sh
+services/api/.venv/bin/python tests/e2e/p05_seed.py --api-base http://127.0.0.1:8029
+services/api/.venv/bin/python tests/e2e/p10_g4.py --api-base http://127.0.0.1:8029 --holdout holdout --output /tmp/g4-original-regression.json
+services/api/.venv/bin/python tests/e2e/p10_g4.py --api-base http://127.0.0.1:8029 --holdout holdout-v2 --output /tmp/g4-refreshed-holdout.json
+```
 
 ## Backend review snapshot
 
@@ -152,13 +172,9 @@ meter. G5 timing and rehearsal remain separate.
 
 ## Handoff
 
-Theertha retains the uncommitted API patch. After it integrates, rerun the
-refreshed evaluation with `--holdout holdout-v2` and record the integrated
-commit before closing G4. Use the [P10 kickoff](feature-prompts/P10.md) for
-G5 once the candidate is integrated.
+Use the [P10 kickoff](feature-prompts/P10.md) for G5 rehearsal on the
+integrated candidate. Keep the refreshed holdout results separate from the
+development cases used to address future answer quality gaps.
 
-Proposed Unreleased entry for the integration handoff:
-
-> P10/G4 repaired six cited answer misses. The original P02 regression
-> passed all 48 cases, and the refreshed evaluation scored 44/48 with
-> zero measured permission leaks and broken citations.
+The [Unreleased changelog](../../CHANGELOG.md#unreleased) records the
+integrated result.
