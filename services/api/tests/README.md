@@ -21,7 +21,10 @@ Install the PostgreSQL `pg_trgm` extension in `public` or grant the test role
 permission to install it.
 
 - Retrieval checks cover full-text and typo-tolerant search, exact Unicode
-  citations, role scoping, abstention, and the ten P02 G1 questions.
+  citations, role scoping, the P02 G1 and G4 development regression questions,
+  and abstention reasons after grants or active versions change. Synthetic
+  tests also check dependency-to-maintainer joins, scoped change contrasts
+  and retention follow-ups with missing and mismatched evidence.
 - Graph checks cover backfilling assertions and exact spans, ambiguous
   aliases, cycles, version replacement, grant revocation, and rejection of
   one assertion while another still supports the same edge.

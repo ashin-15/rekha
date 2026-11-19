@@ -52,11 +52,21 @@ def test_development_questions_match_exact_passages_and_access_scope(service):
     _, client = service
     manifest = seed_development_corpus(service)
     smoke_ids = set(json.loads((P02 / "checks.json").read_bytes())["g1_smoke_case_ids"])
+    regression_ids = {
+        "P02-D07",
+        "P02-D08",
+        "P02-X02",
+        "P02-X04",
+        "P02-X05",
+        "P02-A03",
+        "P02-A04",
+    }
+    question_ids = smoke_ids | regression_ids
     cases = json.loads((P02 / "gold/development.json").read_bytes())["cases"]
     versions = {record["version_id"]: record for record in manifest["records"]}
     checked = set()
     for case in cases:
-        if case["id"] not in smoke_ids:
+        if case["id"] not in question_ids:
             continue
         checked.add(case["id"])
         headers = SUPPORT if case["persona"] == "persona_support" else ENGINEERING
@@ -91,4 +101,4 @@ def test_development_questions_match_exact_passages_and_access_scope(service):
             denied = ask(client, case["request"]["question"], SUPPORT)
             assert denied["status"] == "abstained"
             assert denied["reason"] == "insufficient_evidence"
-    assert checked == smoke_ids
+    assert checked == question_ids

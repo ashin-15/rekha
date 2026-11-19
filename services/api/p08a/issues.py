@@ -255,15 +255,19 @@ def _reviewed_issue_history(settings: Settings, principal: Principal) -> list[di
     return visible
 
 
+def visible_claims(settings: Settings, principal: Principal) -> list[dict]:
+    with connect(settings) as conn:
+        return conn.execute(
+            VISIBLE_CLAIMS,
+            {"principal": principal.id, "workspace": principal.workspace},
+        ).fetchall()
+
+
 def visible_issues(
     settings: Settings, principal: Principal, now: datetime | None = None
 ) -> list[dict]:
     now = now or datetime.now(UTC)
-    with connect(settings) as conn:
-        rows = conn.execute(
-            VISIBLE_CLAIMS,
-            {"principal": principal.id, "workspace": principal.workspace},
-        ).fetchall()
+    rows = visible_claims(settings, principal)
     issues = _conflict_findings(rows)
     issues.extend(_freshness_findings(rows, now))
     issues.extend(_superseded_findings(settings, principal))
