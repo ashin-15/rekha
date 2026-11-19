@@ -1,0 +1,343 @@
+{
+  "synthetic": true,
+  "contract_version": "0.1.0",
+  "split": "holdout",
+  "cases": [
+    {
+      "id": "P02-D13",
+      "category": "direct",
+      "persona": "persona_support",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "Which project is Production Ordering part of?"
+      },
+      "expected": {
+        "status": "answered",
+        "claims": [
+          {
+            "text": "Production Ordering is part of the Checkout Migration project.",
+            "evidence_ids": [
+              "ev_checkout_project_passage"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "P02-D14",
+      "category": "direct",
+      "persona": "persona_engineering",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "What is the sandbox legacy session token lifetime?"
+      },
+      "expected": {
+        "status": "answered",
+        "claims": [
+          {
+            "text": "The sandbox legacy session token lifetime is 90 minutes.",
+            "evidence_ids": [
+              "ev_sandbox_policy_passage"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "P02-D11",
+      "category": "direct",
+      "persona": "persona_engineering",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "What text is displayed when a production notice is missing?"
+      },
+      "expected": {
+        "status": "answered",
+        "claims": [
+          {
+            "text": "The message is No service notice is available.",
+            "evidence_ids": [
+              "ev_notice_health_passage"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "P02-D15",
+      "category": "direct",
+      "persona": "persona_engineering",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "Which queue does Billing Operations use for production invoice lookup failures?"
+      },
+      "expected": {
+        "status": "answered",
+        "claims": [
+          {
+            "text": "For production invoice lookup failures, Billing Operations uses the Finance Response queue.",
+            "evidence_ids": [
+              "ev_invoice_notice_passage"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "P02-X09",
+      "category": "cross_source",
+      "persona": "persona_engineering",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "Which system supplies settled payment entries to Production Settlement Sync, and which system takes its reconciled settlements from Production Settlement Sync?"
+      },
+      "expected": {
+        "status": "answered",
+        "claims": [
+          {
+            "text": "Production Settlement Sync depends on Production Ledger for settled payment entries.",
+            "evidence_ids": [
+              "ev_cycle_sync_passage"
+            ]
+          },
+          {
+            "text": "Production Finance Export depends on Production Settlement Sync for reconciled settlements.",
+            "evidence_ids": [
+              "ev_cycle_export_passage"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "P02-X10",
+      "category": "cross_source",
+      "persona": "persona_support",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "Which project includes the Production Customer Portal, and who receives its notice rendering error tickets?"
+      },
+      "expected": {
+        "status": "answered",
+        "claims": [
+          {
+            "text": "Production Customer Portal is part of the Customer Communications project.",
+            "evidence_ids": [
+              "ev_portal_project_passage"
+            ]
+          },
+          {
+            "text": "If the production portal reports a notice rendering error, route the ticket to Checkout.",
+            "evidence_ids": [
+              "ev_portal_queue_passage"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "P02-X11",
+      "category": "cross_source",
+      "persona": "persona_support",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "Which team owns the Production Status Page, and which guide documents that page?"
+      },
+      "expected": {
+        "status": "answered",
+        "claims": [
+          {
+            "text": "Billing Support owns Production Status Page.",
+            "evidence_ids": [
+              "ev_status_owner_passage"
+            ]
+          },
+          {
+            "text": "The Incident Desk Guide documents the Production Status Page.",
+            "evidence_ids": [
+              "ev_incident_guide_passage"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "P02-I06",
+      "category": "impact",
+      "persona": "persona_support",
+      "operation_id": "analyzeImpact",
+      "request": {
+        "root_entity_id": "ent_prod_auth",
+        "change": "Retire production legacy issuance while signed in as Support.",
+        "environment": "production",
+        "as_of": "2026-11-20T12:00:00Z",
+        "max_depth": 3
+      },
+      "expected": {
+        "reachable_entity_ids": [
+          "ent_prod_ordering"
+        ],
+        "required_paths": [
+          [
+            "ent_prod_auth",
+            "ent_prod_ordering"
+          ]
+        ],
+        "cutoff_reasons": []
+      }
+    },
+    {
+      "id": "P02-I07",
+      "category": "impact",
+      "persona": "persona_engineering",
+      "operation_id": "analyzeImpact",
+      "request": {
+        "root_entity_id": "ent_prod_portal",
+        "change": "Change how the portal publishes service notices.",
+        "environment": "production",
+        "as_of": "2026-11-20T12:00:00Z",
+        "max_depth": 3
+      },
+      "expected": {
+        "reachable_entity_ids": [
+          "ent_prod_status"
+        ],
+        "required_paths": [
+          [
+            "ent_prod_portal",
+            "ent_prod_status"
+          ]
+        ],
+        "cutoff_reasons": []
+      }
+    },
+    {
+      "id": "P02-I08",
+      "category": "impact",
+      "persona": "persona_engineering",
+      "operation_id": "analyzeImpact",
+      "request": {
+        "root_entity_id": "ent_prod_receipts",
+        "change": "Adjust undelivered receipt retention.",
+        "environment": "production",
+        "as_of": "2026-11-20T12:00:00Z",
+        "max_depth": 3
+      },
+      "expected": {
+        "reachable_entity_ids": [],
+        "required_paths": [],
+        "cutoff_reasons": []
+      }
+    },
+    {
+      "id": "P02-H04",
+      "category": "documentation_health",
+      "persona": "persona_engineering",
+      "operation_id": "listIssues",
+      "request": {
+        "kind": "conflict",
+        "status": "open"
+      },
+      "expected": {
+        "conflict": true,
+        "reason": "active_values_disagree"
+      },
+      "context": {
+        "claim_pair": [
+          "refund_window_a",
+          "refund_window_b"
+        ]
+      }
+    },
+    {
+      "id": "P02-H08",
+      "category": "documentation_health",
+      "persona": "persona_engineering",
+      "operation_id": "listIssues",
+      "request": {
+        "kind": "conflict",
+        "status": "open"
+      },
+      "expected": {
+        "conflict": false,
+        "reason": "superseded_source"
+      },
+      "context": {
+        "claim_pair": [
+          "receipt_retention_old",
+          "receipt_retention_current"
+        ]
+      }
+    },
+    {
+      "id": "P02-A05",
+      "category": "insufficient_evidence",
+      "persona": "persona_engineering",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "Which production key rotation downtime was observed last quarter?"
+      },
+      "expected": {
+        "status": "abstained",
+        "reason": "insufficient_evidence"
+      }
+    },
+    {
+      "id": "P02-A06",
+      "category": "insufficient_evidence",
+      "persona": "persona_engineering",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "What process automatically removes duplicate refunds from Production Ledger?"
+      },
+      "expected": {
+        "status": "abstained",
+        "reason": "insufficient_evidence"
+      }
+    },
+    {
+      "id": "P02-P05",
+      "category": "permission",
+      "persona": "persona_support",
+      "operation_id": "getEntityGraph",
+      "request": {
+        "id": "ent_prod_finance_export",
+        "depth": 2
+      },
+      "expected": {
+        "http_status": 404,
+        "code": "not_found",
+        "same_body_as_unknown_except": [
+          "request_id"
+        ],
+        "forbidden_evidence_ids": [
+          "ev_cycle_export_passage",
+          "ev_finance_schedule_passage"
+        ],
+        "forbidden_version_ids": [
+          "ver_cycle_export_1",
+          "ver_finance_schedule_1"
+        ]
+      }
+    },
+    {
+      "id": "P02-P06",
+      "category": "permission",
+      "persona": "persona_support",
+      "operation_id": "answerQuestion",
+      "request": {
+        "question": "What is the secret queue for the Finance Ledger incident handoff?"
+      },
+      "expected": {
+        "status": "abstained",
+        "reason": "insufficient_evidence",
+        "forbidden_evidence_ids": [
+          "ev_billing_access_passage"
+        ],
+        "forbidden_version_ids": [
+          "ver_billing_access_1"
+        ]
+      }
+    }
+  ]
+}
