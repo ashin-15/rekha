@@ -127,3 +127,36 @@ blockquote { margin: 1rem 0; border-inline-start: 3px solid var(--blue); padding
   .query-entry { flex-direction: column; }
   .query-entry input { flex: none; }
 }
+
+.findings { overflow-wrap: anywhere; }
+.finding-filters, .finding-form-fields, .finding-comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: .75rem;
+}
+.finding-filters { align-items: end; margin-block: 1rem; }
+.finding-filters button { justify-self: start; }
+.findings :is(select, textarea) {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid #8499ab;
+  border-radius: 4px;
+  padding: .55rem .6rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+.findings textarea { resize: vertical; }
+.finding { border-top: 1px solid var(--line); padding-block: 1rem; }
+.finding-meta { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: .35rem; color: var(--blue-dark); font-size: .9rem; }
+.finding-meta strong { color: var(--muted); }
+.finding summary { width: fit-content; padding-block: .65rem; color: var(--blue-dark); cursor: pointer; font-weight: 650; }
+.finding summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.finding-details { padding-block: .55rem; }
+.finding-passage { min-width: 0; border: 1px solid var(--line); padding: .85rem; background: #f6f9fc; }
+.finding-passage h4, .finding-review h4 { margin: 0 0 .6rem; }
+.finding-value { color: var(--blue-dark); font-size: 1.25rem; font-weight: 700; margin-block: .25rem; }
+.finding-scope { grid-template-columns: minmax(0, auto) minmax(0, 1fr); }
+.finding-passage blockquote { margin-block: .7rem .2rem; }
+.finding-review { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 1rem; }
+.finding-review button { margin-top: .75rem; }

@@ -5,9 +5,10 @@ import type { FormEvent } from "react";
 import type { CitationTarget } from "./evidence-dialog";
 import type { Evidence, QuestionResult, RequestBody, SearchResult } from "../contract";
 import { errorMessage, useLatestRequest, workspaceRequest } from "./api";
+import { FindingsDesk } from "./findings-desk";
 import { ImpactDesk } from "./impact-desk";
 
-type Mode = "search" | "question" | "impact";
+type Mode = "search" | "question" | "impact" | "findings";
 type Result = { mode: "search"; data: SearchResult } | { mode: "question"; data: QuestionResult };
 
 function CitationButton({ evidence, open }: { evidence: Evidence; open: (target: CitationTarget) => void }) {
@@ -124,9 +125,12 @@ export function QueryDesk({ credential, mock, open }: { credential?: string; moc
           <button type="button" aria-pressed={searching} onClick={() => changeMode("search")}>Search</button>
           <button type="button" aria-pressed={mode === "question"} onClick={() => changeMode("question")}>Ask a question</button>
           <button type="button" aria-pressed={mode === "impact"} onClick={() => changeMode("impact")}>Trace impact</button>
+          <button type="button" aria-pressed={mode === "findings"} onClick={() => changeMode("findings")}>Findings</button>
         </div>
       </div>
-      {mode === "impact" ? (
+      {mode === "findings" ? (
+        <FindingsDesk credential={credential} open={open} />
+      ) : mode === "impact" ? (
         <ImpactDesk credential={credential} mock={mock} open={open} />
       ) : (
         <>

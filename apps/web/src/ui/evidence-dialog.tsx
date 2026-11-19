@@ -5,6 +5,17 @@ import type { Evidence } from "../contract";
 import { errorMessage, WorkspaceError, workspaceRequest } from "./api";
 export type CitationTarget = { id: string; versionId?: string };
 
+export async function loadEvidence(
+  { id, versionId }: CitationTarget, credential: string | undefined, signal: AbortSignal,
+) {
+  const result = await workspaceRequest<Evidence>(`evidence/${encodeURIComponent(id)}`, credential, signal);
+  // Impact and finding references carry immutable evidence IDs without a separate version ID.
+  if (result.id !== id || !result.source?.version_id || (versionId !== undefined && result.source.version_id !== versionId)) {
+    throw new WorkspaceError(404);
+  }
+  return result;
+}
+
 const originLabels: Record<Evidence["source"]["origin"], string> = {
   markdown_upload: "Markdown upload",
   text_upload: "Plain text upload",
@@ -35,11 +46,7 @@ export function EvidenceDialog({ id, versionId, credential, close }: CitationTar
     const controller = new AbortController();
     async function load() {
       try {
-        const result = await workspaceRequest<Evidence>(`evidence/${encodeURIComponent(id)}`, credential, controller.signal);
-        // Impact references carry immutable evidence IDs without a separate version ID.
-        if (result.id !== id || !result.source?.version_id || (versionId !== undefined && result.source.version_id !== versionId)) {
-          throw new WorkspaceError(404);
-        }
+        const result = await loadEvidence({ id, versionId }, credential, controller.signal);
         if (!controller.signal.aborted) setEvidence(result);
       } catch (error) {
         if (!controller.signal.aborted) setFailure(errorMessage(error));

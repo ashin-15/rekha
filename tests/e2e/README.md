@@ -115,3 +115,50 @@ requests and evidence resolution.
 The live browser run passed all three development cases and opened eight
 hop citations after ingesting 56 source versions and assigning 38 Support
 grants in disposable PostgreSQL.
+
+## P08b documentation findings
+
+Build the web package and then run the mock journey from the repository root.
+
+```sh
+AIGNITE_MODE=mock python3 .agents/skills/webapp-testing/scripts/with_server.py \
+  --server 'cd apps/web && exec node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3108' \
+  --port 3108 -- uv run --isolated --no-project --with playwright==1.65.2 \
+  python tests/e2e/p08b_findings.py mock
+```
+
+The journey checks type and status filters, cursor pagination, comparison
+and exact citations, freshness and edge evidence, simulated missing evidence
+and 404, keyboard interaction, the narrow viewport, and mock review state
+after reload. Pass `--screenshot /tmp/p08b-findings.png` to capture the
+320-pixel comparison.
+
+For live acceptance, start the P08a API and worker with migration 004
+applied to disposable PostgreSQL. Seed the corpus and Support grants using
+`p05_seed.py` as described under Live G1. Set both E2E credentials and
+start the web application in live mode. Use a freshly seeded database for
+each run because the browser records final decisions.
+
+```sh
+uv run --isolated --no-project --with playwright==1.65.2 \
+  python tests/e2e/p08b_findings.py live --base http://127.0.0.1:3000
+```
+
+The live journey compares the displayed quotes to the P02 development
+case pairs, checks both freshness rules, verifies review denial for Support,
+and checks accepted and rejected findings after refresh. It exercises a
+concurrent review through the real web proxy and handles the resulting 409.
+The P02 review-due case becomes visible after 2026-11-19 10:00 UTC. Holdout
+cases are reserved for final evaluation.
+
+### P08b live result
+
+Against backend merge `bc2b78d` and PostgreSQL 18.7 with migration 004
+and `pg_trgm`, the browser found 3 of 3 development conflicts and flagged
+0 of 3 development decoys. It opened both exact citations for all four
+visible conflict candidates (eight citations total) and checked the two
+freshness rules. Support could read its visible findings and received a
+permission-safe 403 when attempting to review. An accepted review survived
+reload. A second session recorded a rejection, the stale form received 409,
+and a refresh showed the rejected state. The full G3 gate remains open
+until the reserved cases are evaluated.

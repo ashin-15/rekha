@@ -37,9 +37,12 @@ async function handle(request: Request, context: Context) {
   const [name, id] = operation;
   const isPost = request.method === "POST";
   const entityLookup = !isPost && operation.length === 1 && name === "entities";
+  const issueLookup = !isPost && operation.length === 1 && name === "issues";
+  const review = isPost && operation.length === 3 && name === "issues"
+    && ID_PATTERN.test(id) && operation[2] === "reviews";
   const allowed = isPost
-    ? operation.length === 1 && (name === "ingestions" || name === "search" || name === "questions" || name === "impact-analyses")
-    : entityLookup || (operation.length === 2 && (name === "jobs" || name === "evidence") && ID_PATTERN.test(id));
+    ? review || (operation.length === 1 && (name === "ingestions" || name === "search" || name === "questions" || name === "impact-analyses"))
+    : issueLookup || entityLookup || (operation.length === 2 && (name === "jobs" || name === "evidence") && ID_PATTERN.test(id));
   if (!allowed) return errorResponse(404, "The requested resource was not found.");
 
   const mock = workspaceMode() === "mock";
@@ -69,6 +72,8 @@ async function handle(request: Request, context: Context) {
   const headers = new Headers({ Accept: "application/json" });
   if (isPost) headers.set("Content-Type", mediaType);
   if (mock) {
+    const cookie = request.headers.get("cookie");
+    if (name === "issues" && cookie) headers.set("Cookie", cookie);
     try {
       return await mockWorkspace(new Request(request.url, { method: request.method, headers, body }), operation);
     } catch {
@@ -79,9 +84,10 @@ async function handle(request: Request, context: Context) {
   const base = process.env.AIGNITE_API_BASE_URL ?? "http://127.0.0.1:8000";
   try {
     const url = new URL(`${base.replace(/\/+$/, "")}/v1/${operation.join("/")}`);
-    if (entityLookup) {
+    if (entityLookup || issueLookup) {
       const query = new URL(request.url).searchParams;
-      for (const key of ["query", "cursor", "limit"]) {
+      const keys = issueLookup ? ["kind", "status", "cursor", "limit"] : ["query", "cursor", "limit"];
+      for (const key of keys) {
         const value = query.get(key);
         if (value !== null) url.searchParams.set(key, value);
       }
