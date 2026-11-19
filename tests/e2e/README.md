@@ -194,3 +194,12 @@ before and after physical cleanup. The browser also recovered from an
 interrupted delete submission and a failed job-status request. The P02
 seed comprised 56 source versions and 38 Support grants. G4 still requires
 full-suite and holdout evaluation.
+
+## G4 frozen evaluation
+
+The [G4 evaluation report](../../docs/product/g4-evaluation.md) records the
+full 48-case run, the 16-case holdout, direct permission checks, and the
+commands for reproducing both the HTTP evaluation and the browser smoke
+checks. Run the frozen evaluation before browser journeys that change
+source or review state. Use `p10_g4.py --holdout holdout-v2` for the refreshed
+holdout and `--holdout holdout` for the original regression.

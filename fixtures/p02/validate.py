@@ -1,5 +1,6 @@
 """Validate the P02 corpus and gold labels against OpenAPI 0.1.0."""
 
+import argparse
 import json
 from collections import Counter, defaultdict
 from hashlib import sha256
@@ -354,7 +355,7 @@ def check_case(spec, operations, case, manifest, versions):
             require(expected["code"] == "not_found", case_id)
 
 
-def check_gold(spec, manifest, versions):
+def check_gold(spec, manifest, versions, holdout="holdout"):
     operations = operation_index(spec)
     by_id = {}
     health_cases = {}
@@ -362,7 +363,8 @@ def check_gold(spec, manifest, versions):
         ("development", DEVELOPMENT_COUNTS),
         ("holdout", HOLDOUT_COUNTS),
     ):
-        dataset = load_fixture(HERE / "gold" / f"{split}.json")
+        filename = holdout if split == "holdout" else split
+        dataset = load_fixture(HERE / "gold" / f"{filename}.json")
         require(dataset["split"] == split, split)
         cases = dataset["cases"]
         require(Counter(case["category"] for case in cases) == counts, split)
@@ -446,6 +448,11 @@ def check_deterministic(manifest, by_id, versions):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--holdout", choices=("holdout", "holdout-v2"), default="holdout"
+    )
+    args = parser.parse_args()
     spec = yaml.safe_load((CONTRACT_DIR / "openapi.yaml").read_text(encoding="utf-8"))
     require(spec["info"]["version"] == VERSION, "Contract version changed")
     manifest = load_fixture(HERE / "manifest.json")
@@ -454,13 +461,13 @@ def main():
     versions, texts = load_sources(spec, records)
     check_evidence(manifest["evidence"], versions, texts)
     check_graph(spec, manifest)
-    cases = check_gold(spec, manifest, versions)
+    cases = check_gold(spec, manifest, versions, args.holdout)
     check_deterministic(manifest, cases, versions)
     print(
         f"P02 OpenAPI {VERSION}: {len(records)} source versions, "
         f"{len(manifest['evidence'])} exact spans, {len(manifest['entities'])} entities, "
         f"{len(manifest['edges'])} edges and {len(cases)} gold cases passed "
-        "(32 development, 16 holdout)."
+        f"(32 development, 16 {args.holdout})."
     )
 
 

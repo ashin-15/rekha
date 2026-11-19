@@ -47,7 +47,9 @@ The split is stratified by category. Documentation health includes three
 conflicts and three decoys in development, and one conflict and one decoy in
 holdout. Keep [holdout labels](../../fixtures/p02/gold/holdout.json) out of
 prompt construction, mock response selection, and retrieval tuning. Static
-validation may read both files. Replace any holdout case used for tuning.
+validation may read the gold files. The G4 review refreshed six used cases in
+`fixtures/p02/gold/holdout-v2.json`. The original file remains available for
+regression. Use `--holdout holdout-v2` for the refreshed 16-case evaluation.
 
 - **Direct and cross-source.** Score the factual claims and their exact-version
   citations. Equivalent wording is acceptable. Each expected claim must
@@ -92,6 +94,6 @@ python3 scripts/check_ownership.py --owner ashin-product --base main --worktree
 The corpus validator checks source hashes, exact spans, export and request
 schemas, the 32/16 split, scoped conflicts, and reachability from the gold
 graph. Ashin approved the P02 labels on November 18, 2026, as project
-lead in place of Theertha's review. API ingestion, retrieval, permissions,
-model scoring, and timing remain unverified. Runtime checks belong to the
-respective implementation tasks.
+lead in place of Theertha's review. The
+[G4 evaluation](g4-evaluation.md) records the first full runtime results
+for the extractive candidate, including separate holdout denominators.
