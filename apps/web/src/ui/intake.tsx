@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { ID_PATTERN, MAX_UPLOAD_BYTES, uploadFormat } from "../contract";
 import type { Ingestion, Job, SourceFailure } from "../contract";
@@ -12,6 +12,14 @@ const jobLabels: Record<Job["status"], string> = {
   succeeded: "Import complete",
   partial_failure: "Import finished with rejections",
   failed: "Import failed",
+};
+
+const deletionLabels: Record<Job["status"], string> = {
+  queued: "Cleanup queued",
+  running: "Cleaning up source",
+  succeeded: "Cleanup complete",
+  partial_failure: "Cleanup incomplete",
+  failed: "Cleanup failed",
 };
 
 const sourceFailures: Record<SourceFailure["code"], string> = {
@@ -34,11 +42,22 @@ function SourceErrors({ errors }: { errors: SourceFailure[] }) {
   );
 }
 
-function JobStatus({ ingestion, credential }: { ingestion: Ingestion; credential?: string }) {
+function JobStatus({ id, ingestion, credential, onIndexed }: {
+  id: string;
+  ingestion?: Ingestion;
+  credential?: string;
+  onIndexed?: () => void;
+}) {
   const [job, setJob] = useState<Job>();
   const [failure, setFailure] = useState<string>();
   const [attempt, setAttempt] = useState(0);
-  const id = ingestion.job_id;
+  const cleanupStatus = useRef<HTMLDivElement>(null);
+  const deletion = !ingestion;
+  const labels = deletion ? deletionLabels : jobLabels;
+
+  useEffect(() => {
+    if (deletion) cleanupStatus.current?.focus();
+  }, [deletion]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -47,12 +66,20 @@ function JobStatus({ ingestion, credential }: { ingestion: Ingestion; credential
       try {
         const result = await workspaceRequest<Job>(`jobs/${encodeURIComponent(id)}`, credential, controller.signal);
         if (controller.signal.aborted) return;
+        if (result.id !== id || result.kind !== (deletion ? "deletion" : "ingestion")) {
+          throw new Error("Unexpected job response");
+        }
         setJob(result);
         if (result.status === "queued" || result.status === "running") {
           timer = setTimeout(poll, 1_000);
+        } else if (!deletion && result.counts.succeeded > 0) {
+          onIndexed?.();
         }
       } catch (error) {
-        if (!controller.signal.aborted) setFailure(errorMessage(error));
+        if (!controller.signal.aborted) {
+          setJob(undefined);
+          setFailure(errorMessage(error));
+        }
       }
     }
     void poll();
@@ -60,18 +87,18 @@ function JobStatus({ ingestion, credential }: { ingestion: Ingestion; credential
       controller.abort();
       clearTimeout(timer);
     };
-  }, [id, credential, attempt]);
+  }, [id, credential, attempt, deletion, onIndexed]);
 
   const errors = new Map<string, SourceFailure>();
-  for (const error of [...ingestion.rejected_sources, ...(job?.errors ?? [])]) {
+  for (const error of [...(ingestion?.rejected_sources ?? []), ...(deletion ? [] : job?.errors ?? [])]) {
     errors.set(`${error.input_index}:${error.code}`, error);
   }
 
   return (
-    <section className="job" aria-label="Latest import">
-      <div className="job-status" role="status" aria-live="polite">
-        <strong>{job ? jobLabels[job.status] : "Import submitted"}</strong>
-        {job && (
+    <section className="job" aria-label={deletion ? "Source cleanup" : "Latest import"}>
+      <div className="job-status" role="status" ref={cleanupStatus} tabIndex={deletion ? -1 : undefined}>
+        <strong>{job ? labels[job.status] : deletion ? "Source deleted. Cleanup status pending." : "Import submitted"}</strong>
+        {job && !deletion && (
           <span>{job.counts.succeeded + job.counts.unchanged} of {job.counts.total} sources ready</span>
         )}
       </div>
@@ -88,7 +115,11 @@ function JobStatus({ ingestion, credential }: { ingestion: Ingestion; credential
   );
 }
 
-export function Intake({ credential }: { credential?: string }) {
+export function Intake({ credential, cleanupJob, onIndexed }: {
+  credential?: string;
+  cleanupJob?: string;
+  onIndexed: () => void;
+}) {
   const { start: startRequest } = useLatestRequest();
   const [file, setFile] = useState<File>();
   const [key, setKey] = useState("");
@@ -158,7 +189,9 @@ export function Intake({ credential }: { credential?: string }) {
         <div role="status" className="sr-only">{pending ? "Uploading source" : ""}</div>
         {issue && <p className="error" role="alert">{issue}</p>}
       </form>
-      {last && <JobStatus key={last.attempt} ingestion={last.result} credential={credential} />}
+      {last && <JobStatus key={last.attempt} id={last.result.job_id} ingestion={last.result}
+        credential={credential} onIndexed={credential ? onIndexed : undefined} />}
+      {cleanupJob && <JobStatus key={cleanupJob} id={cleanupJob} credential={credential} />}
     </aside>
   );
 }

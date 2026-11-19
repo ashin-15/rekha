@@ -162,3 +162,35 @@ permission-safe 403 when attempting to review. An accepted review survived
 reload. A second session recorded a rejection, the stale form received 409,
 and a refresh showed the rejected state. The full G3 gate remains open
 until the reserved cases are evaluated.
+
+## P09b source lifecycle
+
+Apply migrations through 005 to fresh disposable PostgreSQL with `pg_trgm`.
+Run the API and worker and seed P02 with the command under Live G1. Set the
+two synthetic E2E credentials and use the same `DATABASE_URL` as the
+disposable API. Build and start the web application in live mode.
+
+```sh
+uv run --isolated --no-project --with playwright==1.65.2 --with 'psycopg[binary]>=3.2,<4' \
+  python tests/e2e/p09b_lifecycle.py --base http://127.0.0.1:3000
+```
+
+The browser imports two versions of one synthetic source, switches between
+Engineering and Support, and checks search counts, answer citations,
+impact, and findings. It also compares missing and inaccessible errors
+through the web proxy, checks keyboard confirmation and a delayed search
+across a session switch, and retries a failed cleanup status lookup. The
+runner holds the worker's blob lock briefly to check that old evidence and
+derived results are unavailable while cleanup is pending. It then releases
+the lock and waits for completion. The journey uses no holdout cases.
+
+### P09b live result
+
+Against P09a merge `dbe878d` and PostgreSQL 18.7 with migration 005 and
+`pg_trgm`, the browser verified four result surfaces across both personas,
+two source versions and one scoped cleanup job. Cleanup was held pending so
+the browser could verify that permissions and deleted evidence were enforced
+before and after physical cleanup. The browser also recovered from an
+interrupted delete submission and a failed job-status request. The P02
+seed comprised 56 source versions and 38 Support grants. G4 still requires
+full-suite and holdout evaluation.

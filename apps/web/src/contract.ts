@@ -4,6 +4,7 @@ type Schema = components["schemas"];
 
 export type Evidence = Schema["Evidence"];
 export type Job = Schema["Job"];
+export type JobAccepted = Schema["JobAccepted"];
 export type Ingestion = Schema["IngestionAccepted"];
 export type SourceFailure = Schema["SourceFailure"];
 export type SearchResult = Schema["SearchResult"];
