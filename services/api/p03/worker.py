@@ -24,6 +24,7 @@ LOGGER = logging.getLogger(__name__)
 class Lease:
     job_id: UUID
     token: UUID
+    kind: str = "ingestion"
 
 
 def claim(settings: Settings) -> Lease | None:
@@ -129,12 +130,14 @@ def _save(
             return False
         document = conn.execute(
             """
-            SELECT id, active_version_id FROM documents
-            WHERE id = %s FOR NO KEY UPDATE
+            SELECT id, active_version_id,
+                   (to_jsonb(documents)->>'deleted_at')::timestamptz AS deleted_at
+            FROM documents WHERE id = %s FOR NO KEY UPDATE
             """,
             (row["document_id"],),
         ).fetchone()
-        assert document is not None
+        if document is None:
+            return False
         # Read after obtaining the document lock in case another job activated this version.
         version = conn.execute(
             "SELECT indexed_at FROM source_versions WHERE id = %s",
@@ -142,7 +145,10 @@ def _save(
         ).fetchone()
         assert version is not None
         error = None
-        if version["indexed_at"] is not None:
+        if document["deleted_at"] is not None:
+            state = "failed"
+            error = "indexing_failed"
+        elif version["indexed_at"] is not None:
             state = "unchanged"
         elif text is None:
             state = "failed"
@@ -186,6 +192,12 @@ def _save(
 
 
 def process(settings: Settings, lease: Lease) -> None:
+    if lease.kind == "deletion":
+        from p03.deletion import process_deletion
+
+        process_deletion(settings, lease)
+        return
+
     with connect(settings) as conn:
         rows = conn.execute(
             """
@@ -241,13 +253,15 @@ def main() -> None:
     settings = Settings.from_env()
     while True:
         try:
-            lease = claim(settings)
+            from p03.deletion import claim_deletion
+
+            lease = claim_deletion(settings) or claim(settings)
             if lease:
                 process(settings, lease)
         except psycopg.OperationalError:
             if once:
                 raise
-            LOGGER.warning("Ingestion database unavailable. Retrying.")
+            LOGGER.warning("Worker database unavailable. Retrying.")
             lease = None
         if once:
             return

@@ -17,6 +17,7 @@ from starlette.datastructures import UploadFile
 from starlette.formparsers import MultiPartException, MultiPartParser
 
 from p03.config import Principal, Settings
+from p03.deletion import queue_deletion, read_deletion_job
 from p03.intake import (
     MAX_UPLOAD_BYTES,
     SOURCE_KEY,
@@ -166,10 +167,29 @@ def get_job(id: str, request: Request) -> dict:
         raise IntakeError(404) from None
     if str(job_id) != id:
         raise IntakeError(404)
+    deletion_job = read_deletion_job(settings, principal, job_id)
+    if deletion_job is not None:
+        return deletion_job
     job = read_job(settings, principal, job_id)
     if job is None:
         raise IntakeError(404)
     return job
+
+
+@app.delete("/v1/documents/{id}", status_code=202, operation_id="deleteDocument")
+def delete_document(id: str, request: Request) -> dict:
+    settings = Settings.from_env()
+    principal = session(request, settings)
+    if not SOURCE_KEY.fullmatch(id):
+        raise IntakeError(422)
+    try:
+        document_id = UUID(id)
+    except ValueError:
+        raise IntakeError(404) from None
+    if str(document_id) != id:
+        raise IntakeError(404)
+    job_id = queue_deletion(settings, principal, document_id)
+    return {"job_id": str(job_id)}
 
 
 class SearchRequest(BaseModel):

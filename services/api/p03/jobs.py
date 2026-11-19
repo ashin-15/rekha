@@ -15,10 +15,12 @@ def queue(
 ) -> UUID:
     job_id = uuid4()
     prepared = [(source, source.content_hash) for source in sources]
-    for source, digest in prepared:
-        blobs.put(settings.source_storage, digest, source.raw)
 
     with connect(settings) as conn:
+        for digest in sorted({digest for _, digest in prepared}):
+            conn.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (digest,))
+        for source, digest in prepared:
+            blobs.put(settings.source_storage, digest, source.raw)
         conn.execute(
             "INSERT INTO ingestion_jobs (id, workspace, principal_id) VALUES (%s, %s, %s)",
             (job_id, principal.workspace, principal.id),
@@ -50,6 +52,7 @@ def queue(
                     JOIN document_grants g ON g.document_id = d.id
                     WHERE (d.workspace, d.family, d.source_key) = (%s, %s, %s)
                       AND g.principal_id = %s
+                      AND d.deleted_at IS NULL
                     FOR UPDATE OF d FOR KEY SHARE OF g
                     """,
                     (*identity, principal.id),

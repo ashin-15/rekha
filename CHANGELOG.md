@@ -4,6 +4,7 @@
 
 ### Added
 
+- P09a: Added immediate tombstoning, permission-scoped deletion jobs and retryable cleanup.
 - P08b added documentation findings with exact conflict passages, freshness
   rules and human reviews. The live browser detected all three development
   conflicts with zero of three decoys flagged and verified review persistence.

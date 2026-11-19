@@ -1,9 +1,9 @@
 # Backend setup and operation
 
-The backend implements OpenAPI 0.1.0 intake, job polling, search, cited
-answers, evidence lookup, entity search, graph inspection, impact analysis,
-and findings/reviews through P08a. Start the API and ingestion worker from
-`services/api` with Python 3.12 or newer, uv, and PostgreSQL with the
+The backend implements OpenAPI 0.1.0 intake, job polling, managed document
+deletion, search, cited answers, evidence lookup, entity search, graph
+inspection, impact analysis, and findings/reviews through P09a. Start the API
+and worker from `services/api` with Python 3.12 or newer, uv, and PostgreSQL with the
 `pg_trgm` extension available in `public`. The migration role can install
 it if granted permission. Keep database files and uploads outside Git.
 Configure both processes with the same
@@ -20,6 +20,17 @@ the Engineering principal access to the documents it creates. Support is
 read-only and needs explicit document grants to see sources and derived
 evidence. Job polling requires ownership and at least one currently granted
 source. The worker runs with trusted storage and database access.
+
+`DELETE /v1/documents/{id}` immediately tombstones a visible managed source,
+clears its active version, and returns a deletion job ID. The initiator can
+poll that job through `GET /v1/jobs/{id}`; its response contains only generic
+counts, status, timestamps and errors. The worker then removes derived rows
+and unreferenced raw content. A tombstoned source is no longer searchable,
+citable, traversable, impact-bearing, or reviewable while cleanup is pending.
+If cleanup fails, keep the worker running or restart it to retry. Shared raw
+content remains until no source version references it.
+Review audit decisions remain stored, while snapshots that cited the deleted
+source are redacted during physical cleanup.
 
 ```sh
 cd services/api
@@ -121,7 +132,9 @@ cursors are opaque and bound to the session, filters, and visible issue set.
   durable before the queue transaction commits. A crash or SQL rollback
   between writing a blob and committing a job may leave an unreferenced
   blob. Preserve referenced blobs and back up PostgreSQL with the volume.
-  Automated orphan collection is pending.
+  Upload writes and cleanup use content-hash advisory locks so a concurrent
+  reimport cannot lose its blob. Orphan collection beyond document deletion
+  remains pending.
 - A worker claims a job for 30 seconds with a unique lease token, renews
   around each source, and resumes pending items after lease expiry. A stale
   worker cannot write after reclamation. After three claims, an expired job
@@ -133,6 +146,5 @@ cursors are opaque and bound to the session, filters, and visible issue set.
   evidence resolution. The [retrieval guide](../../services/api/retrieval.md)
   describes the local baseline and its limits.
 
-The [backend test guide](../../services/api/tests/README.md) covers the HTTP
-and worker paths. Document tombstoning and physical cleanup remain planned
-for [P09a](feature-prompts/P09a.md).
+The [backend test guide](../../services/api/tests/README.md) covers the HTTP,
+worker, access-control and source-lifecycle paths.

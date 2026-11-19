@@ -36,6 +36,7 @@ JOIN document_claims c ON c.chunk_id IN (
 )
 JOIN evidence_chunks c0 ON c0.id = c.chunk_id
 WHERE g.principal_id = %(principal)s AND d.workspace = %(workspace)s
+  AND d.deleted_at IS NULL
 ORDER BY c.chunk_id
 """
 
@@ -155,6 +156,7 @@ def _superseded_findings(settings: Settings, principal: Principal) -> list[dict]
             JOIN source_versions current ON current.id = d.active_version_id
             JOIN evidence_chunks c ON c.version_id = current.id
             WHERE g.principal_id = %s AND d.workspace = %s
+              AND d.deleted_at IS NULL
               AND current.indexed_at IS NOT NULL
               AND EXISTS (
                   SELECT 1 FROM source_versions old
@@ -272,6 +274,7 @@ def visible_issues(
         for item in _reviewed_issue_history(settings, principal)
         if item["id"] not in current_ids
     )
+    issues = _recheck_issue_evidence(settings, principal, issues)
     issues.sort(key=lambda item: item["id"])
     statuses = _reviews(settings, principal, [item["id"] for item in issues])
     for issue in issues:
@@ -362,6 +365,8 @@ def _saved_issue(
     if row is None:
         return None
     issue = row["issue_snapshot"]
+    if issue.get("redacted"):
+        return None
     evidence_ids = _issue_evidence_ids(issue)
     chunk_ids = []
     for evidence_id in evidence_ids:
@@ -375,11 +380,40 @@ def _saved_issue(
 
 
 def _issue_evidence_ids(issue: dict) -> list[str]:
+    if issue.get("redacted"):
+        return []
     if issue["kind"] == "conflict":
         return [claim["evidence_id"] for claim in issue["claims"]]
     if issue["kind"] == "freshness":
         return issue["evidence_ids"]
     return issue["edge"]["evidence_ids"]
+
+
+def _recheck_issue_evidence(
+    settings: Settings, principal: Principal, issues: list[dict]
+) -> list[dict]:
+    chunks_by_issue = {}
+    all_chunks = set()
+    for issue in issues:
+        try:
+            chunks = {
+                UUID(hex=value.removeprefix("ev_"))
+                for value in _issue_evidence_ids(issue)
+            }
+        except ValueError:
+            continue
+        if chunks:
+            chunks_by_issue[issue["id"]] = chunks
+            all_chunks.update(chunks)
+    visible_chunks = {
+        passage.id for passage in resolve(settings, principal, list(all_chunks))
+    }
+    return [
+        issue
+        for issue in issues
+        if chunks_by_issue.get(issue["id"])
+        and chunks_by_issue[issue["id"]] <= visible_chunks
+    ]
 
 
 def review_issue(
@@ -425,6 +459,21 @@ def review_issue(
                 ).fetchone()
                 if already_reviewed is not None:
                     raise IntakeError(409)
+                currently_visible = conn.execute(
+                    """
+                    SELECT c.id FROM evidence_chunks c
+                    JOIN source_versions v ON v.id = c.version_id
+                    JOIN documents d ON d.id = v.document_id
+                    JOIN document_grants g ON g.document_id = d.id
+                    WHERE c.id = ANY(%s::uuid[]) AND d.active_version_id = v.id
+                      AND d.deleted_at IS NULL AND d.workspace = %s
+                      AND g.principal_id = %s
+                    ORDER BY c.id FOR SHARE OF d, g
+                    """,
+                    (chunk_ids, principal.workspace, principal.id),
+                ).fetchall()
+                if {row["id"] for row in currently_visible} != set(chunk_ids):
+                    raise IntakeError(404)
                 if issue["kind"] == "edge_review":
                     rows = conn.execute(
                         """

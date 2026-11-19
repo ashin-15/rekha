@@ -22,6 +22,7 @@ WITH granted AS MATERIALIZED (
     SELECT d.id, d.active_version_id FROM document_grants g
     JOIN documents d ON d.id = g.document_id
     WHERE g.principal_id = %(principal)s AND d.workspace = %(workspace)s
+      AND d.deleted_at IS NULL
 ),
 visible AS MATERIALIZED (
     SELECT c.id FROM granted g JOIN evidence_chunks c ON c.version_id = g.active_version_id

@@ -39,3 +39,12 @@ def read(root: Path, digest: str) -> bytes:
     if sha256(data).hexdigest() != digest:
         raise ValueError("Source content failed its integrity check")
     return data
+
+
+def delete(root: Path, digest: str) -> None:
+    target = path_for(root, digest)
+    try:
+        target.unlink()
+    except FileNotFoundError:
+        return
+    _sync_directory(target.parent)
