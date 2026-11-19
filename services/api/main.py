@@ -29,6 +29,7 @@ from p04.evidence import ranked_ids, resolve
 from p04.questions import answer
 from p06.graph import list_entities, neighborhood
 from p07a.impact import analyze
+from p08a.issues import list_issues, review_issue
 
 app = FastAPI(title="Aignite API", version="0.1.0")
 LOGGER = logging.getLogger(__name__)
@@ -37,6 +38,7 @@ ERRORS = {
     401: ("unauthenticated", "A valid session is required."),
     403: ("forbidden", "This action is unavailable to your session."),
     404: ("not_found", "The requested resource was not found."),
+    409: ("conflict", "The resource state changed. Refresh and try again."),
     413: ("too_large", "The upload exceeds the file size limit."),
     415: ("unsupported_format", "The upload format is unsupported."),
     422: ("unprocessable", "Check the request fields and try again."),
@@ -303,4 +305,43 @@ async def impact(request: Request) -> dict:
         params.environment,
         params.as_of,
         params.max_depth,
+    )
+
+
+class ReviewRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    decision: Literal["accept", "reject"]
+    reason: str = Field(min_length=1, max_length=1000)
+
+
+@app.get("/v1/issues", operation_id="listIssues")
+def issues(
+    request: Request,
+    kind: Annotated[
+        Literal["conflict", "freshness", "edge_review"] | None, Query()
+    ] = None,
+    status: Annotated[Literal["open", "accepted", "rejected"] | None, Query()] = None,
+    cursor: Annotated[str | None, Query(min_length=1, max_length=1024)] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+) -> dict:
+    settings = Settings.from_env()
+    principal = session(request, settings)
+    return list_issues(settings, principal, kind, status, limit, cursor)
+
+
+@app.post("/v1/issues/{id}/reviews", status_code=201, operation_id="reviewIssue")
+async def review(id: str, request: Request) -> dict:
+    settings = Settings.from_env()
+    principal = session(request, settings)
+    if not SOURCE_KEY.fullmatch(id):
+        raise IntakeError(422)
+    params = await read_json(request, ReviewRequest)
+    return await run_in_threadpool(
+        review_issue,
+        settings,
+        principal,
+        id,
+        params.decision,
+        params.reason,
     )

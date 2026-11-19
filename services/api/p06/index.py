@@ -6,13 +6,21 @@ from psycopg.rows import DictRow
 from psycopg.types.json import Jsonb
 
 from p06.extract import ALIASES, extract, system, without_code
+from p08a.claims import extract_claims
 
 
-def index_version(conn: Connection[DictRow], version_id: UUID, text: str) -> None:
+def index_version(
+    conn: Connection[DictRow],
+    version_id: UUID,
+    text: str,
+    *,
+    include_claims: bool = True,
+) -> None:
     prose = without_code(text)
     assertions = extract(prose)
     aliases = list(ALIASES.finditer(prose))
-    if not assertions and not aliases:
+    claims = extract_claims(prose) if include_claims else []
+    if not assertions and not aliases and not claims:
         return
 
     newlines = [offset for offset, character in enumerate(text) if character == "\n"]
@@ -68,3 +76,25 @@ def index_version(conn: Connection[DictRow], version_id: UUID, text: str) -> Non
                 """,
                 (chunk_id, system(label).id, match["alias"]),
             )
+
+    for claim in claims:
+        chunk_id = span(claim.start, claim.end)
+        conn.execute(
+            """
+            INSERT INTO document_claims
+                (chunk_id, subject_entity_id, property, value, environment,
+                 effective_from, effective_to, review_due_at)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+            ON CONFLICT (chunk_id) DO NOTHING
+            """,
+            (
+                chunk_id,
+                claim.subject_entity_id,
+                claim.property,
+                claim.value,
+                claim.environment,
+                claim.effective_from,
+                claim.effective_to,
+                claim.review_due_at,
+            ),
+        )
