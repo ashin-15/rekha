@@ -15,6 +15,10 @@ takes a transaction-scoped advisory lock.
   It reuses existing evidence IDs where spans match and keeps extra graph
   citations out of keyword search ranking. Graph reads evaluate grants and
   active versions when they construct the response snapshot.
+- Migration 004 backfills deterministic claim and review-date spans, and
+  creates the issue-review audit table. Findings are generated only from
+  active versions and current document grants; review records are retained
+  independently of later evidence changes.
 
 Stop ingestion workers before upgrading. Apply the migration, then start the
 updated API and workers together. The updated worker persists canonical text

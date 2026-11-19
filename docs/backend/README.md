@@ -1,8 +1,8 @@
 # Backend setup and operation
 
 The backend implements OpenAPI 0.1.0 intake, job polling, search, cited
-answers, evidence lookup, entity search, graph inspection, and impact
-analysis through P07a. Start the API and ingestion worker from
+answers, evidence lookup, entity search, graph inspection, impact analysis,
+and findings/reviews through P08a. Start the API and ingestion worker from
 `services/api` with Python 3.12 or newer, uv, and PostgreSQL with the
 `pg_trgm` extension available in `public`. The migration role can install
 it if granted permission. Keep database files and uploads outside Git.
@@ -87,6 +87,25 @@ active source versions. Impact follows accepted dependencies effective at
 the requested instant. The local graph extractor uses a limited grammar,
 and the analysis describes possible impact from available evidence.
 
+## Findings and reviews
+
+`GET /v1/issues` returns currently visible conflict candidates, explicit
+review-date and supersession findings, and proposed graph edges awaiting
+review. Conflict candidates require the same parsed subject, property, and
+environment, different values, and overlapping effective intervals. The
+current claim parser recognizes a small deterministic set of sentence forms
+used by the synthetic corpus; it does not claim to detect arbitrary
+contradictions. Every finding includes active evidence IDs, and both sides
+of a conflict must be visible to the caller.
+
+Only the Engineering demo principal can review findings. `POST
+/v1/issues/{id}/reviews` records the server-derived reviewer, decision,
+reason, and timestamp. An edge review changes its supporting assertions in
+the same database transaction as the audit record. A later source change
+does not erase the review record, while findings disappear from a session
+when their required evidence is no longer visible or active. Issue list
+cursors are opaque and bound to the session, filters, and visible issue set.
+
 ## Persistence and recovery
 
 - Intake accepts Markdown, plain text, and version-1 ticket/message JSON.
@@ -115,5 +134,5 @@ and the analysis describes possible impact from available evidence.
   describes the local baseline and its limits.
 
 The [backend test guide](../../services/api/tests/README.md) covers the HTTP
-and worker paths. [P08a](feature-prompts/P08a.md) adds findings and human
-reviews. Document deletion and physical cleanup remain planned.
+and worker paths. Document tombstoning and physical cleanup remain planned
+for [P09a](feature-prompts/P09a.md).

@@ -27,7 +27,12 @@ permission to install it.
   one assertion while another still supports the same edge.
 - Impact checks cover all five P02 development scenarios, evidence and
   owner visibility, effective-date bounds, and traversal limits.
+- Findings checks cover the P02 development conflict/decoy cases, explicit
+  freshness dates, active evidence filtering, pagination, read-only review
+  denial, serialized concurrent reviews, and audit visibility after review.
 
-The merged P06/P07a tree passed all 25 tests against disposable PostgreSQL.
+The P08a branch passed all 29 tests against disposable PostgreSQL 18.7 with
+`pg_trgm` installed. Re-run the full suite against disposable PostgreSQL for
+subsequent backend changes.
 The [browser acceptance guide](../../../tests/e2e/README.md) covers the
 separate live G1 and P07b journeys.
