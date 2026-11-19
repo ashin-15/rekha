@@ -4,6 +4,9 @@
 
 ### Added
 
+- P08b added documentation findings with exact conflict passages, freshness
+  rules and human reviews. The live browser detected all three development
+  conflicts with zero of three decoys flagged and verified review persistence.
 - P07b added entity lookup and direct and indirect impact paths with exact
   hop and owner evidence, cutoff and no-path states. All three live P02
   impact journeys passed.
