@@ -10,6 +10,11 @@ export type SearchResult = Schema["SearchResult"];
 export type QuestionResult = Schema["QuestionResult"];
 export type EntityPage = Schema["EntityPage"];
 export type ImpactAnalysis = Schema["ImpactAnalysis"];
+export type Issue = Schema["Issue"];
+export type IssuePage = Schema["IssuePage"];
+export type Review = Schema["Review"];
+export type ReviewRequest = Schema["ReviewRequest"];
+export type IssueFilters = NonNullable<operations["listIssues"]["parameters"]["query"]>;
 export type ErrorCode = Schema["ErrorCode"];
 export type IngestionFormat = Schema["IngestionFormat"];
 

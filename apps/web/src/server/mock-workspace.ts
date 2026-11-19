@@ -1,3 +1,10 @@
+import conflictExample from "../../../../packages/contracts/examples/0.1.0/listIssues-response-ok.json";
+import freshnessExample from "../../../../packages/contracts/examples/0.1.0/listIssues-response-freshness.json";
+import edgeReviewExample from "../../../../packages/contracts/examples/0.1.0/listIssues-response-edge-review.json";
+import reviewExample from "../../../../packages/contracts/examples/0.1.0/reviewIssue-response-ok.json";
+import conflictA from "../../../../packages/contracts/examples/0.1.0/getEvidence-response-conflict-a.json";
+import conflictB from "../../../../packages/contracts/examples/0.1.0/getEvidence-response-conflict-b.json";
+import freshnessEvidence from "../../../../packages/contracts/examples/0.1.0/getEvidence-response-freshness.json";
 import entityExample from "../../../../packages/contracts/examples/0.1.0/listEntities-response-ok.json";
 import acceptedUpload from "../../../../packages/contracts/examples/0.1.0/createIngestion-response-ok.json";
 import partialUpload from "../../../../packages/contracts/examples/0.1.0/createIngestion-response-partial.json";
@@ -26,6 +33,7 @@ function json(data: unknown, status = 200) {
 
 const evidenceExamples = new Map([
   orderingEvidence, invoicingEvidence, supportEvidence, orderingOwner, invoicingOwner, supportOwner,
+  conflictA, conflictB, freshnessEvidence,
 ].map((item) => [item.id, item]));
 
 function mockImpact(data: Partial<RequestBody<"analyzeImpact">> | null) {
@@ -151,7 +159,58 @@ function mockJob(id: string) {
   return json({ ...runningJob, ...job });
 }
 
+const mockIssues = [...conflictExample.items, ...freshnessExample.items, ...edgeReviewExample.items];
+
+async function mockFindings(request: Request, id?: string) {
+  const cookies = new Map((request.headers.get("cookie") ?? "").split(";").map((pair) => {
+    const [key, value] = pair.trim().split("=", 2);
+    return [key, value];
+  }));
+  const reviewKey = (issueId: string) => `aignite_mock_review_${issueId}`;
+  const items = mockIssues.map((issue) => {
+    const decision = cookies.get(reviewKey(issue.id));
+    return decision === "accept" || decision === "reject"
+      ? { ...issue, review_status: decision === "accept" ? "accepted" : "rejected" }
+      : issue;
+  });
+
+  if (request.method === "POST") {
+    const issue = items.find((item) => item.id === id);
+    if (!issue) return errorResponse(404, "The requested resource was not found.");
+    if (issue.review_status !== "open") return errorResponse(409, "The item changed.");
+    const { decision, reason } = (await request.json()) ?? {};
+    if ((decision !== "accept" && decision !== "reject") || typeof reason !== "string"
+      || !reason.trim() || Array.from(reason).length > 1000) {
+      return errorResponse(422, "Check the review fields.");
+    }
+    const response = json({
+      ...reviewExample, id: `review_mock_${issue.id}`, issue_id: issue.id, decision, reason,
+    }, 201);
+    response.headers.set("Set-Cookie", `${reviewKey(issue.id)}=${decision}; Path=/api/workspace/issues; HttpOnly; SameSite=Strict`);
+    return response;
+  }
+
+  const params = new URL(request.url).searchParams;
+  const kind = params.get("kind");
+  const status = params.get("status");
+  const limit = Number(params.get("limit") ?? "20");
+  const matches = items.filter((issue) => (!kind || issue.kind === kind) && (!status || issue.review_status === status));
+  const cursor = params.get("cursor");
+  const offset = cursor === null ? 0 : Number(cursor);
+  if ((kind !== null && !mockIssues.some((item) => item.kind === kind))
+    || (status !== null && !["open", "accepted", "rejected"].includes(status))
+    || !Number.isInteger(limit) || limit < 1 || limit > 100
+    || (cursor !== null && (!Number.isInteger(offset) || offset < 1 || offset >= matches.length))) {
+    return errorResponse(422, "Check the finding filters.");
+  }
+  return json({
+    items: matches.slice(offset, offset + limit),
+    next_cursor: offset + limit < matches.length ? String(offset + limit) : null,
+  });
+}
+
 export async function mockWorkspace(request: Request, [name, id]: string[]) {
+  if (name === "issues") return mockFindings(request, id);
   if (name === "ingestions") return mockIntake(request);
   if (name === "jobs" && id) return mockJob(id);
   if (name === "evidence") {

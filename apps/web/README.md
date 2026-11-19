@@ -28,6 +28,14 @@ In mock mode, the prefilled Auth API example shows a direct and an indirect
 path. Choose one hop to try the cutoff or change the effective time to
 try the no-path example. Live impact analysis requires P06 and P07a.
 
+Choose **Findings** to filter documentation findings by type and review
+status. Compare both exact passages, values and effective scopes for a
+conflict candidate. Freshness findings show their rule and any explicit
+review date. Engineering can accept or reject a finding with a reason.
+Refresh findings to see the recorded status. Live findings require P08a
+and migration 004. Mock reviews are simulated and persist across reloads
+in the current browser session.
+
 The [browser test guide](../../tests/e2e/README.md) contains the mock,
 scaffold, and live G1 commands. The P04 cross-source follow-up passed
 the live browser run with all ten development cases. See the test guide
