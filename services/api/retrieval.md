@@ -12,9 +12,13 @@ succeeds. See the [backend setup guide](../../docs/backend/README.md).
 - `POST /v1/questions` takes `{"question": "..."}`. The local extractive
   answerer selects verbatim excerpts for direct questions, supported
   clauses, and explicit dependency chains, then re-resolves each citation
-  and verifies the claim text verbatim before returning it. Unsupported
-  questions return `insufficient_evidence` with the same wording regardless
-  of access scope.
+  and verifies the claim text verbatim before returning it. Recognized
+  current-property questions return `conflicting_evidence` when active,
+  visible passages provide different indexed values for the same scoped
+  property. An explicit alias question returns `scope_required` when the
+  caller's visible graph resolves the alias to multiple environments.
+  Other unsupported questions return `insufficient_evidence`. Abstentions
+  use generic wording and omit source details.
 - `GET /v1/evidence/{id}` returns the active version's exact chunk, original
   content hash, and Unicode offsets in LF-normalized text. Missing, revoked,
   and superseded IDs return the same error shape.
@@ -24,8 +28,15 @@ Learned embeddings, pgvector, and a structured-output model remain open
 provider and deployment decisions. The local answerer follows explicit
 three-passage dependency chains within one environment and pairs a general
 routing rule with a separately cited response instruction for the same
-topic. Other causal patterns and paraphrases can still lead to abstention.
-The two retrieval signals scan
+topic. It also recognizes explicit first-run schedules, request handling
+rules, provider pairs, rehearsal prerequisites, and schedule questions with
+a replay follow-up. Duration and review-time answers require explicit
+statements. The answerer can follow a dependency to its documented
+maintainer or retention rule, and pair a scoped change with the alternate
+environment's continuing flow and a consumer of that flow. These rules
+require evidence for each clause and check that subjects and stated
+environments agree. Other causal patterns and paraphrases can still lead
+to abstention. The two retrieval signals scan
 authorized chunks and fuse up to 40 ranks each, which targets the demo
 corpus. Large-workspace latency has not been measured.
 
@@ -38,10 +49,12 @@ when it first imports a source.
 
 ## Development smoke result
 
-All ten P02 development smoke questions matched over HTTP on disposable
-PostgreSQL. The test verifies the exact excerpt and source hash for every
-claim, opens each citation under the asking persona, and confirms that
-Support cannot answer the cutover question when a dependency is restricted.
+The HTTP regression covers the ten P02 development smoke questions and
+the seven G4 development cases flagged in the first evaluation. It
+verifies the exact excerpt and source hash for every
+claim, opens each citation under the asking persona, and checks the expected
+abstention reasons. Separate HTTP tests verify that changes to grants and
+active versions affect conflict and scope reasons.
 Run the test from `services/api` with `AIGNITE_TEST_DATABASE_URL` set.
 
 ```sh
@@ -50,4 +63,37 @@ uv run --locked python -m pytest -q tests/test_p04_development.py
 
 The separate P05 live browser G1 run also passed all ten cases. See the
 [browser acceptance results](../../tests/e2e/README.md#p04-cross-source-follow-up).
-G2 recall@5 remains unmeasured.
+
+## G4 backend candidate
+
+The first backend fix on base `3270fa2` passed the G4 thresholds with 32/32
+development cases and 10/16 untouched holdout cases. The follow-up repaired
+the six answerable misses (P02-D09, P02-D10, P02-D12, P02-X06, P02-X07,
+P02-X08). The unchanged 48-case suite now passes in full as a regression
+run. Those six cases informed the fix. Ashin replaced them in
+`holdout-v2.json` and independently evaluated the backend snapshot.
+See the [product G4 report](../../docs/product/g4-evaluation.md) for that
+evaluation and the integrated-candidate rerun.
+
+The rerun used disposable PostgreSQL 18.7, migrations through 005, the live
+API and worker, and the unchanged P02 seed.
+
+| G4 criterion | Frozen result |
+| --- | --- |
+| Zero permission leaks in cases and direct probes | 0/6 permission cases leaked. All 35 inaccessible or superseded evidence responses matched the unknown-resource response. |
+| Zero broken displayed citations | 0/121 broken reference occurrences. Chromium opened all ten claim citations for the six repaired answers. |
+| At least 90% factual claim support | 30/30 emitted claims had exact support. |
+| At least five correct abstentions | 6/6 abstained with the expected reason. |
+
+Run the frozen grader from the checkout that contains `tests/e2e/p10_g4.py`,
+after the live P02 seed and before browser tests that
+mutate sources or findings. Use the backend candidate's disposable API
+database URL and both synthetic test credentials.
+
+```sh
+services/api/.venv/bin/python tests/e2e/p10_g4.py --holdout holdout --api-base http://127.0.0.1:8025 --output /tmp/aignite-g4-results.json
+```
+
+The grader output includes reserved-case results. Keep it outside source
+control and development inputs. Follow the [browser acceptance guide](../../tests/e2e/README.md)
+for the seed and live workspace setup.

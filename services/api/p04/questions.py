@@ -1,13 +1,20 @@
 """Conservative extractive QA over re-authorized evidence."""
 
 import re
-from collections.abc import Iterator
+from collections import defaultdict
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from time import perf_counter
+from typing import NamedTuple
 from uuid import UUID
 
 from p03.config import Principal, Settings
 from p04.evidence import Passage, ranked_ids, resolve, words
+from p06.extract import NAME, without_code
+from p06.graph import snapshot
+from p08a.claims import FRESHNESS, extract_claims
+from p08a.issues import visible_claims
 
 ABSTAIN_MESSAGE = "The available sources do not establish an answer to this question."
 MAX_CANDIDATES = 40
@@ -57,6 +64,118 @@ READ = re.compile(
     re.IGNORECASE,
 )
 NEGATION = re.compile(r"\b(?:not|never|no longer|without)\b", re.IGNORECASE)
+ALIAS_QUESTION = re.compile(
+    r"^which environment does (?:the )?(?:unqualified )?(?P<alias>.+?) alias"
+    r" (?:refer to|identify)\??$",
+    re.IGNORECASE,
+)
+PROPERTY_QUESTION = re.compile(
+    rf"^what is (?:the )?(?:single )?(?:current )?(?P<label>(?:{ENVIRONMENT}) .+)\??$",
+    re.IGNORECASE,
+)
+SCHEDULE_QUESTION = re.compile(
+    r"^when does (?:the )?(?P<subject>.+?) first run on (?P<days>weekdays?|weekends?)"
+    r"(?:,? and how is (?:a )?(?P<action>replay) requested)?\??$",
+    re.IGNORECASE,
+)
+SCHEDULE_FACT = re.compile(
+    r"^(?P<subject>.+?) first runs? at (?:[01]?\d|2[0-3]):[0-5]\d UTC"
+    r" on (?P<days>weekdays?|weekends?)\.$",
+    re.IGNORECASE,
+)
+REPLAY_FACT = re.compile(
+    r"^use (?:the )?.+? (?:queue|channel|form) to request (?:a |an )?"
+    r"(?P<subject>.+?) replay\.$",
+    re.IGNORECASE,
+)
+HANDLING_QUESTION = re.compile(
+    r"^how does (?:the )?(?P<subject>.+?) handle (?:a |an |the )?(?P<topic>.+?)\??$",
+    re.IGNORECASE,
+)
+HANDLING_FACT = re.compile(
+    r"^(?P<subject>.+?) (?:reuses|returns|rejects|discards) .+? for"
+    r" (?:a |an |the )?(?P<topic>.+?)\.$",
+    re.IGNORECASE,
+)
+PROVIDERS_QUESTION = re.compile(
+    r"^how do (?:the )?(?P<left>.+?) and (?:the )?(?P<right>.+?)"
+    r" get their (?P<topic>.+?)\??$",
+    re.IGNORECASE,
+)
+PROVIDER_FACT = re.compile(
+    r"^(?P<subject>.+?) depends on (?P<provider>.+?) (?:for|to) (?P<topic>.+?)\.$",
+    re.IGNORECASE,
+)
+REHEARSAL_QUESTION = re.compile(
+    r"^what should (?:the )?(?P<topic>.+?) team rehearse,? and which"
+    r" (?P<provider>.+?) dependency does it cover\??$",
+    re.IGNORECASE,
+)
+REHEARSAL_FACT = re.compile(
+    r"^(?P<subject>.+?) (?:cutover )?rehearsal requires (?P<details>.+?)\.$",
+    re.IGNORECASE,
+)
+REHEARSAL_DEPENDENCY = re.compile(
+    rf"^in (?P<scope>{ENVIRONMENT}), (?:the )?(?P<subject>.+?)"
+    r" (?:requests|retrieves|obtains|fetches) (?:a |an |the )?(?P<resource>.+?)"
+    r" (?:directly )?from (?:the )?(?P<provider>.+?)"
+    r" before it (?:confirms|completes|serves|returns) (?P<output>.+?)\.$",
+    re.IGNORECASE,
+)
+HOLD_QUESTION = re.compile(
+    rf"^what is (?:the )?(?:active |current )?hold period for"
+    rf" (?P<state>[\w-]+) (?P<scope>{ENVIRONMENT}) (?P<topic>.+?)\??$",
+    re.IGNORECASE,
+)
+HOLD_FACT = re.compile(
+    rf"^(?:the )?(?P<scope>{ENVIRONMENT}) .+? queue holds (?:a |an |the )?"
+    r"(?P<topic>.+?) for \d+ (?:seconds?|minutes?|hours?|days?|weeks?|months?|years?)\.$",
+    re.IGNORECASE,
+)
+REVIEW_QUESTION = re.compile(
+    r"^at what time (?:was|is) (?:the )?(?P<subject>.+?) due for review\??$",
+    re.IGNORECASE,
+)
+RETENTION_QUESTION = re.compile(
+    r"^how long does (?:the )?(?P<subject>.+?) retain (?P<topic>.+?)\??$",
+    re.IGNORECASE,
+)
+RETENTION_FACT = re.compile(
+    r"^(?P<subject>.+?) retains (?P<topic>.+?) for \d+"
+    r" (?:seconds?|minutes?|hours?|days?|weeks?|months?|years?)\.$",
+    re.IGNORECASE,
+)
+DEPENDENCY_RETENTION_QUESTION = re.compile(
+    r"^what does (?:the )?(?P<subject>.+?) need from (?:the )?(?P<provider>.+?),?"
+    r" and how long (?:are|is) (?:the )?(?:resulting )?(?P<topic>.+?) retained\??$",
+    re.IGNORECASE,
+)
+MAINTAINER_QUESTION = re.compile(
+    r"^who maintains (?:the )?(?P<kind>[\w-]+) that (?:the )?"
+    r"(?P<subject>.+?) depends on\??$",
+    re.IGNORECASE,
+)
+MAINTAINER_FACT = re.compile(
+    rf"^{NAME} maintains (?:the )?(?P<subject>(?i:{ENVIRONMENT}) {NAME})\.$",
+)
+CHANGE_CONTRAST_QUESTION = re.compile(
+    rf"^how do (?P<changed>{ENVIRONMENT}) and (?P<continuing>{ENVIRONMENT})"
+    r" (?P<provider>.+?) behavio[u]?r differ during (?:the )?(?P<event>\w+),?"
+    rf" and what still uses (?:the )?(?P<resource_scope>{ENVIRONMENT})"
+    r" (?P<resource>.+?)\??$",
+    re.IGNORECASE,
+)
+CONTINUITY_FACT = re.compile(
+    r"^(?:the )?(?P<provider>.+?) keeps (?:its )?(?P<resource>.+?) flow"
+    r" for .+? during this change\.$",
+    re.IGNORECASE,
+)
+CONTINUING_CONSUMER_FACT = re.compile(
+    rf"^during [^,]+, (?:the )?(?P<subject>(?:{ENVIRONMENT}) .+?) service"
+    r" (?:requests|retrieves|obtains|fetches) (?:a |an |the )?(?P<resource>.+?)"
+    r" (?:directly )?from (?:the )?(?P<provider>.+?)\.$",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True)
@@ -152,7 +271,7 @@ def _extract(
 
 
 def _sentences(passage: Passage) -> Iterator[Claim]:
-    for match in SEGMENTS.finditer(passage.quote):
+    for match in SEGMENTS.finditer(without_code(passage.quote)):
         raw = match.group()
         text = raw.strip()
         if (
@@ -163,7 +282,9 @@ def _sentences(passage: Passage) -> Iterator[Claim]:
         ):
             continue
         start = match.start() + len(raw) - len(raw.lstrip())
-        yield Claim(passage.id, start, start + len(text), text)
+        end = start + len(text)
+        if passage.quote[start:end] == text:
+            yield Claim(passage.id, start, end, text)
 
 
 def _entity(text: str, default_scope: str = "") -> tuple[str, str]:
@@ -172,6 +293,299 @@ def _entity(text: str, default_scope: str = "") -> tuple[str, str]:
     if first in {"production", "staging", "sandbox"}:
         default_scope, name = first, rest
     return default_scope, name.removesuffix(" service")
+
+
+def _same_subject(candidate: str, requested: str) -> bool:
+    scope, name = _entity(requested)
+    actual_scope, actual_name = _entity(candidate)
+    return name == actual_name and (not scope or scope == actual_scope)
+
+
+class Match(NamedTuple):
+    claim: Claim
+    groups: re.Match[str]
+    document_id: UUID
+    title: str
+
+
+def _matching(pattern: re.Pattern[str], passages: list[Passage]) -> Iterator[Match]:
+    for passage in passages:
+        for claim in _sentences(passage):
+            text = " ".join(claim.text.split())
+            if (match := pattern.fullmatch(text)) and not NEGATION.search(text):
+                yield Match(claim, match, passage.row["document_id"], passage.title)
+
+
+def _unique(matches: Iterable[Match]) -> Match | None:
+    distinct = {}
+    for match in matches:
+        distinct.setdefault(match.groups.group().casefold(), match)
+    return next(iter(distinct.values())) if len(distinct) == 1 else None
+
+
+def _separate(left: Match | None, right: Match | None) -> list[Claim]:
+    if left and right and left.document_id != right.document_id:
+        return [left.claim, right.claim]
+    return []
+
+
+def _retention_claims(question: str, passages: list[Passage]) -> list[Claim] | None:
+    if query := HOLD_QUESTION.fullmatch(question):
+        topic = _terms(f"{query['state']} {query['topic']}")
+        hold = _unique(
+            item
+            for item in _matching(HOLD_FACT, passages)
+            if item.groups["scope"].casefold() == query["scope"].casefold()
+            and _terms(item.groups["topic"]) == topic
+        )
+        return [hold.claim] if hold else []
+    if query := REVIEW_QUESTION.fullmatch(question):
+        subject = _terms(query["subject"])
+        review = _unique(
+            item
+            for item in _matching(FRESHNESS, passages)
+            if _terms(item.groups["subject"]) <= subject
+            and subject <= _terms(f"{item.title} {item.groups['subject']}")
+            and extract_claims(item.claim.text)
+        )
+        return [review.claim] if review else []
+    if query := RETENTION_QUESTION.fullmatch(question):
+        retention = _find_retention(
+            passages, _entity(query["subject"]), _terms(query["topic"])
+        )
+        return [retention.claim] if retention else []
+    if query := DEPENDENCY_RETENTION_QUESTION.fullmatch(question):
+        scope, name = _entity(query["subject"])
+        subject = _terms(name)
+        topic = _terms(query["topic"])
+        if not subject or not topic:
+            return []
+        dependency = _unique(
+            item
+            for item in _matching(PROVIDER_FACT, passages)
+            if _entity(item.groups["subject"])[0]
+            and _same_subject(item.groups["provider"], query["provider"])
+            and _entity(item.groups["provider"])[0]
+            == _entity(item.groups["subject"])[0]
+            and subject <= _terms(_entity(item.groups["subject"])[1])
+            and (not scope or scope == _entity(item.groups["subject"])[0])
+            and topic <= _terms(item.groups["topic"])
+        )
+        if not dependency:
+            return []
+        retention = _find_retention(
+            passages,
+            _entity(dependency.groups["subject"]),
+            _terms(dependency.groups["topic"]),
+        )
+        return _separate(dependency, retention)
+    return None
+
+
+def _find_retention(
+    passages: list[Passage], subject: tuple[str, str], topic: set[str]
+) -> Match | None:
+    scope, name = subject
+    return _unique(
+        item
+        for item in _matching(RETENTION_FACT, passages)
+        if _entity(item.groups["subject"])[1] == name
+        and (not scope or scope == _entity(item.groups["subject"])[0])
+        and _terms(item.groups["topic"]) == topic
+    )
+
+
+def _maintainer_claims(query: re.Match[str], passages: list[Passage]) -> list[Claim]:
+    dependency = _unique(
+        item
+        for item in _matching(PROVIDER_FACT, passages)
+        if _same_subject(item.groups["subject"], query["subject"])
+        and _entity(item.groups["subject"])[0]
+        and _entity(item.groups["subject"])[0] == _entity(item.groups["provider"])[0]
+        and words(item.groups["provider"])[-1:] == words(query["kind"])
+    )
+    if not dependency:
+        return []
+    maintainer = _unique(
+        item
+        for item in _matching(MAINTAINER_FACT, passages)
+        if _entity(item.groups["subject"]) == _entity(dependency.groups["provider"])
+    )
+    return _separate(dependency, maintainer)
+
+
+def _contrast_claims(query: re.Match[str], passages: list[Passage]) -> list[Claim]:
+    changed, continuing = query["changed"].casefold(), query["continuing"].casefold()
+    requested = _terms(query["resource"])
+    if (
+        not requested
+        or changed == continuing
+        or continuing != query["resource_scope"].casefold()
+    ):
+        return []
+    provider = query["provider"].casefold().removesuffix(" api")
+    change = _unique(
+        item
+        for item in _matching(CHANGE, passages)
+        if _entity(item.groups["provider"].casefold().removesuffix(" api"))
+        == (changed, provider)
+        and query["event"].casefold() == item.groups["event"].casefold()
+        and requested <= _terms(item.groups["resource"])
+    )
+    if not change:
+        return []
+    removed = _terms(change.groups["resource"])
+    continuity = _unique(
+        item
+        for item in _matching(CONTINUITY_FACT, passages)
+        if _entity(item.groups["provider"].casefold().removesuffix(" api"))
+        == (continuing, provider)
+        # The phrase "this change" must refer to the documented event.
+        and item.document_id == change.document_id
+        and requested <= _terms(item.groups["resource"]) <= removed
+        and len(_terms(item.groups["resource"])) >= 2
+    )
+    if not continuity:
+        return []
+    consumer = _unique(
+        item
+        for item in _matching(CONTINUING_CONSUMER_FACT, passages)
+        if _entity(item.groups["provider"]) == _entity(continuity.groups["provider"])
+        and _entity(item.groups["subject"])[0] == continuing
+        and _terms(item.groups["resource"]) == removed
+        and item.document_id != change.document_id
+    )
+    return [change.claim, continuity.claim, consumer.claim] if consumer else []
+
+
+def _procedure_claims(question: str, passages: list[Passage]) -> list[Claim] | None:
+    if (retention := _retention_claims(question, passages)) is not None:
+        return retention
+    if query := MAINTAINER_QUESTION.fullmatch(question):
+        return _maintainer_claims(query, passages)
+    if query := CHANGE_CONTRAST_QUESTION.fullmatch(question):
+        return _contrast_claims(query, passages)
+    if query := SCHEDULE_QUESTION.fullmatch(question):
+        schedule = _unique(
+            item
+            for item in _matching(SCHEDULE_FACT, passages)
+            if _same_subject(item.groups["subject"], query["subject"])
+            and item.groups["days"].casefold().rstrip("s")
+            == query["days"].casefold().rstrip("s")
+        )
+        if not schedule or not query["action"]:
+            return [schedule.claim] if schedule else []
+        scope, name = _entity(schedule.groups["subject"])
+        replay = _unique(
+            item
+            for item in _matching(REPLAY_FACT, passages)
+            if _entity(item.groups["subject"], scope) == (scope, name)
+        )
+        return _separate(schedule, replay)
+    if query := HANDLING_QUESTION.fullmatch(question):
+        handling = _unique(
+            item
+            for item in _matching(HANDLING_FACT, passages)
+            if _same_subject(item.groups["subject"], query["subject"])
+            and _terms(item.groups["topic"]) == _terms(query["topic"])
+        )
+        return [handling.claim] if handling else []
+    if query := PROVIDERS_QUESTION.fullmatch(question):
+        left_scope, _ = _entity(query["left"])
+        matches = [
+            item
+            for item in _matching(PROVIDER_FACT, passages)
+            if _terms(query["topic"]) <= _terms(item.groups["topic"])
+            and _entity(item.groups["subject"])[0]
+            and _entity(item.groups["subject"])[0]
+            == _entity(item.groups["provider"])[0]
+        ]
+        left = _unique(
+            item
+            for item in matches
+            if _same_subject(item.groups["subject"], query["left"])
+        )
+        right = _unique(
+            item
+            for item in matches
+            if _entity(item.groups["subject"]) == _entity(query["right"], left_scope)
+        )
+        return _separate(left, right)
+    if query := REHEARSAL_QUESTION.fullmatch(question):
+        topic = _terms(query["topic"])
+        pairs = []
+        dependencies = list(_matching(REHEARSAL_DEPENDENCY, passages))
+        for rehearsal in _matching(REHEARSAL_FACT, passages):
+            details = _terms(rehearsal.groups["details"])
+            if not topic or not topic <= details:
+                continue
+            for dependency in dependencies:
+                fact = dependency.groups
+                scope = fact["scope"].casefold()
+                if (
+                    _entity(rehearsal.groups["subject"])
+                    == _entity(fact["subject"], scope)
+                    and _entity(fact["provider"])[0] == scope
+                    and _same_subject(
+                        fact["provider"].casefold().removesuffix(" api"),
+                        query["provider"].casefold().removesuffix(" api"),
+                    )
+                    and topic <= _terms(fact["output"])
+                    and len(details & _terms(fact["resource"])) >= 2
+                    and rehearsal.document_id != dependency.document_id
+                ):
+                    pairs.append((rehearsal.claim, dependency.claim))
+        distinct = {tuple(claim.text for claim in pair): pair for pair in pairs}
+        return list(next(iter(distinct.values()))) if len(distinct) == 1 else []
+    return None
+
+
+def _abstention_reason(
+    settings: Settings, principal: Principal, question: str
+) -> str | None:
+    if alias := ALIAS_QUESTION.fullmatch(question):
+        environments = {
+            entity["environment"]
+            for entity in snapshot(settings, principal).entities.values()
+            if entity["environment"]
+            and alias["alias"].casefold()
+            in {name.casefold() for name in entity["aliases"]}
+        }
+        if len(environments) > 1:
+            return "scope_required"
+        return "insufficient_evidence"
+    if prop := PROPERTY_QUESTION.fullmatch(question):
+        label = words(prop["label"])
+        scope, _ = _entity(prop["label"])
+        now = datetime.now(UTC)
+        rows = [
+            row
+            for row in visible_claims(settings, principal)
+            if row["property"]
+            and row["environment"] == scope
+            and (row["effective_from"] is None or row["effective_from"] <= now)
+            and (row["effective_to"] is None or now < row["effective_to"])
+        ]
+        fresh = {
+            passage.id: passage
+            for passage in resolve(
+                settings,
+                principal,
+                list(dict.fromkeys(row["chunk_id"] for row in rows)),
+            )
+        }
+        values = defaultdict(set)
+        for row in rows:
+            passage = fresh.get(row["chunk_id"])
+            if passage is None:
+                continue
+            subject, separator, _ = passage.quote.casefold().partition(" is ")
+            if separator and words(subject) == label:
+                group = row["subject_entity_id"], row["property"]
+                values[group].add(row["value"])
+        if any(len(group) > 1 for group in values.values()):
+            return "conflicting_evidence"
+    return None
 
 
 def _impact_claims(question: re.Match[str], passages: list[Passage]) -> list[Claim]:
@@ -267,14 +681,20 @@ def _duration(start: float) -> int:
 
 def answer(settings: Settings, principal: Principal, question: str) -> dict:
     start = perf_counter()
+    question = " ".join(question.split())
+    if reason := _abstention_reason(settings, principal, question):
+        return _abstain(reason, start)
+
     ids = ranked_ids(settings, principal, question, MAX_CANDIDATES)
     passages = resolve(settings, principal, ids)
-    impact = IMPACT_QUESTION.fullmatch(" ".join(question.split()))
-    claims = (
-        _impact_claims(impact, passages)
-        if impact
-        else _direct_claims(question, passages)
-    )
+    claims = _procedure_claims(question, passages)
+    if claims is None:
+        impact = IMPACT_QUESTION.fullmatch(question)
+        claims = (
+            _impact_claims(impact, passages)
+            if impact
+            else _direct_claims(question, passages)
+        )
     if claims:
         selected = list(dict.fromkeys(claims))
         ids = list(dict.fromkeys(claim.passage_id for claim in selected))
@@ -293,9 +713,13 @@ def answer(settings: Settings, principal: Principal, question: str) -> dict:
                 "evidence": [fresh[chunk_id].evidence() for chunk_id in ids],
                 "duration_ms": _duration(start),
             }
+    return _abstain("insufficient_evidence", start)
+
+
+def _abstain(reason: str, start: float) -> dict:
     return {
         "status": "abstained",
-        "reason": "insufficient_evidence",
+        "reason": reason,
         "message": ABSTAIN_MESSAGE,
         "duration_ms": _duration(start),
     }

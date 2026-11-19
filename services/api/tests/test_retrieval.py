@@ -276,6 +276,150 @@ def test_competing_named_destinations_cause_abstention(service):
     )
 
 
+def test_conflict_reason_requires_two_current_visible_values(service):
+    settings, client = service
+    production = "The production Checkout checkout retry window is 2 minutes."
+    sandbox = production.replace("production", "sandbox").replace("2", "4")
+    competing = production.replace("2", "5")
+    question = "What is the single current production Checkout checkout retry window?"
+    ingest(client, production, "primary")
+    ingest(client, sandbox, "sandbox")
+    grant_support(settings, "primary")
+    grant_support(settings, "sandbox")
+    assert ask(client, question)["reason"] == "insufficient_evidence"
+
+    ingest(client, competing, "competing")
+    assert ask(client, question)["reason"] == "conflicting_evidence"
+    assert ask(client, question, SUPPORT)["reason"] == "insufficient_evidence"
+
+    grant_support(settings, "competing")
+    result = ask(client, question, SUPPORT)
+    assert result["reason"] == "conflicting_evidence"
+    assert "claims" not in result and "evidence" not in result
+
+    ingest(client, "The competing window guidance has been withdrawn.", "competing")
+    assert ask(client, question, SUPPORT)["reason"] == "insufficient_evidence"
+
+
+def test_scope_reason_requires_visible_alias_and_competing_environments(service):
+    settings, client = service
+    ingest(client, "Production Alpha depends on Production Beta for tokens.", "primary")
+    ingest(client, "Sandbox Alpha depends on Sandbox Beta for tokens.", "sandbox")
+    ingest(
+        client,
+        "Support notes use the alias Common for both Production Alpha and Sandbox Alpha; the environment distinguishes them.",
+        "alias",
+    )
+    question = "Which environment does the unqualified Common alias refer to?"
+    assert ask(client, question)["reason"] == "scope_required"
+    grant_support(settings, "primary")
+    grant_support(settings, "sandbox")
+    assert ask(client, question, SUPPORT)["reason"] == "insufficient_evidence"
+
+    grant_support(settings, "alias")
+    result = ask(client, question, SUPPORT)
+    assert result["reason"] == "scope_required"
+    assert "claims" not in result and "evidence" not in result
+
+    ingest(client, "The sandbox workflow has been withdrawn.", "sandbox")
+    assert ask(client, question, SUPPORT)["reason"] == "insufficient_evidence"
+
+
+def test_compound_schedule_does_not_borrow_a_replay_from_another_service(service):
+    _, client = service
+    ingest(
+        client, "Production Data Export first runs at 04:00 UTC on weekdays.", "time"
+    )
+    ingest(
+        client,
+        "Use Operations Review queue to request a Metrics Export replay.",
+        "replay",
+    )
+    question = (
+        "When does Data Export first run on weekdays and how is a replay requested?"
+    )
+    assert ask(client, question)["reason"] == "insufficient_evidence"
+
+    ingest(
+        client,
+        "Use Operations Review queue to request a Sandbox Data Export replay.",
+        "replay",
+    )
+    assert ask(client, question)["reason"] == "insufficient_evidence"
+
+    ingest(
+        client,
+        "Use Operations Review queue to request a Production Data Export replay.",
+        "replay",
+    )
+    assert ask(client, question)["status"] == "answered"
+
+
+def test_maintainer_answer_needs_same_scope_and_both_visible_sources(service):
+    settings, client = service
+    dependency = (
+        "Production Dispatch Desk depends on Production Delivery Policy "
+        "to decide whether a shipment can be sent."
+    )
+    maintainer = "Logistics Operations maintains Production Delivery Policy."
+    question = "Who maintains the policy that Production Dispatch Desk depends on?"
+    ingest(client, dependency, "dependency")
+    ingest(client, maintainer.replace("Production", "Sandbox"), "sandbox")
+    ingest(
+        client,
+        f"The team is checking whether {maintainer}",
+        "unconfirmed",
+    )
+    assert ask(client, question)["status"] == "abstained"
+
+    ingest(client, maintainer, "maintainer")
+    grant_support(settings, "dependency")
+    grant_support(settings, "sandbox")
+    assert ask(client, question, SUPPORT)["status"] == "abstained"
+    grant_support(settings, "maintainer")
+    result = ask(client, question, SUPPORT)
+    assert [item["text"] for item in result["claims"]] == [dependency, maintainer]
+    assert len(result["evidence"]) == 2
+
+
+def test_change_contrast_requires_a_visible_consumer_of_the_continuing_flow(service):
+    settings, client = service
+    change = "The Production Identity API will stop issuing legacy signed credentials during the planned migration."
+    continuity = "The Staging Identity API keeps its legacy credential flow for test accounts during this change."
+    consumer = "During validation, the staging Fulfillment service requests a legacy signed credential from the Staging Identity API."
+    question = (
+        "How do production and staging Identity behavior differ during the migration, "
+        "and what still uses the staging credential?"
+    )
+    ingest(client, f"{change}\n{continuity}", "migration")
+    ingest(client, consumer.replace("signed", "unsigned"), "other-flow")
+    assert ask(client, question)["status"] == "abstained"
+
+    ingest(client, consumer, "consumer")
+    grant_support(settings, "migration")
+    assert ask(client, question, SUPPORT)["status"] == "abstained"
+    grant_support(settings, "consumer")
+    result = ask(client, question, SUPPORT)
+    assert [item["text"] for item in result["claims"]] == [change, continuity, consumer]
+
+
+def test_retention_followup_is_bound_to_dependency_output_and_consumer(service):
+    _, client = service
+    dependency = "Production Report Archive depends on Production Event Feed for daily summaries."
+    retention = "Production Report Archive retains daily summaries for 3 months."
+    question = "What does the archive need from Event Feed, and how long are the resulting summaries retained?"
+    ingest(client, dependency, "dependency")
+    ingest(client, retention.replace("Production", "Sandbox"), "sandbox")
+    ingest(client, retention.replace("daily", "monthly"), "other-output")
+    assert ask(client, question)["status"] == "abstained"
+
+    ingest(client, retention, "retention")
+    assert [item["text"] for item in ask(client, question)["claims"]] == [
+        dependency,
+        retention,
+    ]
+
+
 def test_causal_answer_requires_all_links_to_share_the_requested_scope(service):
     _, client = service
     ingest(
