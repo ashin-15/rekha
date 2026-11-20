@@ -1,10 +1,11 @@
 # Development backlog
 
 P01–P09b are integrated, including setup tasks P02a and P03a. G2 and G3
-passed on the integrated candidate, and P10/G4 is complete. The remaining
-P10 work is G5 clean boots, timed demo rehearsals, and performance
-measurements. See the [gate results](ROADMAP.md#evaluation-gates) and the
-[P10 handoff](product/feature-prompts/P10.md).
+passed on the integrated candidate, and P10/G4 is complete. The P10 model
+comparison, token measurements, and automated rehearsals are recorded in
+the [G5 verification record](product/g5-verification.md). G5 still requires
+independent clean boots and timed presenter rehearsals with Ashin and
+Theertha. See the [P10 handoff](product/feature-prompts/P10.md).
 
 Theertha is the default backend assignee. Ashin can assume a scoped backend
 task through the [handoff](OWNERSHIP.md#backend-control-and-handoff). Use
