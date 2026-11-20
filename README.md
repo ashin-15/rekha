@@ -6,8 +6,10 @@ supports source intake and indexing status, permission-scoped search, cited
 answers and abstentions, and impact paths with evidence for each hop.
 
 The current implementation uses OpenAPI `0.1.0` and is integrated through
-P07b. Conflict and freshness findings with human review are next. See the
-[roadmap](docs/ROADMAP.md) for verification and open gates.
+P09b. The live workspace also supports conflict and freshness findings,
+human reviews, and source replacement and deletion. G1 through G4 have
+passed. See the [roadmap](docs/ROADMAP.md#evaluation-gates) for the gate
+results and remaining G5 work.
 
 ## Local startup
 

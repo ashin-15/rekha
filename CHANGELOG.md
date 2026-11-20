@@ -51,6 +51,10 @@
 
 ### Changed
 
+- P10 closed G2 and G3 on `a94152d`. Live checks verified 29/29 relevant
+  source versions in the top five, 8/8 supported browser impact hops,
+  all three required impact fixtures, and both passages for all four
+  conflicts with zero of four decoys flagged.
 - Require README and relevant project documentation updates before feature
   handoff.
 - Updated the roadmap with verified progress through P07b, remaining G2
