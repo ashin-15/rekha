@@ -1,0 +1,13 @@
+{
+  "scripts": {
+    "build": "npm --prefix apps/web run build",
+    "neon:migrate": "cd services/api && uv run --locked --env-file ../../.env.local sh -c 'export DATABASE_URL=\"${DATABASE_URL_UNPOOLED:?DATABASE_URL_UNPOOLED is required}\"; exec python -m p03.db'",
+    "neon:api": "cd services/api && uv run --locked --env-file ../../.env.local uvicorn main:app --host 127.0.0.1 --port 8000",
+    "neon:worker": "cd services/api && uv run --locked --env-file ../../.env.local python -m p03.worker",
+    "neon:web": "AIGNITE_MODE=live AIGNITE_API_BASE_URL=http://127.0.0.1:8000 npm --prefix apps/web run dev"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.5",
+    "@neon/env": "^2.1.8"
+  }
+}

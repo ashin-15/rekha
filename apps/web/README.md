@@ -1,5 +1,8 @@
 # Aignite source workspace
 
+For the Neon-backed local stack, including migrations, credentials, and the
+API and worker startup commands, see the [Neon setup guide](../../docs/product/neon-setup.md).
+
 Run from the repository root.
 
 ```sh

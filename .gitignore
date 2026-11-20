@@ -46,3 +46,4 @@ htmlcov/
 
 # Generated Next.js declarations
 /apps/web/next-env.d.ts
+.neon

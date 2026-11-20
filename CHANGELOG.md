@@ -4,6 +4,9 @@
 
 ### Added
 
+- Added Neon PostgreSQL startup and migration commands with a verified
+  synthetic ingestion, search, and browser citation smoke test. The full
+  Neon seed remains unverified after request timeouts.
 - P10 added opt-in retrieval-only and graph-assisted local model answering
   with exact citation and abstention checks. Both modes passed all ten G1
   browser questions. The retrieval-only candidate passed independent G4
@@ -56,6 +59,8 @@
 
 ### Changed
 
+- Prevented generated Next.js development and production route types from
+  conflicting during typechecking.
 - P10 closed G2 and G3 on `a94152d`. Live checks verified 29/29 relevant
   source versions in the top five, 8/8 supported browser impact hops,
   all three required impact fixtures, and both passages for all four
