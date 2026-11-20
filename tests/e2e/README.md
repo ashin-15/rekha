@@ -160,8 +160,12 @@ visible conflict candidates (eight citations total) and checked the two
 freshness rules. Support could read its visible findings and received a
 permission-safe 403 when attempting to review. An accepted review survived
 reload. A second session recorded a rejection, the stale form received 409,
-and a refresh showed the rejected state. The full G3 gate remains open
-until the reserved cases are evaluated.
+and a refresh showed the rejected state.
+
+G3 passed on `a94152d`. Chromium verified all eight conflict and decoy
+cases across the development and refreshed holdout splits. It detected
+4 of 4 actual conflicts, flagged 0 of 4 decoys, and opened both exact
+passages for all four alerts. See the [gate results](../../docs/ROADMAP.md#evaluation-gates).
 
 ## P09b source lifecycle
 
@@ -192,8 +196,8 @@ two source versions and one scoped cleanup job. Cleanup was held pending so
 the browser could verify that permissions and deleted evidence were enforced
 before and after physical cleanup. The browser also recovered from an
 interrupted delete submission and a failed job-status request. The P02
-seed comprised 56 source versions and 38 Support grants. G4 still requires
-full-suite and holdout evaluation.
+seed comprised 56 source versions and 38 Support grants. The subsequent
+G4 full-suite and holdout results are recorded below.
 
 ## G4 frozen evaluation
 
