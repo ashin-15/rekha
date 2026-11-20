@@ -9,7 +9,7 @@ from test_retrieval import ask, evidence, grant_support, ingest, search
 from p03.db import connect
 from p03.intake import IntakeError
 from p04 import model_questions
-from p04.model_questions import LocalModel
+from p04.model_questions import GroqModel, LocalModel
 
 MODES = ("retrieval-only", "graph-assisted")
 QUESTION = "What depends on Production Identity for synthetic tokens?"
@@ -261,3 +261,50 @@ def test_group_provider_decision_uses_a_strict_boolean(monkeypatch, content, exp
     assert payload["format"]["properties"]["accept"]["type"] == "boolean"
     assert ids == expected
     assert usage == {"prompt_eval_count": 50, "eval_count": 5}
+
+
+def test_groq_configuration_and_selection(monkeypatch):
+    monkeypatch.setenv("AIGNITE_EXPERIMENT_ANSWER_MODE", "retrieval-only")
+    monkeypatch.setenv("AIGNITE_EXPERIMENT_MODEL_PROVIDER", "groq")
+    monkeypatch.setenv("GROQ_API_KEY", "synthetic-key")
+    connection = Mock()
+    response = connection.getresponse.return_value
+    response.status = 200
+    response.read.return_value = json.dumps(
+        {
+            "choices": [
+                {"finish_reason": "stop", "message": {"content": '{"ids":[1]}'}}
+            ],
+            "usage": {"prompt_tokens": 42, "completion_tokens": 7},
+        }
+    ).encode()
+    monkeypatch.setattr(
+        model_questions, "HTTPSConnection", Mock(return_value=connection)
+    )
+    model = LocalModel.from_env()
+    assert isinstance(model, GroqModel)
+    assert "synthetic-key" not in repr(model)
+    ids, usage = model.select("Which color?", [{"id": 1, "text": "Amber."}])
+    assert ids == [1]
+    assert usage == {"prompt_eval_count": 42, "eval_count": 7}
+    method, path, raw, headers = connection.request.call_args.args
+    assert (method, path) == ("POST", "/openai/v1/chat/completions")
+    assert headers["Authorization"] == "Bearer synthetic-key"
+    assert json.loads(raw)["response_format"]["json_schema"]["strict"] is True
+    connection.close.assert_called_once()
+
+
+def test_groq_requires_key_and_rejects_provider_failure(monkeypatch):
+    monkeypatch.setenv("AIGNITE_EXPERIMENT_ANSWER_MODE", "retrieval-only")
+    monkeypatch.setenv("AIGNITE_EXPERIMENT_MODEL_PROVIDER", "groq")
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    with pytest.raises(IntakeError):
+        LocalModel.from_env()
+    connection = Mock()
+    connection.getresponse.return_value.status = 401
+    monkeypatch.setattr(
+        model_questions, "HTTPSConnection", Mock(return_value=connection)
+    )
+    with pytest.raises(IntakeError):
+        GroqModel("retrieval-only", "test", "key").select("question", [])
+    connection.close.assert_called_once()

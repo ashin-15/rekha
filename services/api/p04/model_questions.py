@@ -4,8 +4,8 @@ import json
 import logging
 import os
 from collections import defaultdict
-from dataclasses import dataclass, replace
-from http.client import HTTPConnection, HTTPException
+from dataclasses import dataclass, field, replace
+from http.client import HTTPConnection, HTTPException, HTTPSConnection
 from itertools import islice
 from time import perf_counter
 from typing import Literal
@@ -128,10 +128,19 @@ class LocalModel:
     port: int
 
     @classmethod
-    def from_env(cls) -> "LocalModel | None":
+    def from_env(cls) -> "LocalModel | GroqModel | None":
         mode = os.getenv("AIGNITE_EXPERIMENT_ANSWER_MODE", "")
         if not mode:
             return None
+        provider = os.getenv("AIGNITE_EXPERIMENT_MODEL_PROVIDER", "ollama")
+        if provider == "groq":
+            key = os.getenv("GROQ_API_KEY", "")
+            tag = os.getenv("AIGNITE_EXPERIMENT_GROQ_MODEL", "openai/gpt-oss-120b")
+            if mode not in ("retrieval-only", "graph-assisted") or not key or not tag:
+                raise IntakeError(503)
+            return GroqModel(mode, tag, key)
+        if provider != "ollama":
+            raise IntakeError(503)
         tag = os.getenv("AIGNITE_EXPERIMENT_OLLAMA_MODEL", "")
         port = os.getenv("AIGNITE_EXPERIMENT_OLLAMA_PORT", "11434")
         if (
@@ -214,6 +223,97 @@ class LocalModel:
                     return [context[0]["id"]] if accepted else [], usage
                 return Selection.model_validate_json(content).ids, usage
         except (KeyError, TypeError, ValidationError):
+            pass
+        return None, usage
+
+
+@dataclass(frozen=True)
+class GroqModel:
+    mode: Mode
+    tag: str
+    key: str = field(repr=False)
+
+    def select(
+        self, question: str, context: list[dict]
+    ) -> tuple[list[int] | None, dict]:
+        grouped = len(context) == 1 and "evidence_set" in context[0]
+        schema = GroupDecision if grouped else Selection
+        json_schema = schema.model_json_schema()
+        if not grouped:
+            json_schema["properties"]["ids"].pop("maxItems", None)
+        payload = {
+            "model": self.tag,
+            "messages": [
+                {
+                    "role": "system",
+                    "content": GROUP_PROMPT if grouped else SYSTEM_PROMPT,
+                },
+                {
+                    "role": "user",
+                    "content": json.dumps(
+                        {"question": question, "excerpts": context}, ensure_ascii=False
+                    ),
+                },
+            ],
+            "response_format": {
+                "type": "json_schema",
+                "json_schema": {
+                    "name": "selection",
+                    "strict": True,
+                    "schema": json_schema,
+                },
+            },
+            "temperature": 0,
+            "reasoning_effort": "low",
+            "max_completion_tokens": 512,
+            "stream": False,
+        }
+        connection = HTTPSConnection("api.groq.com", timeout=30)
+        try:
+            connection.request(
+                "POST",
+                "/openai/v1/chat/completions",
+                json.dumps(payload).encode("utf-8"),
+                {
+                    "Content-Type": "application/json",
+                    "Authorization": f"Bearer {self.key}",
+                },
+            )
+            response = connection.getresponse()
+            if response.status != 200:
+                raise IntakeError(503)
+            raw = response.read(65537)
+            if len(raw) > 65536:
+                raise IntakeError(503)
+            body = json.loads(raw)
+        except (OSError, HTTPException, ValueError, RecursionError):
+            raise IntakeError(503) from None
+        finally:
+            connection.close()
+        if not isinstance(body, dict):
+            raise IntakeError(503)
+        provider_usage = body.get("usage")
+        usage = {}
+        if isinstance(provider_usage, dict):
+            for source, target in (
+                ("prompt_tokens", "prompt_eval_count"),
+                ("completion_tokens", "eval_count"),
+            ):
+                value = provider_usage.get(source)
+                if type(value) is int and value >= 0:
+                    usage[target] = value
+        try:
+            choice = body["choices"][0]
+            if choice["finish_reason"] == "stop":
+                content = choice["message"]["content"]
+                if grouped:
+                    return (
+                        [context[0]["id"]]
+                        if GroupDecision.model_validate_json(content).accept
+                        else []
+                    ), usage
+                return Selection.model_validate_json(content).ids, usage
+        except (KeyError, IndexError, TypeError, ValidationError):
             pass
         return None, usage
 
@@ -313,7 +413,10 @@ def _context(
 
 
 def answer_with_model(
-    settings: Settings, principal: Principal, question: str, model: LocalModel
+    settings: Settings,
+    principal: Principal,
+    question: str,
+    model: LocalModel | GroqModel,
 ) -> dict:
     start = perf_counter()
     question = " ".join(question.split())
