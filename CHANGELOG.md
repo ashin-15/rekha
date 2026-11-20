@@ -4,6 +4,11 @@
 
 ### Added
 
+- P10 added opt-in retrieval-only and graph-assisted local model answering
+  with exact citation and abstention checks. Both modes passed all ten G1
+  browser questions. The retrieval-only candidate passed independent G4
+  trust checks with 6/6 strict abstentions and 26 calls with provider token
+  counts. The two-developer rehearsals remain open for G5.
 - P10/G4 added a reproducible evaluation and refreshed six reserved cases.
   G4 passed on integrated candidate `cb4a51b` with 48/48 on the original
   regression and 44/48 on the refreshed split, including 12/16 on holdout.

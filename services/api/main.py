@@ -27,6 +27,7 @@ from p03.intake import (
 )
 from p03.jobs import queue, read_job
 from p04.evidence import ranked_ids, resolve
+from p04.model_questions import LocalModel, answer_with_model
 from p04.questions import answer
 from p06.graph import list_entities, neighborhood
 from p07a.impact import analyze
@@ -246,6 +247,10 @@ async def ask(request: Request) -> dict:
     settings = Settings.from_env()
     principal = session(request, settings)
     params = await read_json(request, QuestionRequest)
+    if model := LocalModel.from_env():
+        return await run_in_threadpool(
+            answer_with_model, settings, principal, params.question, model
+        )
     return await run_in_threadpool(answer, settings, principal, params.question)
 
 

@@ -25,6 +25,11 @@ permission to install it.
   and abstention reasons after grants or active versions change. Synthetic
   tests also check dependency-to-maintainer joins, scoped change contrasts
   and retention follow-ups with missing and mismatched evidence.
+- P10 model route checks run both modes with controlled provider selections.
+  They inspect context visibility, graph expansion, grant revocation, active
+  version changes during inference, invalid selections and provider failures.
+  The [P10 experiment guide](../../../docs/backend/p10-model-comparison.md)
+  runs the matched suite with a real local model.
 - Graph checks cover backfilling assertions and exact spans, ambiguous
   aliases, cycles, version replacement, grant revocation, and rejection of
   one assertion while another still supports the same edge.

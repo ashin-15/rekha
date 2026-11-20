@@ -7,13 +7,15 @@ Task IDs refer to the [backlog](BACKLOG.md).
 
 ## Status as of November 20, 2026
 
-Main at `a94152d` includes work through P09b under OpenAPI `0.1.0` and the
-P10/G4 evaluation. The live workspace supports durable intake, scoped search
+Main includes work through P09b under OpenAPI `0.1.0` and the P10 evaluation
+and rehearsal tooling. The live workspace supports durable intake, scoped search
 and cited answers, evidence-backed impact paths, conflict and freshness
 findings, human reviews, and source replacement and deletion. G1 through G4
-have passed. P10 continues with G5 clean boots, timed demo rehearsals, and
-performance measurements. See the [changelog](../CHANGELOG.md) and the
-[P10 handoff](product/feature-prompts/P10.md).
+have passed. P10 added an opt-in local model and measured the matched
+retrieval-only and graph-assisted modes. The frozen rehearsal candidate
+passed independent G4 trust checks and two automated boot and walkthrough
+sequences. Ashin's and Theertha's independent boots and timed presenter
+runs remain open. See the [P10 verification record](product/g5-verification.md).
 
 ## Schedule
 
@@ -60,7 +62,7 @@ separate. Report full-suite and holdout numerators/denominators separately.
 | G2 Nov 29 | Relevant-source recall@5 ≥80%, shown edge precision ≥90%, three impact fixtures pass | **Passed and closed on `a94152d`.** Recall@5 was 29/29. Chromium passed 3/3 impact fixtures and verified 8/8 rendered hops against gold evidence. | Narrow relation types and use reviewed edges; cut optional formats/connectors |
 | G3 Dec 3 | Both passages per alert; ≥3/4 actual conflicts and ≤1/4 decoys flagged | **Passed and closed on `a94152d`.** Chromium detected 4/4 actual conflicts, flagged 0/4 decoys, and opened both exact passages for all four alerts. | Narrow rules and disclose uncertainty |
 | G4 Dec 7 | Zero permission leaks in cases and direct API checks, zero broken displayed citations, ≥90% factual claim support, ≥5/6 abstentions across full suite | **Passed on `cb4a51b`.** The integrated candidate scored 48/48 on the original regression and 44/48 with the refreshed split, including 12/16 on holdout. The refreshed run had zero measured permission leaks, 0/114 broken citations, 22/22 supported claims and 6/6 strict abstentions. All 35 direct masked probes passed. | Block release on leakage and fix trust failures |
-| G5 Dec 10 | Two clean boots, two uninterrupted timed demo runs, latency and tokens measured on ≥20 runs with model/hardware recorded | Planned with P10 evaluation and rehearsal. | Reduce demo scope and use labeled recorded backup if needed |
+| G5 Dec 10 | Two independent clean boots, two uninterrupted timed presenter runs, latency and provider tokens measured on ≥20 model-backed runs with model and hardware recorded | **Open.** 26 live model calls recorded provider counts. Two automated clean boots and timed walkthroughs passed on one host. The two-developer runs remain pending. | Reduce demo scope and use labeled recorded backup if needed |
 
 Track missed edges alongside precision. Compare graph-assisted and
 retrieval-only results on the same cases. Holdout is for final evaluation and

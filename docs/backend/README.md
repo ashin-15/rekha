@@ -63,6 +63,15 @@ curl -fsS "http://127.0.0.1:8000/v1/jobs/${AIGNITE_SMOKE_JOB_ID}" \
   -H "Authorization: Bearer ${AIGNITE_ENGINEERING_CREDENTIAL}"
 ```
 
+## P10 model answering
+
+The [P10 experiment guide](p10-model-comparison.md) covers the opt-in local
+model modes, matched grading, and token and latency measurement on the
+synthetic corpus. The [qualification follow-up](p10-model-qualification.md)
+records development-only work. The [G1 regression follow-up](p10-g1-regression.md)
+covers ownership and cutover proof selection. Ordinary startup uses extractive
+answering.
+
 ## Inspect graph and impact evidence
 
 After ingestion succeeds, find the upstream entity ID using the Engineering
