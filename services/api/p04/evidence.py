@@ -13,7 +13,7 @@ from p03.db import connect
 VISIBLE_CHUNKS = """
 SELECT c.id, c.start_char, c.end_char, c.start_line, c.end_line, c.search_terms,
        v.id AS version_id, v.indexed_at, v.title, v.source_updated_at, v.source_url,
-       v.content_hash, v.format, d.id AS document_id, d.family, c.searchable,
+       v.content_hash, v.format, d.id AS document_id, d.family, d.source_key, c.searchable,
        substring(v.canonical_text FROM c.start_char + 1 FOR c.end_char - c.start_char) AS quote
 FROM document_grants g
 JOIN documents d ON d.id = g.document_id
@@ -30,16 +30,18 @@ query AS (
 ),
 scores AS MATERIALIZED (
     SELECT id, ts_rank_cd(search_terms, query.terms, 32) AS lexical,
-           public.word_similarity(%(phrase)s, quote) AS trigram
+           public.word_similarity(%(phrase)s, quote) AS trigram,
+           CASE WHEN %(stable_ties)s
+                THEN ROW(family, source_key, start_char, end_char) END AS source_order
     FROM visible CROSS JOIN query WHERE searchable
 ),
 lexical AS (
-    SELECT id, row_number() OVER (ORDER BY lexical DESC, id) AS rank
-    FROM scores WHERE lexical > 0 ORDER BY lexical DESC, id LIMIT %(pool)s
+    SELECT id, row_number() OVER (ORDER BY lexical DESC, source_order, id) AS rank
+    FROM scores WHERE lexical > 0 ORDER BY lexical DESC, source_order, id LIMIT %(pool)s
 ),
 trigram AS (
-    SELECT id, row_number() OVER (ORDER BY trigram DESC, id) AS rank
-    FROM scores WHERE trigram >= %(min_similarity)s ORDER BY trigram DESC, id LIMIT %(pool)s
+    SELECT id, row_number() OVER (ORDER BY trigram DESC, source_order, id) AS rank
+    FROM scores WHERE trigram >= %(min_similarity)s ORDER BY trigram DESC, source_order, id LIMIT %(pool)s
 )
 SELECT coalesce(lexical.id, trigram.id) AS id
 FROM lexical FULL JOIN trigram USING (id)
@@ -177,7 +179,12 @@ class Passage:
 
 
 def ranked_ids(
-    settings: Settings, principal: Principal, query: str, pool: int
+    settings: Settings,
+    principal: Principal,
+    query: str,
+    pool: int,
+    *,
+    stable_ties: bool = False,
 ) -> list[UUID]:
     terms = words(query)
     if not terms:
@@ -192,6 +199,7 @@ def ranked_ids(
                 "phrase": " ".join(terms),
                 "min_similarity": 0.55,
                 "pool": pool,
+                "stable_ties": stable_ties,
             },
         ).fetchall()
     return [row["id"] for row in rows]

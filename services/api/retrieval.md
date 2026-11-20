@@ -24,8 +24,9 @@ succeeds. See the [backend setup guide](../../docs/backend/README.md).
   and superseded IDs return the same error shape.
 
 This implementation uses built-in full text and `pg_trgm` for retrieval.
-Learned embeddings, pgvector, and a structured-output model remain open
-provider and deployment decisions. The local answerer follows explicit
+Learned embeddings and pgvector remain open deployment decisions. The
+[opt-in P10 experiment](../../docs/backend/p10-model-comparison.md) compares
+two local structured-output answering modes on synthetic data. The local answerer follows explicit
 three-passage dependency chains within one environment and pairs a general
 routing rule with a separately cited response instruction for the same
 topic. It also recognizes explicit first-run schedules, request handling

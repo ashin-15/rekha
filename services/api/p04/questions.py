@@ -687,33 +687,51 @@ def answer(settings: Settings, principal: Principal, question: str) -> dict:
 
     ids = ranked_ids(settings, principal, question, MAX_CANDIDATES)
     passages = resolve(settings, principal, ids)
-    claims = _procedure_claims(question, passages)
-    if claims is None:
-        impact = IMPACT_QUESTION.fullmatch(question)
-        claims = (
-            _impact_claims(impact, passages)
-            if impact
-            else _direct_claims(question, passages)
-        )
-    if claims:
-        selected = list(dict.fromkeys(claims))
-        ids = list(dict.fromkeys(claim.passage_id for claim in selected))
-        fresh = {passage.id: passage for passage in resolve(settings, principal, ids)}
-        if all(
-            claim.passage_id in fresh
-            and fresh[claim.passage_id].quote[claim.start : claim.end] == claim.text
-            for claim in selected
-        ):
-            return {
-                "status": "answered",
-                "claims": [
-                    {"text": claim.text, "evidence_ids": [f"ev_{claim.passage_id.hex}"]}
-                    for claim in selected
-                ],
-                "evidence": [fresh[chunk_id].evidence() for chunk_id in ids],
-                "duration_ms": _duration(start),
-            }
+    claims = supported_claims(question, passages)
+    if claims and (result := validated_answer(settings, principal, claims, start)):
+        return result
     return _abstain("insufficient_evidence", start)
+
+
+def supported_claims(question: str, passages: list[Passage]) -> list[Claim]:
+    claims = _procedure_claims(question, passages)
+    if claims is not None:
+        return claims
+    if impact := IMPACT_QUESTION.fullmatch(question):
+        return _impact_claims(impact, passages)
+    return _direct_claims(question, passages)
+
+
+def validated_answer(
+    settings: Settings,
+    principal: Principal,
+    claims: list[Claim],
+    start: float,
+    *,
+    context: list[Claim] | None = None,
+) -> dict | None:
+    selected = list(dict.fromkeys(claims))
+    ids = list(dict.fromkeys(claim.passage_id for claim in selected))
+    checks = selected if context is None else context
+    checked_ids = list(dict.fromkeys(claim.passage_id for claim in checks))
+    fresh = {
+        passage.id: passage for passage in resolve(settings, principal, checked_ids)
+    }
+    if not all(
+        claim.passage_id in fresh
+        and fresh[claim.passage_id].quote[claim.start : claim.end] == claim.text
+        for claim in checks
+    ):
+        return None
+    return {
+        "status": "answered",
+        "claims": [
+            {"text": claim.text, "evidence_ids": [f"ev_{claim.passage_id.hex}"]}
+            for claim in selected
+        ],
+        "evidence": [fresh[chunk_id].evidence() for chunk_id in ids],
+        "duration_ms": _duration(start),
+    }
 
 
 def _abstain(reason: str, start: float) -> dict:
