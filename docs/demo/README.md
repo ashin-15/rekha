@@ -2,12 +2,15 @@
 
 The demo follows a proposed retirement of legacy session tokens on the
 Production Auth API. Use the P02 synthetic corpus and a disposable
-workspace. The live run exercises OpenAPI `0.1.0` through P07b.
+workspace. The live run uses OpenAPI `0.1.0` with the application integrated
+through P09b. Pin the same candidate for the clean boots, rehearsals, and
+recorded backup.
 
 ## Start the live demo
 
-1. From the repository root, install web dependencies with
-   `npm --prefix apps/web ci`.
+1. From a fresh checkout at the candidate revision, run
+   `npm --prefix apps/web ci` and `npm --prefix apps/web run build` from
+   the repository root.
 2. Follow the [backend setup](../backend/README.md) to configure a fresh
    PostgreSQL database with `pg_trgm`, apply migrations, and start the API
    on port 8000 and the ingestion worker. Configure distinct Engineering
@@ -26,10 +29,40 @@ workspace. The live run exercises OpenAPI `0.1.0` through P07b.
 4. Start the web workspace from the repository root.
 
    ```sh
-   AIGNITE_MODE=live AIGNITE_API_BASE_URL=http://127.0.0.1:8000 npm --prefix apps/web run dev
+   (cd apps/web && \
+     AIGNITE_MODE=live AIGNITE_API_BASE_URL=http://127.0.0.1:8000 \
+     node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3000)
    ```
 
    Open <http://localhost:3000> and connect with the Engineering credential.
+
+### Configure the model-backed candidate
+
+Use a pinned candidate that includes the P10 backend model modes. In a
+dedicated terminal, start Ollama on loopback with a separate model store:
+
+```sh
+export OLLAMA_HOST=127.0.0.1:11436
+export OLLAMA_MODELS="$(mktemp -d /tmp/aignite-g5-models.XXXXXXXX)"
+export OLLAMA_NO_CLOUD=1 OLLAMA_NOPRUNE=1
+ollama serve
+```
+
+If that store is empty, run
+`OLLAMA_HOST=127.0.0.1:11436 ollama pull qwen2.5:3b` in another terminal.
+Record the weight download separately from the boot. Verify the model
+digest returned by `curl -fsS http://127.0.0.1:11436/api/tags` against the
+[G5 verification record](../product/g5-verification.md). Set these
+variables in the API terminal before starting the live stack:
+
+```sh
+export AIGNITE_EXPERIMENT_ANSWER_MODE=retrieval-only
+export AIGNITE_EXPERIMENT_OLLAMA_MODEL=qwen2.5:3b
+export AIGNITE_EXPERIMENT_OLLAMA_PORT=11436
+```
+
+Use the same model digest and mode for both boots and both rehearsals.
+Record whether the model was warmed before each timed walkthrough.
 
 ## Walk through the change
 
@@ -37,7 +70,7 @@ workspace. The live run exercises OpenAPI `0.1.0` through P07b.
    [the Ordering checkout runbook](../../fixtures/p02a/02-ordering.md)
    as Markdown with source key `ordering`. Wait for the job to complete.
    This is a repeat upload of a seeded fixture.
-2. **Cited answer.** Ask “What must Ordering obtain before confirming a
+2. **Cited answer.** Ask “What does Ordering request before confirming a
    production checkout?” Open a source citation and point out the exact
    version, quote, and line range.
 3. **Impact.** Choose **Trace impact**, find `Production Auth API`, and
@@ -46,10 +79,53 @@ workspace. The live run exercises OpenAPI `0.1.0` through P07b.
    the effective time, and **3** as the hop limit. Show the direct path to
    Ordering and the indirect path through Invoicing to Support Console.
    Open the evidence for a dependency and an owner.
+4. **Findings.** Open **Findings** and filter to conflicts. Compare both
+   cited passages and their effective scopes for a Production Auth conflict.
+   Record a review with a synthetic reason and refresh to see the persisted
+   decision.
+5. **Permissions.** Switch to the Support session and reload findings. Show
+   that Support sees only granted evidence and cannot record a review.
 
-The [browser acceptance guide](../../tests/e2e/README.md) gives the live
-G1 and impact verification commands. Documentation conflict and review
-workflows are planned for P08a/P08b.
+Use the [browser acceptance guide](../../tests/e2e/README.md) for live
+regression checks, including source replacement and deletion.
+
+## G5 rehearsal record
+
+Ashin and Theertha each start from a fresh checkout, an empty disposable
+database, and separate private upload storage. Record the candidate, machine,
+start-to-seed duration, exact commands, and any recovery. Use a freshly seeded
+workspace for each timed demo because the walkthrough records a review.
+Time the walkthrough from opening the live workspace through the final
+permission check. Record the presenters, elapsed time, interruptions, and
+whether each step completed on the first attempt.
+
+Use the [automated walkthrough](../../tests/e2e/p10_g5_walkthrough.py) as a
+preflight against another freshly seeded workspace. It records a review and
+checks that Support receives a 403 when trying to review a visible finding.
+
+```sh
+uv run --isolated --no-project --with playwright==1.65.2 \
+  python tests/e2e/p10_g5_walkthrough.py --base http://127.0.0.1:3000
+```
+
+Run the refreshed G4 evaluator before reviews or other source mutations.
+To reproduce the extractive baseline after seeding, collect answer latency
+over loopback with the pinned baseline API and both E2E credentials:
+
+```sh
+services/api/.venv/bin/python tests/e2e/p10_g5_timing.py \
+  --api-base http://127.0.0.1:8000 \
+  --candidate "$(git rev-parse HEAD)" --hardware '<machine and CPU>' \
+  > /tmp/aignite-g5-timing.json
+```
+
+Record median, p95, maximum, and the measurement boundary. The extractive
+baseline has no model calls or token meter. For G5 closure, use the
+model-backed candidate and record its model identity and provider-reported
+input and output tokens alongside latency for at least 20 live runs.
+
+See the [P10 G5 verification record](../product/g5-verification.md) for
+completed checks and items awaiting sign-off.
 
 ## Mock fallback
 

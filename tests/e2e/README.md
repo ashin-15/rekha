@@ -207,3 +207,12 @@ commands for reproducing both the HTTP evaluation and the browser smoke
 checks. Run the frozen evaluation before browser journeys that change
 source or review state. Use `p10_g4.py --holdout holdout-v2` for the refreshed
 holdout and `--holdout holdout` for the original regression.
+
+## P10 G5 rehearsal
+
+The [demo runbook](../../docs/demo/README.md#g5-rehearsal-record) gives
+the continuous browser walkthrough and extractive baseline timing
+commands. Use a fresh synthetic seed for each walkthrough because it
+records a finding review. The
+[G5 verification record](../../docs/product/g5-verification.md) tracks
+model measurements and the remaining two-developer rehearsals.
