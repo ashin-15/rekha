@@ -4,6 +4,9 @@
 
 ### Added
 
+- Added opt-in Groq model answering with environment-based credentials and
+  strict structured output. A synthetic provider call passed; G1 and G4
+  evaluation remains open.
 - Added Neon PostgreSQL startup and migration commands with a verified
   synthetic ingestion, search, and browser citation smoke test. The full
   Neon seed remains unverified after request timeouts.

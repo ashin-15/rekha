@@ -72,6 +72,25 @@ records development-only work. The [G1 regression follow-up](p10-g1-regression.m
 covers ownership and cutover proof selection. Ordinary startup uses extractive
 answering.
 
+For an experimental Groq-backed answerer, set the following in the API
+process environment. Obtain the key from Groq and keep it outside Git:
+
+```sh
+export AIGNITE_EXPERIMENT_ANSWER_MODE=retrieval-only
+export AIGNITE_EXPERIMENT_MODEL_PROVIDER=groq
+export GROQ_API_KEY='replace-with-your-key'
+# Optional: defaults to openai/gpt-oss-120b.
+export AIGNITE_EXPERIMENT_GROQ_MODEL=openai/gpt-oss-120b
+```
+
+Use `graph-assisted` for the other experimental mode. This sends the question
+and authorized source excerpts to Groq over HTTPS, so enable it only for data
+approved for that service. The selected model must support Groq strict JSON
+schema output and low reasoning effort. Provider failures return 503; invalid
+selections abstain. The Groq candidate has not yet passed the project's G4 or
+G1 evaluations. Unsetting the answer mode restores extractive answering;
+omitting the provider with an enabled mode retains the local Ollama behavior.
+
 ## Inspect graph and impact evidence
 
 After ingestion succeeds, find the upstream entity ID using the Engineering
