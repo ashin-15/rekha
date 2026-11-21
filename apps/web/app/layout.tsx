@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import "@fontsource/ibm-plex-sans/latin-400.css";
-import "@fontsource/ibm-plex-sans/latin-600.css";
-import "@fontsource/ibm-plex-sans/latin-700.css";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/playfair-display";
+import "@fontsource-variable/jetbrains-mono";
+import "@fontsource/noto-serif-malayalam/malayalam-600.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Aignite | Source workspace",
+  title: "Rekha | Change intelligence workbench",
   description: "Import, search, and inspect exact evidence from authorized sources.",
 };
 

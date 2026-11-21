@@ -8,11 +8,12 @@ import { ID_PATTERN } from "../contract";
 import type { EntityPage, ImpactAnalysis, RequestBody } from "../contract";
 import { errorMessage, useLatestRequest, workspaceRequest } from "./api";
 import type { CitationTarget } from "./evidence-dialog";
+import { ImpactGraph } from "./impact-graph";
 
 type ImpactRequest = RequestBody<"analyzeImpact">;
 type Entity = EntityPage["items"][number];
 type ImpactResult = { analysis: ImpactAnalysis; change: string };
-type OpenCitation = (target: CitationTarget) => void;
+type OpenCitation = (target: CitationTarget, trigger: HTMLButtonElement) => void;
 
 const mockEntities = entityExample as EntityPage;
 
@@ -29,7 +30,7 @@ function EvidenceLinks({ ids, label, open }: { ids: string[]; label: string; ope
   return (
     <div className="claim-citations">
       {ids.map((id, index) => (
-        <button key={id} className="citation" type="button" onClick={() => open({ id })}>
+        <button key={id} className="citation" type="button" onClick={(event) => open({ id }, event.currentTarget)}>
           Open {label}{ids.length > 1 ? ` ${index + 1}` : ""}
         </button>
       ))}
@@ -38,6 +39,7 @@ function EvidenceLinks({ ids, label, open }: { ids: string[]; label: string; ope
 }
 
 function ImpactResults({ result, open }: { result: ImpactResult; open: OpenCitation }) {
+  const [selected, setSelected] = useState<string>();
   const { analysis: data, change } = result;
   const entities = new Map(data.entities.map((entity) => [entity.id, entity.name]));
   const edges = new Map(data.edges.map((edge) => [edge.id, edge]));
@@ -65,35 +67,43 @@ function ImpactResults({ result, open }: { result: ImpactResult; open: OpenCitat
       )}
       {!data.paths.length && <p className="empty">No impact paths found.</p>}
       {data.paths.length > 0 && (
-        <ul className="results-list">
-          {data.paths.map(({ entity_ids: entityIds, edge_ids: edgeIds }) => (
-            <li className="impact-path" key={edgeIds.join("/")}>
-              <h3>{edgeIds.length === 1 ? "Direct" : "Indirect"} path to {entities.get(entityIds.at(-1) ?? "") ?? "unavailable entity"}</h3>
-              <p className="impact-root"><strong>Changed entity</strong> · {entities.get(entityIds[0]) ?? "Entity unavailable"}</p>
-              <ol className="impact-hops">
-                {entityIds.slice(1).map((id, index) => {
-                  const edge = edges.get(edgeIds[index]);
-                  const dependent = entities.get(id) ?? "Unavailable entity";
-                  const prerequisite = entities.get(entityIds[index]) ?? "unavailable entity";
-                  const evidence = edge?.relation === "depends_on" && edge.from_entity_id === id
-                    && edge.to_entity_id === entityIds[index] ? edge.evidence_ids : [];
-                  return (
-                    <li key={id}>
-                      <p><strong>{dependent}</strong> depends on {prerequisite}</p>
-                      <EvidenceLinks ids={evidence} label="dependency evidence" open={open} />
-                      {owners.get(id)?.map((owner) => (
-                        <div key={owner.owner_entity_id} className="impact-owner">
-                          <p>Owner · {entities.get(owner.owner_entity_id) ?? "Unavailable entity"}</p>
-                          <EvidenceLinks ids={owner.evidence_ids} label="owner evidence" open={open} />
-                        </div>
-                      ))}
-                    </li>
-                  );
-                })}
-              </ol>
-            </li>
-          ))}
-        </ul>
+        <>
+          <ImpactGraph paths={data.paths} names={entities} selected={selected}
+            select={(entity) => setSelected((previous) => previous === entity ? undefined : entity)} />
+          <div className="path-list-header">
+            <h3>Dependency paths</h3>
+            {selected && <span role="status">Highlighting paths through {entities.get(selected) ?? "unavailable entity"}</span>}
+          </div>
+          <ul className="results-list">
+            {data.paths.map(({ entity_ids: entityIds, edge_ids: edgeIds }) => (
+              <li className="impact-path" key={edgeIds.join("/")} data-highlighted={selected !== undefined && entityIds.includes(selected)}>
+                <h3>{edgeIds.length === 1 ? "Direct" : "Indirect"} path to {entities.get(entityIds.at(-1) ?? "") ?? "unavailable entity"}</h3>
+                <p className="impact-root"><strong>Changed entity</strong> · {entities.get(entityIds[0]) ?? "Entity unavailable"}</p>
+                <ol className="impact-hops">
+                  {entityIds.slice(1).map((id, index) => {
+                    const edge = edges.get(edgeIds[index]);
+                    const dependent = entities.get(id) ?? "Unavailable entity";
+                    const prerequisite = entities.get(entityIds[index]) ?? "unavailable entity";
+                    const evidence = edge?.relation === "depends_on" && edge.from_entity_id === id
+                      && edge.to_entity_id === entityIds[index] ? edge.evidence_ids : [];
+                    return (
+                      <li key={id}>
+                        <p><strong>{dependent}</strong> depends on {prerequisite}</p>
+                        <EvidenceLinks ids={evidence} label="dependency evidence" open={open} />
+                        {owners.get(id)?.map((owner) => (
+                          <div key={owner.owner_entity_id} className="impact-owner">
+                            <p>Owner · {entities.get(owner.owner_entity_id) ?? "Unavailable entity"}</p>
+                            <EvidenceLinks ids={owner.evidence_ids} label="owner evidence" open={open} />
+                          </div>
+                        ))}
+                      </li>
+                    );
+                  })}
+                </ol>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </div>
   );
@@ -219,43 +229,45 @@ export function ImpactDesk({ credential, mock, open }: { credential?: string; mo
 
   return (
     <>
-      <EntityLookup credential={credential} mock={mock} entity={entity} select={(selected) => {
-        setEntity(selected);
-        if (selected.environment) setEnvironment(selected.environment);
-      }} />
-      <form className="query-form impact-form" onSubmit={submit}>
-        {entity && <p className="impact-selection">Selected entity · <strong>{entity.name}</strong></p>}
-        <div>
-          <label htmlFor="impact-change">Proposed change</label>
-          <textarea id="impact-change" name="change" required maxLength={1000} rows={2}
-            defaultValue={mock ? example.change : undefined} />
-        </div>
-        <div className="impact-scope">
+      <div className="impact-controls">
+        <EntityLookup credential={credential} mock={mock} entity={entity} select={(selected) => {
+          setEntity(selected);
+          if (selected.environment) setEnvironment(selected.environment);
+        }} />
+        <form className="query-form impact-form" onSubmit={submit}>
+          {entity && <p className="impact-selection">Selected entity · <strong>{entity.name}</strong></p>}
           <div>
-            <label htmlFor="impact-environment">Environment</label>
-            <select id="impact-environment" value={environment}
-              onChange={(event) => setEnvironment(event.target.value as ImpactRequest["environment"])}>
-              <option value="production">Production</option>
-              <option value="staging">Staging</option>
-              <option value="sandbox">Sandbox</option>
-            </select>
+            <label htmlFor="impact-change">Proposed change</label>
+            <textarea id="impact-change" name="change" required maxLength={1000} rows={2}
+              defaultValue={mock ? example.change : undefined} />
           </div>
-          <div>
-            <label htmlFor="impact-as-of">Effective time (UTC)</label>
-            <input id="impact-as-of" name="as-of" type="datetime-local" required step="1"
-              defaultValue={mock ? example.as_of.slice(0, -1) : undefined} />
+          <div className="impact-scope">
+            <div>
+              <label htmlFor="impact-environment">Environment</label>
+              <select id="impact-environment" value={environment}
+                onChange={(event) => setEnvironment(event.target.value as ImpactRequest["environment"])}>
+                <option value="production">Production</option>
+                <option value="staging">Staging</option>
+                <option value="sandbox">Sandbox</option>
+              </select>
+            </div>
+            <div className="impact-time">
+              <label htmlFor="impact-as-of">Effective time (UTC)</label>
+              <input id="impact-as-of" name="as-of" type="datetime-local" required step="1"
+                defaultValue={mock ? example.as_of.slice(0, -1) : undefined} />
+            </div>
+            <div>
+              <label htmlFor="impact-depth">Maximum hops</label>
+              <select id="impact-depth" name="depth" defaultValue="3">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+              </select>
+            </div>
           </div>
-          <div>
-            <label htmlFor="impact-depth">Maximum hops</label>
-            <select id="impact-depth" name="depth" defaultValue="3">
-              <option value="1">1</option>
-              <option value="2">2</option>
-              <option value="3">3</option>
-            </select>
-          </div>
-        </div>
-        <button type="submit" className="primary" disabled={pending || !entity}>Analyze change</button>
-      </form>
+          <button type="submit" className="primary" disabled={pending || !entity}>Analyze change</button>
+        </form>
+      </div>
       <section className="result-area" aria-labelledby="impact-heading">
         <h2 id="impact-heading">Possible impact</h2>
         <div role="status">

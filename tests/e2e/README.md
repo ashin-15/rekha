@@ -30,6 +30,16 @@ pending search, grounded answers and abstention, exact-version citations,
 permission-safe errors, keyboard focus, and the narrow layout. Add
 `--screenshot /tmp/p05-citation.png` to capture citation and mobile views.
 
+Run the Rekha workbench check against the same production-mode mock server.
+It covers desk navigation during indexing, keyboard graph selection, drawer
+focus return, and the layout at 390, 768, and 1440 pixels.
+
+```sh
+uv run --isolated --no-project --with playwright==1.65.2 \
+  python tests/e2e/rekha_workbench.py --base http://127.0.0.1:3105 \
+  --screenshots /tmp/rekha-workbench
+```
+
 ## Live G1
 
 Use a running P04 API and worker with migrations applied to an empty,

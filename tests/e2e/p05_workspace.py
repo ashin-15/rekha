@@ -22,6 +22,7 @@ def json_file(path):
 
 
 def select_file(page, file):
+    page.get_by_role("button", name="Sources", exact=True).click()
     page.get_by_label("Source file").set_input_files(file)
 
 
@@ -34,6 +35,7 @@ def import_file(page, path, key=None):
 
 
 def question(page, text):
+    page.get_by_role("button", name="Query", exact=True).click()
     page.get_by_role("button", name="Ask a question", exact=True).click()
     page.get_by_label("Your question").fill(text)
     page.get_by_role("button", name="Get answer").click()
@@ -41,6 +43,7 @@ def question(page, text):
 
 
 def search(page, text):
+    page.get_by_role("button", name="Query", exact=True).click()
     page.get_by_role("button", name="Search", exact=True).click()
     page.get_by_label("Search terms").fill(text)
     page.get_by_role("button", name="Search sources", exact=True).click()
@@ -210,6 +213,7 @@ def check_mock(page, screenshot):
     assert page.locator("body").evaluate(
         "(body) => body.scrollWidth === window.innerWidth"
     )
+    page.get_by_role("button", name="Sources", exact=True).click()
     expect(page.get_by_role("heading", name="Import a source")).to_be_visible()
     if screenshot:
         page.screenshot(

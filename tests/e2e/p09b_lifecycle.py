@@ -196,6 +196,7 @@ def run(page, base, engineering, support, db):
     _, button = search_source(page, key, 17)
     expect(button).to_be_visible()
     load_file(page, key, 23)
+    page.get_by_role("button", name="Query", exact=True).click()
     expect(page.get_by_label("Search terms")).to_have_value("")
     expect(page.get_by_text(key, exact=True)).to_have_count(0)
     active, button = search_source(page, key, 23)

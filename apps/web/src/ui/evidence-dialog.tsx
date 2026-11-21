@@ -112,12 +112,14 @@ export function EvidenceDialog({ id, versionId, credential, close, deleteSource 
             <dt>Lines</dt><dd>{evidence.locator.start_line}–{evidence.locator.end_line}</dd>
             <dt>Character range</dt><dd>{evidence.locator.start_char}–{evidence.locator.end_char} (end exclusive)</dd>
           </dl>
-          {sourceUrl && <a href={sourceUrl} rel="noreferrer noopener" target="_blank">Open original source (new tab)</a>}
-          {credential && ID_PATTERN.test(evidence.source.document_id) && (
-            <button className="secondary" type="button" ref={removeButton} onClick={() => setConfirming(true)}>
-              Delete this source
-            </button>
-          )}
+          {(sourceUrl || credential) && <div className="citation-actions">
+            {sourceUrl && <a href={sourceUrl} rel="noreferrer noopener" target="_blank">Open original source (new tab)</a>}
+            {credential && ID_PATTERN.test(evidence.source.document_id) && (
+              <button className="secondary" type="button" ref={removeButton} onClick={() => setConfirming(true)}>
+                Delete this source
+              </button>
+            )}
+          </div>}
           <p className="sr-only" role="status">Citation loaded.</p>
         </div>
       ) : <p role="status" className="muted">Opening exact source version…</p>}

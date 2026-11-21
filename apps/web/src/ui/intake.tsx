@@ -42,7 +42,7 @@ function SourceErrors({ errors }: { errors: SourceFailure[] }) {
   );
 }
 
-function JobStatus({ id, ingestion, credential, onIndexed }: {
+export function JobStatus({ id, ingestion, credential, onIndexed }: {
   id: string;
   ingestion?: Ingestion;
   credential?: string;
@@ -95,7 +95,7 @@ function JobStatus({ id, ingestion, credential, onIndexed }: {
   }
 
   return (
-    <section className="job" aria-label={deletion ? "Source cleanup" : "Latest import"}>
+    <section className="job" data-status={job?.status} aria-label={deletion ? "Source cleanup" : "Latest import"}>
       <div className="job-status" role="status" ref={cleanupStatus} tabIndex={deletion ? -1 : undefined}>
         <strong>{job ? labels[job.status] : deletion ? "Source deleted. Cleanup status pending." : "Import submitted"}</strong>
         {job && !deletion && (
@@ -115,9 +115,8 @@ function JobStatus({ id, ingestion, credential, onIndexed }: {
   );
 }
 
-export function Intake({ credential, cleanupJob, onIndexed }: {
+export function Intake({ credential, onIndexed }: {
   credential?: string;
-  cleanupJob?: string;
   onIndexed: () => void;
 }) {
   const { start: startRequest } = useLatestRequest();
@@ -125,7 +124,7 @@ export function Intake({ credential, cleanupJob, onIndexed }: {
   const [key, setKey] = useState("");
   const [pending, setPending] = useState(false);
   const [issue, setIssue] = useState<string>();
-  const [last, setLast] = useState<{ result: Ingestion; attempt: number }>();
+  const [last, setLast] = useState<{ result: Ingestion; attempt: number; filename: string }>();
   const format = file ? uploadFormat(file.name) : undefined;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -152,7 +151,9 @@ export function Intake({ credential, cleanupJob, onIndexed }: {
     const signal = startRequest();
     try {
       const result = await workspaceRequest<Ingestion>("ingestions", credential, signal, data);
-      if (!signal.aborted) setLast((previous) => ({ result, attempt: (previous?.attempt ?? 0) + 1 }));
+      if (!signal.aborted) {
+        setLast((previous) => ({ result, filename: file.name, attempt: (previous?.attempt ?? 0) + 1 }));
+      }
     } catch (error) {
       if (!signal.aborted) setIssue(errorMessage(error));
     } finally {
@@ -162,36 +163,45 @@ export function Intake({ credential, cleanupJob, onIndexed }: {
 
   return (
     <aside className="intake" aria-labelledby="import-heading">
-      <h2 id="import-heading">Import a source</h2>
-      <p className="muted">Add Markdown, plain text, or a version-1 JSON export. Up to 2 MiB.</p>
-      <form onSubmit={submit}>
-        <label htmlFor="source-file">Source file</label>
-        <input id="source-file" type="file" accept=".md,.markdown,.txt,.json" disabled={pending}
-          onChange={(event) => {
-            const selected = event.target.files?.[0];
-            setFile(selected);
-            setKey(selected?.name.replace(/\.[^.]+$/, "").replace(/[^A-Za-z0-9_-]+/g, "-").slice(0, 128) || "");
-            setIssue(undefined);
-          }}
-        />
-        {format && format !== "export_json" && (
-          <div className="form-field">
-            <label htmlFor="source-key">Source key</label>
-            <input id="source-key" type="text" autoComplete="off" maxLength={128}
-              value={key} onChange={(event) => setKey(event.target.value)} disabled={pending}
-              aria-describedby="key-tip" />
-            <p id="key-tip" className="hint">Reuse this key when replacing the same source.</p>
-          </div>
-        )}
-        <button type="submit" className="secondary" disabled={pending}>
-          {pending ? "Uploading…" : "Import source"}
-        </button>
-        <div role="status" className="sr-only">{pending ? "Uploading source" : ""}</div>
-        {issue && <p className="error" role="alert">{issue}</p>}
-      </form>
-      {last && <JobStatus key={last.attempt} id={last.result.job_id} ingestion={last.result}
-        credential={credential} onIndexed={credential ? onIndexed : undefined} />}
-      {cleanupJob && <JobStatus key={cleanupJob} id={cleanupJob} credential={credential} />}
+      <div className="intake-form">
+        <h2 id="import-heading">Import a source</h2>
+        <p className="muted">Add Markdown, plain text, or a version-1 JSON export. Up to 2 MiB.</p>
+        <form onSubmit={submit}>
+          <label htmlFor="source-file">Source file</label>
+          <input id="source-file" type="file" accept=".md,.markdown,.txt,.json" disabled={pending}
+            onChange={(event) => {
+              const selected = event.target.files?.[0];
+              setFile(selected);
+              setKey(selected?.name.replace(/\.[^.]+$/, "").replace(/[^A-Za-z0-9_-]+/g, "-").slice(0, 128) || "");
+              setIssue(undefined);
+            }}
+          />
+          {format && format !== "export_json" && (
+            <div className="form-field">
+              <label htmlFor="source-key">Source key</label>
+              <input id="source-key" type="text" autoComplete="off" maxLength={128}
+                value={key} onChange={(event) => setKey(event.target.value)} disabled={pending}
+                aria-describedby="key-tip" />
+              <p id="key-tip" className="hint">Reuse this key when replacing the same source.</p>
+            </div>
+          )}
+          <button type="submit" className="secondary" disabled={pending}>
+            {pending ? "Uploading…" : "Import source"}
+          </button>
+          <div role="status" className="sr-only">{pending ? "Uploading source" : ""}</div>
+          {issue && <p className="error" role="alert">{issue}</p>}
+        </form>
+      </div>
+      <div className="intake-jobs">
+        <h2>Indexing status</h2>
+        {last ? (
+          <>
+            <dl className="latest-source"><dt>Latest file</dt><dd>{last.filename}</dd></dl>
+            <JobStatus key={last.attempt} id={last.result.job_id} ingestion={last.result}
+              credential={credential} onIndexed={credential ? onIndexed : undefined} />
+          </>
+        ) : <p className="empty">Import a source to track its progress here.</p>}
+      </div>
     </aside>
   );
 }
