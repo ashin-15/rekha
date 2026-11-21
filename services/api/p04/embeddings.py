@@ -49,7 +49,11 @@ class LocalEmbeddings:
         self.model = SentenceTransformer(
             str(path), device="cpu", local_files_only=True, trust_remote_code=False
         )
-        if self.model.get_sentence_embedding_dimension() != DIMENSIONS:
+        dimension = (
+            getattr(self.model, "get_embedding_dimension", None)
+            or self.model.get_sentence_embedding_dimension
+        )
+        if dimension() != DIMENSIONS:
             raise ValueError("The embedding model must have 384 dimensions")
         self.lock = Lock()
 

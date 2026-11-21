@@ -1,5 +1,7 @@
 # VEC-03 — Permission-scoped hybrid retrieval
 
+Status: VEC-03 completed in ce56b0c; historical kickoff retained for context.
+
 Task lane: `backend-api`. Writable: `services/api/**`, `docs/backend/**`, plus
 the user-authorized `CHANGELOG.md`. All other files are read-only. Inspect Git
 status, fetch and compare `origin/main`, preserve existing work. Commit each

@@ -5,6 +5,7 @@ from collections import defaultdict, deque
 from uuid import UUID
 
 from p03.config import Principal, Settings
+from p03.db import connect
 from p06.graph import snapshot
 
 ENVIRONMENTS = {"production", "staging", "sandbox"}
@@ -23,7 +24,7 @@ def _contains(text: str, label: str) -> bool:
 def graph_ids(
     settings: Settings, principal: Principal, query: str, seeds: list[UUID], limit: int
 ) -> list[UUID]:
-    from p04.evidence import resolve
+    from p04.evidence import VISIBLE_CHUNKS, resolve
 
     # Seed passage text is reauthorized before it can guide traversal.
     passages = resolve(settings, principal, seeds[:5])
@@ -88,7 +89,31 @@ def graph_ids(
             # A concurrent revocation cannot contribute even a traversal hop.
             if not visible:
                 continue
-            ranked.extend(passage.id for passage in visible if passage.id not in ranked)
+            # A graph sentence and its containing search chunk describe the
+            # same evidence. Vote for the container rather than duplicating
+            # proof clauses under two IDs in downstream extractive answers.
+            with connect(settings) as conn:
+                containers = conn.execute(
+                    f"""
+                    WITH visible AS MATERIALIZED ({VISIBLE_CHUNKS})
+                    SELECT coalesce(container.id, span.id) AS id
+                    FROM visible span LEFT JOIN LATERAL (
+                        SELECT id FROM visible candidate
+                        WHERE candidate.searchable AND candidate.version_id = span.version_id
+                          AND candidate.start_char <= span.start_char
+                          AND candidate.end_char >= span.end_char
+                        ORDER BY candidate.end_char - candidate.start_char, candidate.id LIMIT 1
+                    ) container ON true
+                    WHERE span.id = ANY(%(ids)s::uuid[])
+                    ORDER BY span.family, span.source_key, span.start_char, span.end_char, span.id
+                    """,
+                    {
+                        "principal": principal.id,
+                        "workspace": principal.workspace,
+                        "ids": [passage.id for passage in visible],
+                    },
+                ).fetchall()
+            ranked.extend(row["id"] for row in containers if row["id"] not in ranked)
             if len(ranked) >= limit:
                 return ranked[:limit]
             other = (

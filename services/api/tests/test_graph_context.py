@@ -129,3 +129,16 @@ def test_cycles_limits_and_graph_failure_preserve_search(vector_service, monkeyp
 
     monkeypatch.setattr(evidence, "graph_ids", unavailable)
     assert search(client, "Alpha")
+
+
+def test_graph_votes_reuse_containing_search_chunks(vector_service):
+    settings, client, _ = vector_service
+    text = "Synthetic context for the dependency.\nProduction Alpha depends on Production Beta."
+    ingest(client, text, "context")
+    ids = graph_context.graph_ids(settings, ENGINEER, "Alpha", [], 40)
+    with connect(settings) as conn:
+        searchable = conn.execute(
+            "SELECT id FROM evidence_chunks WHERE searchable"
+        ).fetchone()["id"]
+    assert ids == [searchable]
+    assert passages(settings, ENGINEER, "Alpha") == [text]

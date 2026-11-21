@@ -1,5 +1,7 @@
 # VEC-02 — Local embedding lifecycle
 
+Status: VEC-02 completed in ce637e8; historical kickoff retained for context.
+
 Use lane `backend-api` on `theertha/api/vector-search`. Inspect Git status,
 fetch and compare with `origin/main`, and preserve existing work. Writable:
 `services/api/**`, `docs/backend/**`, and `CHANGELOG.md` (explicit user exception).

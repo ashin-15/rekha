@@ -1,5 +1,7 @@
 # VEC-05 — Integrated hybrid retrieval qualification
 
+Status: VEC-05 qualification completed on the vector-search branch; see ../vector-search-verification.md. No next implementation feature is agreed.
+
 Lane `backend-api`. Writable: `services/api/**`, `docs/backend/**`, and user-
 authorized `CHANGELOG.md`. Read all other paths. Inspect Git status, fetch and
 compare `origin/main`, preserve existing changes. Commit completed verified

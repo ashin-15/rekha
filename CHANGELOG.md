@@ -4,6 +4,11 @@
 
 ### Added
 
+- VEC-05 qualified offline hybrid retrieval: 95 backend tests passed with real
+  MiniLM/pgvector, 77 passed without pgvector (18 expected skips), and the live
+  browser upload/search/citation/permission/deletion journey passed. Reusing
+  containing chunks for graph votes prevents duplicate-proof false abstentions.
+
 - VEC-04 added bounded permission-scoped graph evidence to hybrid RRF, with
   per-environment traversal and exact citations. Targeted graph/hybrid checks
   cover hidden aliases, revocation, expired/rejected edges and fallback.

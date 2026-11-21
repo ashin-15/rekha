@@ -6,7 +6,7 @@ Local model configuration is listed in `services/api/.env.example`.
 The worker fills missing embeddings after ingestion commits and during idle
 cycles. Model failures preserve ingestion success and leave chunks retryable.
 See [local model provisioning and backfill](vector-search.md). Search combines
-full-text, trigram and local vector rankings when semantic retrieval is ready;
+full-text, trigram, local vector and graph rankings when semantic retrieval is ready;
 otherwise it retains lexical search.
 
 The backend implements OpenAPI 0.1.0 intake, job polling, managed document

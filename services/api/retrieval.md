@@ -5,8 +5,9 @@ and worker. Upload sources, then poll the ingestion job until indexing
 succeeds. See the [backend setup guide](../../docs/backend/README.md).
 
 - `POST /v1/search` takes `{"query": "...", "limit": 10}` and returns ranked
-  chunks. It combines PostgreSQL English full-text ranking and character
-  trigram similarity using reciprocal rank fusion. Both signals score only
+  chunks. With local semantic setup it combines English full-text, character
+  trigram, vector and graph evidence ranks using reciprocal rank fusion.
+  Without that setup it retains full-text and trigram ranking. All signals score only
   active chunks granted to the caller in the caller's workspace. The API
   rechecks those grants before building the response.
 - `POST /v1/questions` takes `{"question": "..."}`. The local extractive
@@ -52,8 +53,8 @@ maintainer or retention rule, and pair a scoped change with the alternate
 environment's continuing flow and a consumer of that flow. These rules
 require evidence for each clause and check that subjects and stated
 environments agree. Other causal patterns and paraphrases can still lead
-to abstention. The two retrieval signals scan
-authorized chunks and fuse up to 40 ranks each, which targets the demo
+to abstention. The retrieval signals scan
+authorized chunks and fuse up to 40 ranks per channel, which targets the demo
 corpus. Large-workspace latency has not been measured.
 
 For synthetic development data, use the P02 seed command from the

@@ -20,6 +20,8 @@ export AIGNITE_EMBEDDING_MODEL_PATH=/tmp/aignite-models/minilm
 export AIGNITE_SEMANTIC_ENABLED=true
 export AIGNITE_EMBEDDING_BATCH_SIZE=16
 export AIGNITE_SEMANTIC_MIN_SIMILARITY=0.35
+export HF_HUB_OFFLINE=1
+export OMP_NUM_THREADS=2
 uv run --locked --extra semantic python -m p03.db
 uv run --locked --extra semantic python -m p04.backfill
 ```
@@ -30,6 +32,23 @@ before migration/backfill. Backfill exits unsuccessfully if the model or vector
 storage is absent. `--once` processes one bounded batch; rerunning resumes
 missing work. The regular worker also retries missing chunks. Lexical ingestion
 and search need only `uv sync --locked`.
+
+Start the semantic-enabled processes from the same configured environment:
+
+```sh
+uv run --locked --extra semantic uvicorn main:app --host 127.0.0.1 --port 8000
+# In another terminal with the same environment:
+uv run --locked --extra semantic python -m p03.worker
+```
+
+`AIGNITE_SEMANTIC_ENABLED` defaults to `true`, but a missing local directory or
+storage leaves lexical search operational. Set it to `false` for deployments
+without model resources. No external embedding API or credential is required.
+Install pgvector in the PostgreSQL server using its
+[official instructions](https://github.com/pgvector/pgvector), then have a DBA
+enable it in `public` before rerunning migrations. Provisioning the extension
+is separate from starting the application; a missing extension never causes
+the optional vector migration to be recorded as complete.
 
 The adapter fingerprints model files and encoding policy. Provision a new
 directory for model changes, restart API and workers with that same directory,
@@ -60,6 +79,25 @@ retains the original lexical pipeline. A graph-read failure retains the other
 rankings. The underlying visible-graph snapshot remains demo-scale; these
 traversal bounds do not establish enterprise-scale snapshot performance.
 
+Graph sentence evidence is mapped to its containing authorized searchable
+chunk where one exists. This lets RRF promote existing evidence rather than
+passing duplicate proof clauses to the answerer under different evidence IDs.
+Standalone graph passages retain their exact sentence spans when no container
+exists.
+
 Synthetic embedding, ingestion and lifecycle checks passed 18 cases. Another
 22 hybrid/retrieval checks passed, including permissions, exact citations and
-lexical fallback. Real-model qualification follows in integrated verification.
+lexical fallback. See the [VEC-05 verification and handoff](vector-search-verification.md)
+for real-model qualification, browser checks and remaining evaluation limits.
+
+## Coverage and recovery
+
+Embedding coverage is derived from active searchable chunks and the running
+model fingerprint. `python -m p04.backfill` processes missing or mismatched rows
+and reports how many it saved. Interrupted runs can be repeated. Worker model
+load failures retry after 60 seconds; inference/database failures defer worker
+embedding work for 30 seconds while ingestion remains available. Model errors
+log their type without source contents. After provisioning or changing model
+directories, restart processes and run backfill. Keep API and worker on the
+same model snapshot; switching models temporarily reduces semantic coverage
+until re-embedding finishes. RRF continues using available lexical evidence.

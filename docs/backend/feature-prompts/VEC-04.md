@@ -1,5 +1,7 @@
 # VEC-04 — Bounded graph context for hybrid search
 
+Status: VEC-04 completed in dde3af2; historical kickoff retained for context.
+
 Lane `backend-api`; write only `services/api/**`, `docs/backend/**`, and the
 explicitly authorized `CHANGELOG.md`. Read other paths. Inspect Git status,
 fetch/compare `origin/main`, preserve changes. Commit completed verified tasks;
