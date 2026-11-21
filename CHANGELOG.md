@@ -62,6 +62,9 @@
 
 ### Changed
 
+- Redesigned the Rekha workbench with four responsive desks, an interactive
+  dependency graph, and a shared exact-source evidence drawer. Mock and live
+  browser acceptance checks passed.
 - Prevented generated Next.js development and production route types from
   conflicting during typechecking.
 - P10 closed G2 and G3 on `a94152d`. Live checks verified 29/29 relevant
