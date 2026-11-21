@@ -1,91 +1,97 @@
-# Aignite 2026
+<p align="center">
+  <img src=".github/assets/rekha-logo.png" alt="Rekha (രേഖ) logo" width="300">
+</p>
 
-Aignite helps teams investigate a proposed system change using cited source
-passages, documented dependencies, and source-backed owners. The workspace
-supports source intake and indexing status, permission-scoped search, cited
-answers and abstentions, and impact paths with evidence for each hop.
+# Rekha
 
-The current implementation uses OpenAPI `0.1.0` and is integrated through
-P09b. The live workspace also supports conflict and freshness findings,
-human reviews, and source replacement and deletion. G1 through G4 have
-passed. P10 adds opt-in local model answering for synthetic evaluation.
-The [G5 verification record](docs/product/g5-verification.md) tracks the
-matched comparison, live token measurements and remaining rehearsals.
+**Before you change a system, find out what depends on it.**
 
-## Local startup
+Rekha is an enterprise change intelligence workbench. It turns runbooks,
+policies, and ticket exports into searchable evidence and a dependency map.
+Release owners can trace which workflows a change could affect, find their
+documented owners, and open the exact passage behind each dependency.
 
-Use Node.js 22 or newer with npm and Python 3.12 or newer with uv.
+## The problem
 
-### Try the synthetic workspace
+You’re about to retire legacy login tokens. The Auth runbook explains how
+to turn them off. The teams still using them are documented across
+Engineering, Finance, and Support. Two production policies even disagree
+on how long the tokens last. Before approving the change, someone has to
+piece together the dependencies, find the people to involve, and resolve
+the conflicting guidance.
 
-From the repository root, install the locked web dependencies and start
-labeled mock mode. Open <http://localhost:3000>.
+## What the demo shows
+
+1. **Ask a question.** Ask what Ordering needs before confirming a production
+   checkout. Open the cited passage to see the exact source and version.
+2. **Trace the change.** Start at the Production Auth API. Ordering and
+   Invoicing depend on it directly. Support Console depends on it through
+   Invoicing. Open the source evidence for each hop and the documented owners.
+3. **Review the conflict.** Compare the two production policies that give
+   token lifetimes of 30 and 60 minutes. Record a review decision and
+   reload to see it persist.
+4. **Switch to Support.** See the same workspace with only the granted
+   evidence and read-only access to findings.
+
+When the available passages can’t support an answer, Rekha abstains. Its
+impact view follows documented dependencies so reviewers can check the
+evidence before acting.
+
+[Demo runbook](docs/demo/README.md) · [Judging deck](docs/demo/hackathon/Rekha-Judging-Deck.pptx)
+
+## What we verified
+
+These results come from recorded live runs on the synthetic evaluation
+corpus.
+
+| Check | Recorded result |
+| --- | --- |
+| Browser impact trace | 3/3 scenarios passed. All 8 displayed dependency hops matched their labeled evidence. |
+| Browser conflict detection | 4/4 labeled conflicts surfaced. None of the 4 decoys were flagged. Both passages opened for every alert. |
+| Refreshed trust evaluation | 44/48 cases passed overall, including 12/16 on holdout. All 114 displayed citations resolved, and all 35 direct permission probes passed. |
+
+The demo uses the live extractive answerer by default. Model-backed
+answering remains experimental, and the two independent presenter
+rehearsals are pending. [Evaluation gates](docs/ROADMAP.md#evaluation-gates) ·
+[Rehearsal and model comparison](docs/product/g5-verification.md)
+
+## Try Rekha
+
+**Quick preview.** From the repository root, run the labeled mock workspace
+with Node.js 22 or newer and npm.
 
 ```sh
 npm --prefix apps/web ci
 AIGNITE_MODE=mock npm --prefix apps/web run dev
 ```
 
-### Run with the live API
+Open <http://localhost:3000> and choose **Trace impact** for the prefilled
+Auth API example. Mock answers are canned and indexing is simulated.
 
-Create a disposable PostgreSQL database with `pg_trgm` available. Follow
-the [backend setup](docs/backend/README.md) to configure the database,
-private upload storage and demo credentials, apply migrations, and start
-the API and ingestion worker. In a separate terminal at the repository root:
+**Live demo.** Use Python 3.12 or newer, uv, and a disposable PostgreSQL
+database with `pg_trgm`. The backend guide covers migrations, credentials,
+and starting the API and worker. The runbook covers loading the synthetic
+corpus and launching the live workspace. [Backend setup](docs/backend/README.md) ·
+[Live demo setup](docs/demo/README.md#start-the-live-demo)
 
-```sh
-AIGNITE_MODE=live AIGNITE_API_BASE_URL=http://127.0.0.1:8000 npm --prefix apps/web run dev
-```
+## How it works
 
-Open <http://localhost:3000> and connect with the configured Engineering
-session credential. Use the [demo runbook](docs/demo/README.md) to load the
-synthetic corpus and walk through intake, answers, and impact. See the
-[workspace guide](apps/web/README.md) for more UI examples.
+The Next.js and TypeScript workspace talks to a FastAPI backend under
+OpenAPI `0.1.0`. A Python worker indexes Markdown, text, and structured
+ticket or message exports. PostgreSQL stores versioned passages, access
+grants, documented relationships, and reviews. Each displayed dependency
+can be traced to the source passage that supports it.
+[Architecture](docs/ARCHITECTURE.md) · [OpenAPI contract](packages/contracts/README.md)
 
-## Working areas
+## For contributors
 
-| Path | Responsibility |
-| --- | --- |
-| `apps/web/` | Ashin's Next.js/TypeScript web application |
-| `services/api/` | Backend under Ashin's control, with Theertha leading implementation |
-| `fixtures/`, `tests/e2e/` | Ashin's synthetic evaluation corpus and acceptance journeys |
-| `packages/contracts/` | Shared OpenAPI and examples, edited by Ashin after joint review |
-| `docs/`, `scripts/` | Owned documentation and local ownership checker |
+Use the [workspace guide](apps/web/README.md) and
+[browser acceptance guide](tests/e2e/README.md) for UI workflows, the
+[backend suite](services/api/tests/README.md) for API and worker checks, and
+the [ownership guide](docs/OWNERSHIP.md) and [backlog](docs/BACKLOG.md)
+before editing. See the [local checks](docs/OWNERSHIP.md#local-checks) for
+the handoff workflow.
 
-Start with [ownership](docs/OWNERSHIP.md) and the [backlog](docs/BACKLOG.md).
-Both developers should use separate working copies and start from the same
-baseline commit. Use the [Ashin prompt](docs/agent-prompts/ashin.md) or the
-[Theertha prompt](docs/agent-prompts/theertha.md). Use the approved [OpenAPI contract](packages/contracts/README.md)
-when changing consumers or implementing endpoints. When Ashin takes over a backend task, use the
-[Ashin backend prompt](docs/agent-prompts/ashin-backend.md) after handoff.
-
-- [MVP requirements and acceptance criteria](docs/REQUIREMENTS.md)
-- [Architecture and API status](docs/ARCHITECTURE.md)
-- [Nov 19 to Dec 13 roadmap](docs/ROADMAP.md)
-- [Decisions and open questions](docs/DECISIONS.md)
-- [Research summary and source reports](docs/RESEARCH.md)
-
-## Shared coding-agent skills
-
-The project lockfile, [skills-lock.json](skills-lock.json), pins the upstream
-revision and content hash of each skill. After cloning, restore the project
-skills from the repository root:
-
-```sh
-npx skills install --frozen-lockfile
-npx skills list
-```
-
-This installs the locked skills into `.agents/skills/` for that checkout.
-Install from a fresh checkout to reproduce the locked set. Git shares the
-lockfile; local agent files and installed copies stay ignored.
-[Skills CLI reference](https://github.com/vercel-labs/skills/blob/main/docs/commands.md)
-
-## Verification
-
-Run the [local ownership checks](docs/OWNERSHIP.md#local-checks) and
-`git diff --check` before handoff. Run `npm --prefix apps/web run typecheck`
-and `npm --prefix apps/web run build` for web changes. Use the
-[backend HTTP and worker checks](services/api/tests/README.md),
-[OpenAPI example validator](packages/contracts/README.md#validate-a-contract-change),
-and [browser acceptance journeys](tests/e2e/README.md) for the affected flow.
+Restore the project’s pinned coding-agent skills from the repository root
+with `npx skills install --frozen-lockfile` and inspect them with
+`npx skills list`. [Skill lockfile](skills-lock.json)
