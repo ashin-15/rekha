@@ -281,6 +281,7 @@ def main() -> None:
                 OSError,
                 RuntimeError,
                 ValueError,
+                TypeError,
             ) as error:
                 LOGGER.warning("Embedding batch deferred (%s)", type(error).__name__)
                 next_embedding_attempt = time.monotonic() + 30

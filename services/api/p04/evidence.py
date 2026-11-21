@@ -12,6 +12,7 @@ from p03.db import connect
 from p04 import embeddings
 from p04.backfill import storage_ready
 from p04.fusion import reciprocal_rank_fusion
+from p04.graph_context import graph_ids
 
 LOGGER = logging.getLogger(__name__)
 
@@ -227,7 +228,7 @@ def ranked_ids(
         ).fetchall()
     lexical = [row["id"] for row in rows[:pool]]
     semantic = semantic_ids(settings, principal, query, pool, stable_ties=stable_ties)
-    if not semantic:
+    if semantic is None:
         return lexical
     ranks = [
         [
@@ -238,7 +239,14 @@ def ranked_ids(
         ]
         for key in ("lexical_rank", "trigram_rank")
     ]
-    return reciprocal_rank_fusion([*ranks, semantic], pool)
+    channels = [*ranks, semantic]
+    seeds = reciprocal_rank_fusion(channels, min(5, pool))
+    try:
+        context = graph_ids(settings, principal, query, seeds, pool)
+    except psycopg.Error as error:
+        LOGGER.warning("Graph context unavailable (%s)", type(error).__name__)
+        context = []
+    return reciprocal_rank_fusion([*channels, context], pool)
 
 
 def semantic_ids(
@@ -248,16 +256,16 @@ def semantic_ids(
     pool: int,
     *,
     stable_ties: bool = False,
-) -> list[UUID]:
+) -> list[UUID] | None:
     if not settings.semantic_enabled or not settings.embedding_model_path:
-        return []
+        return None
     try:
         with connect(settings) as conn:
             if not storage_ready(conn):
-                return []
+                return None
         model = embeddings.get_embedder(settings)
         if model is None:
-            return []
+            return None
         vector = embeddings.vector_literal(
             model.encode([query], settings.embedding_batch_size)[0]
         )
@@ -275,12 +283,19 @@ def semantic_ids(
                 },
             ).fetchall()
         return [row["id"] for row in rows]
-    except (psycopg.Error, OSError, RuntimeError, ValueError, IndexError) as error:
+    except (
+        psycopg.Error,
+        OSError,
+        RuntimeError,
+        ValueError,
+        TypeError,
+        IndexError,
+    ) as error:
         LOGGER.warning(
             "Semantic retrieval unavailable (%s); using lexical search",
             type(error).__name__,
         )
-        return []
+        return None
 
 
 def resolve(settings: Settings, principal: Principal, ids: list[UUID]) -> list[Passage]:

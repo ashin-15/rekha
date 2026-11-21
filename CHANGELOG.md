@@ -4,6 +4,10 @@
 
 ### Added
 
+- VEC-04 added bounded permission-scoped graph evidence to hybrid RRF, with
+  per-environment traversal and exact citations. Targeted graph/hybrid checks
+  cover hidden aliases, revocation, expired/rejected edges and fallback.
+
 - VEC-03 added permission-scoped cosine retrieval and RRF across keyword,
   trigram and local semantic rankings, with exact citations and lexical fallback.
   Twenty-two hybrid/retrieval tests passed against disposable pgvector.

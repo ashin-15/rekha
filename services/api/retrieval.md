@@ -31,6 +31,14 @@ fingerprint. The default cosine similarity threshold is 0.35; qualify it on
 the target corpus before relying on it for retrieval quality. Final evidence
 resolution repeats the permission and active-version checks. Disabling semantic
 search or losing its model/storage preserves the original lexical ranking.
+When the hybrid pipeline is available, a fourth RRF channel adds current,
+accepted graph evidence. Seeds are visible query names/aliases and the first
+five authorized retrieved passages. Traversal is limited to eight seeds, two
+hops per seed, 100 visited node/scope pairs and 200 edges; each hop stays in one
+environment and its evidence is reauthorized before traversal. Graph citations
+may be exact sentence chunks outside the lexical index. A graph-read failure
+retains the other rankings. The graph snapshot still loads the visible demo
+graph; large-workspace snapshot latency remains unmeasured.
 See [local vector setup](../../docs/backend/vector-search.md). The
 [opt-in P10 experiment](../../docs/backend/p10-model-comparison.md) compares
 two local structured-output answering modes on synthetic data. The local answerer follows explicit

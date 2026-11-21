@@ -50,6 +50,16 @@ configurable between 0 and 1 and defaults to 0.35. It is a retrieval threshold,
 not a factual-confidence score. RRF provides ranking; a separate reranker and
 approximate index are deferred pending evaluation.
 
+The hybrid pipeline also fuses a bounded graph evidence ranking. It uses only
+accepted, currently effective relationships from the permission-filtered graph,
+with at most two hops per seed, eight seed entities, 100 visited node/scope
+pairs and 200 expanded edges. It never crosses environments through shared
+team nodes. Each hop's evidence is reauthorized before traversal, and final
+citations repeat visibility checks. Disabled or unavailable semantic setup
+retains the original lexical pipeline. A graph-read failure retains the other
+rankings. The underlying visible-graph snapshot remains demo-scale; these
+traversal bounds do not establish enterprise-scale snapshot performance.
+
 Synthetic embedding, ingestion and lifecycle checks passed 18 cases. Another
 22 hybrid/retrieval checks passed, including permissions, exact citations and
 lexical fallback. Real-model qualification follows in integrated verification.
