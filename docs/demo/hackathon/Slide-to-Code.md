@@ -37,3 +37,23 @@ the [PDF layout reference](../../../reference.pdf) and
 
 The slide 7 speaker notes include the verification results and remaining
 work. Suggested delivery time is 3 minutes 40 seconds.
+
+## Judging deck review copy
+
+[Rekha-Judging-Deck-Theertha.pptx](Rekha-Judging-Deck-Theertha.pptx)
+is a review copy of the 11-slide [upstream judging deck](Rekha-Judging-Deck.pptx)
+at `050a31d`, using OpenAPI `0.1.0` as the implementation reference. The idea
+pitch describes a proposed MVP and post-hackathon capabilities; its layout,
+illustrative scenario, and source deck are preserved.
+
+- Slides 7 and 10 include knowledge gaps among proposed future review findings.
+- Slide 8 describes optional model selection of authorized excerpts, consistent
+  with the current evidence-bounded implementation; its speaker notes also
+  describe server validation and abstention.
+
+Ashin manually verified the presentation, as confirmed by Theertha. The
+original judging deck remains the one linked from the root README.
+
+A subsequent design-only pass increased selected small labels and body text on
+slides 6, 7, 8 and 10. The slide text, speaker notes, diagram layout and logo
+are unchanged. Ashin’s manual verification covers the final presentation.
