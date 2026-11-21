@@ -4,6 +4,10 @@
 
 ### Added
 
+- VEC-01 added optional pgvector storage for 384-dimensional chunk embeddings,
+  cascading cleanup and local semantic-search settings. Passed 19 config,
+  migration and retrieval tests without pgvector and 20 with pgvector.
+
 - Added opt-in Groq model answering with environment-based credentials and
   strict structured output. A synthetic provider call passed; G1 and G4
   evaluation remains open.

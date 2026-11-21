@@ -17,6 +17,13 @@ class Settings:
     source_storage: Path
     engineering_credential: str = field(default="", repr=False)
     support_credential: str = field(default="", repr=False)
+    semantic_enabled: bool = True
+    embedding_model_path: str = ""
+    embedding_batch_size: int = 16
+
+    def __post_init__(self) -> None:
+        if not 1 <= self.embedding_batch_size <= 128:
+            raise ValueError("Embedding batch size must be between 1 and 128")
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -24,11 +31,17 @@ class Settings:
         support = os.getenv("AIGNITE_SUPPORT_CREDENTIAL", "")
         if engineering and engineering == support:
             raise ValueError("Demo session credentials must be distinct")
+        semantic = os.getenv("AIGNITE_SEMANTIC_ENABLED", "true").lower()
+        if semantic not in {"true", "false"}:
+            raise ValueError("AIGNITE_SEMANTIC_ENABLED must be true or false")
         return cls(
             database_url=os.getenv("DATABASE_URL", ""),
             source_storage=Path(os.getenv("SOURCE_STORAGE_DIR", "./private/uploads")),
             engineering_credential=engineering,
             support_credential=support,
+            semantic_enabled=semantic == "true",
+            embedding_model_path=os.getenv("AIGNITE_EMBEDDING_MODEL_PATH", ""),
+            embedding_batch_size=int(os.getenv("AIGNITE_EMBEDDING_BATCH_SIZE", "16")),
         )
 
     def authenticate(self, credential: str) -> Principal | None:
