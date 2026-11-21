@@ -62,6 +62,9 @@
 
 ### Changed
 
+- Refined the Rekha workbench with responsive navigation and a persistent
+  light and dark theme. Browser checks covered system preference, persistence,
+  contrast and the 390px, 768px and 1440px layouts.
 - Redesigned the Rekha workbench with four responsive desks, an interactive
   dependency graph, and a shared exact-source evidence drawer. Mock and live
   browser acceptance checks passed.
