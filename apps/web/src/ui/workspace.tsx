@@ -10,6 +10,7 @@ import { FindingsDesk } from "./findings-desk";
 import { ImpactDesk } from "./impact-desk";
 import { Intake, JobStatus } from "./intake";
 import { QueryDesk } from "./query-desk";
+import { ThemeSwitch } from "./theme-switch";
 import type { CitationTarget } from "./evidence-dialog";
 
 const desks = [
@@ -87,11 +88,15 @@ export function Workspace({ mode }: { mode: "mock" | "live" }) {
       <header className="masthead">
         <div className="masthead-inner">
           <div className="brand">
-            <img src="/icon.svg" width="34" height="34" alt="" />
+            <svg className="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+              <path d="M6 35V5h26v12l-8 8 10 10H23l-9-9v9H6ZM14 12h11L14 23V12Z" />
+              <circle className="brand-evidence" cx="32" cy="5" r="3" />
+              <circle className="brand-impact" cx="34" cy="35" r="3" />
+            </svg>
             <span>Rekha</span><span className="brand-malayalam" lang="ml">രേഖ</span>
           </div>
           <div className="connection">
-            <span className={`mode-label ${mock ? "mock" : ""}`}>{mock ? "Mock workspace" : "Live API"}</span>
+            <span className={`mode-label ${mock ? "mock" : ""}`}><span>{mock ? "Mock workspace" : "Live API"}</span></span>
             {!mock && credential && (
               <button className="disconnect" type="button" onClick={() => {
                 cancelDeletion();
@@ -103,6 +108,7 @@ export function Workspace({ mode }: { mode: "mock" | "live" }) {
                 Disconnect
               </button>
             )}
+            <ThemeSwitch />
           </div>
         </div>
       </header>
@@ -110,7 +116,7 @@ export function Workspace({ mode }: { mode: "mock" | "live" }) {
         <div className="workbench">
           <nav className="desk-nav" aria-label="Workbench desks">
             {desks.map(({ id, label, icon }) => (
-              <button key={id} type="button" aria-current={desk === id ? "true" : undefined}
+              <button key={id} type="button" aria-current={desk === id ? "page" : undefined}
                 onClick={() => setDesk(id)}>
                 <svg viewBox="0 0 18 18" aria-hidden="true"><path d={icon} /></svg>
                 {label}

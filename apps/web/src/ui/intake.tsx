@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { ID_PATTERN, MAX_UPLOAD_BYTES, uploadFormat } from "../contract";
 import type { Ingestion, Job, SourceFailure } from "../contract";
+import { WorkbenchIcon } from "./workbench-icon";
 import { errorMessage, useLatestRequest, workspaceRequest } from "./api";
 
 const jobLabels: Record<Job["status"], string> = {
@@ -94,12 +95,19 @@ export function JobStatus({ id, ingestion, credential, onIndexed }: {
     errors.set(`${error.input_index}:${error.code}`, error);
   }
 
+  const ready = job ? job.counts.succeeded + job.counts.unchanged : 0;
+
   return (
     <section className="job" data-status={job?.status} aria-label={deletion ? "Source cleanup" : "Latest import"}>
       <div className="job-status" role="status" ref={cleanupStatus} tabIndex={deletion ? -1 : undefined}>
-        <strong>{job ? labels[job.status] : deletion ? "Source deleted. Cleanup status pending." : "Import submitted"}</strong>
+        <strong>{job?.status === "succeeded" && <WorkbenchIcon name="check" />}{job ? labels[job.status] : deletion ? "Source deleted. Cleanup status pending." : "Import submitted"}</strong>
         {job && !deletion && (
-          <span>{job.counts.succeeded + job.counts.unchanged} of {job.counts.total} sources ready</span>
+          <>
+            <span>{ready} of {job.counts.total} sources ready</span>
+            {job.counts.total > 0 && (
+              <progress className="job-progress" value={ready} max={job.counts.total} aria-hidden="true" />
+            )}
+          </>
         )}
       </div>
       <SourceErrors errors={[...errors.values()]} />

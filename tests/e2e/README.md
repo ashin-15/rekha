@@ -40,6 +40,15 @@ uv run --isolated --no-project --with playwright==1.65.2 \
   --screenshots /tmp/rekha-workbench
 ```
 
+The theme check uses the same server and verifies the system preference,
+persistence before hydration, reduced motion, keyboard operation, and
+contrast for both token sets.
+
+```sh
+uv run --isolated --no-project --with playwright==1.65.2 \
+  python tests/e2e/rekha_theme.py --base http://127.0.0.1:3105
+```
+
 ## Live G1
 
 Use a running P04 API and worker with migrations applied to an empty,

@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { Evidence, Issue, IssueFilters, IssuePage, Review, ReviewRequest } from "../contract";
+import { WorkbenchIcon } from "./workbench-icon";
 import { errorMessage, useLatestRequest, WorkspaceError, workspaceRequest } from "./api";
 import { loadEvidence } from "./evidence-dialog";
 import type { CitationTarget } from "./evidence-dialog";
@@ -143,10 +144,13 @@ function FindingDetails({ issue, credential, open, reviewed }: EvidenceProps & {
               return (
                 <div key={index} className="finding-passage">
                   <h4>{evidence.source.title}</h4>
+                  {claim && (
+                    <p className="conflict-source"><span>Source document</span> <code>{evidence.source.document_id}</code></p>
+                  )}
                   {claim && <><p className="finding-value">{claim.value}</p><Scope scope={claim.scope} /></>}
                   <blockquote>{evidence.quote}</blockquote>
                   <button className="citation" type="button" onClick={(event) => open({ id: evidence.id, versionId: evidence.source.version_id }, event.currentTarget)}>
-                    Open citation<span className="sr-only"> from {evidence.source.title}</span>
+                    Open citation<span className="sr-only"> from {evidence.source.title}</span><WorkbenchIcon name="arrow" />
                   </button>
                 </div>
               );
@@ -168,9 +172,11 @@ function Finding({ issue, credential, open, reviewed }: EvidenceProps & {
   const id = useId();
   return (
     <article className="finding" data-kind={issue.kind} data-review={issue.review_status} aria-labelledby={id}>
-      <div className="finding-meta"><span>{kinds[issue.kind]}</span><strong>{statuses[issue.review_status]}</strong></div>
-      <h3 id={id}>{issue.message}</h3>
-      <p className="hint">Rule <code>{issue.rule_id}</code></p>
+      <div className="finding-summary">
+        <div className="finding-meta"><span>{kinds[issue.kind]}</span><strong>{statuses[issue.review_status]}</strong></div>
+        <h3 id={id}>{issue.message}</h3>
+        <p className="hint">Rule <code>{issue.rule_id}</code></p>
+      </div>
       <details onToggle={(event) => setExpanded(event.currentTarget.open)}>
         <summary>{issue.kind === "conflict" ? "Compare passages" : "Inspect evidence"}<span className="sr-only"> for {issue.message}</span></summary>
         {expanded && <FindingDetails issue={issue} credential={credential} open={open} reviewed={reviewed} />}
