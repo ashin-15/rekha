@@ -3,7 +3,10 @@
 Optional vector storage is described in the [migration guide](../../services/api/migrations/README.md).
 Provision `public.vector` and rerun migrations to add the embedding table.
 Local model configuration is listed in `services/api/.env.example`.
-VEC-01 provides storage and settings; embedding and retrieval follow separately.
+The worker fills missing embeddings after ingestion commits and during idle
+cycles. Model failures preserve ingestion success and leave chunks retryable.
+See [local model provisioning and backfill](vector-search.md). Semantic query
+retrieval follows in VEC-03.
 
 The backend implements OpenAPI 0.1.0 intake, job polling, managed document
 deletion, search, cited answers, evidence lookup, entity search, graph

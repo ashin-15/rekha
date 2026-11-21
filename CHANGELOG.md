@@ -4,6 +4,10 @@
 
 ### Added
 
+- VEC-02 added optional CPU-only local embeddings, immutable model fingerprints,
+  retryable worker indexing and resumable backfill. Eighteen synthetic embedding,
+  ingestion and lifecycle tests passed; real-model qualification follows.
+
 - VEC-01 added optional pgvector storage for 384-dimensional chunk embeddings,
   cascading cleanup and local semantic-search settings. Passed 19 config,
   migration and retrieval tests without pgvector and 20 with pgvector.
