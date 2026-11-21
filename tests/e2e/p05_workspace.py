@@ -36,7 +36,7 @@ def import_file(page, path, key=None):
 
 def question(page, text):
     page.get_by_role("button", name="Query", exact=True).click()
-    page.get_by_role("button", name="Ask a question", exact=True).click()
+    page.get_by_role("tab", name="Ask a question", exact=True).click()
     page.get_by_label("Your question").fill(text)
     page.get_by_role("button", name="Get answer").click()
     return page.get_by_role("region", name="Answer", exact=True)
@@ -44,7 +44,7 @@ def question(page, text):
 
 def search(page, text):
     page.get_by_role("button", name="Query", exact=True).click()
-    page.get_by_role("button", name="Search", exact=True).click()
+    page.get_by_role("tab", name="Search", exact=True).click()
     page.get_by_label("Search terms").fill(text)
     page.get_by_role("button", name="Search sources", exact=True).click()
     return page.get_by_role("region", name="Search results")

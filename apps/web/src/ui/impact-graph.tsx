@@ -51,9 +51,18 @@ export function ImpactGraph({ paths, names, selected, select }: {
     <figure className="impact-graph">
       <figcaption>
         <strong>Dependency graph</strong>
+        <span className="graph-edge-badge">Evidence hop</span>
         <span className="graph-key"><i className="direct" /> Changed or direct <i /> Indirect</span>
       </figcaption>
       <div className="graph-canvas" style={{ minHeight: height }}>
+        <svg className="graph-grid" aria-hidden="true">
+          <defs>
+            <pattern id={id + "-dots"} width="13" height="13" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill={`url(#${id}-dots)`} />
+        </svg>
         <svg viewBox={`0 0 1000 ${height}`} preserveAspectRatio="none" aria-hidden="true">
           <defs>
             <marker id={id + "-arrow"} viewBox="0 0 8 8" refX="7" refY="4"

@@ -6,6 +6,7 @@ import example from "../../../../packages/contracts/examples/0.1.0/analyzeImpact
 import entityExample from "../../../../packages/contracts/examples/0.1.0/listEntities-response-ok.json";
 import { ID_PATTERN } from "../contract";
 import type { EntityPage, ImpactAnalysis, RequestBody } from "../contract";
+import { WorkbenchIcon } from "./workbench-icon";
 import { errorMessage, useLatestRequest, workspaceRequest } from "./api";
 import type { CitationTarget } from "./evidence-dialog";
 import { ImpactGraph } from "./impact-graph";
@@ -31,7 +32,7 @@ function EvidenceLinks({ ids, label, open }: { ids: string[]; label: string; ope
     <div className="claim-citations">
       {ids.map((id, index) => (
         <button key={id} className="citation" type="button" onClick={(event) => open({ id }, event.currentTarget)}>
-          Open {label}{ids.length > 1 ? ` ${index + 1}` : ""}
+          Open {label}{ids.length > 1 ? ` ${index + 1}` : ""}<WorkbenchIcon name="arrow" />
         </button>
       ))}
     </div>

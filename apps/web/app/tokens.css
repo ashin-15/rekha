@@ -1,0 +1,71 @@
+:root {
+  color-scheme: light;
+  --surface-canvas: #F7F6F3;
+  --surface-card: #FFFFFF;
+  --surface-muted: #EFECE6;
+  --border-subtle: #E2DDD5;
+  --text-primary: #0D1117;
+  --text-secondary: #57606A;
+  --text-muted: #8C959F;
+  --impact-direct: #DC2626;
+  --impact-indirect: #D97706;
+  --evidence-link: #2563EB;
+  --status-verified: #059669;
+  --status-neutral: #4B5563;
+  --chip-bg: #F0F4FF;
+  --chip-text: #1D4ED8;
+  --chip-border: #BFDBFE;
+  --alert-bg: #FEF3C7;
+  --alert-text: #92400E;
+  --alert-border: #FDE68A;
+  --btn-bg: #0D1117;
+  --btn-text: #F7F6F3;
+  --dot-grid: #E5E7EB;
+  --error-text: #9C2720;
+  --verified-text: #06634E;
+  --control-outline: #887F73;
+  --backdrop: rgb(13 17 23 / 36%);
+  --active-shadow: 0 2px 8px rgb(0 0 0 / 4%);
+  --font-brand: "Playfair Display Variable", "Noto Serif Malayalam", Georgia, serif;
+  --font-malayalam: "Noto Serif Malayalam", Georgia, serif;
+  --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "Fira Code", "Courier New", monospace;
+  --radius-ui: 4px;
+  --radius-pill: 999px;
+  --radius-dot: 50%;
+  --theme-duration: 200ms;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-canvas: #0F1217;
+  --surface-card: #161B22;
+  --surface-muted: #1C222B;
+  --border-subtle: #2A313A;
+  --text-primary: #E6EAF0;
+  --text-secondary: #9AA4AF;
+  --text-muted: #7D8791;
+  --impact-direct: #F87171;
+  --impact-indirect: #FBBF24;
+  --evidence-link: #60A5FA;
+  --status-verified: #34D399;
+  --status-neutral: #9CA3AF;
+  --chip-bg: #172033;
+  --chip-text: #93C5FD;
+  --chip-border: #1E3A5F;
+  --alert-bg: #2B2210;
+  --alert-text: #FCD34D;
+  --alert-border: #4A3A12;
+  --btn-bg: #E6EAF0;
+  --btn-text: #0D1117;
+  --dot-grid: #222831;
+  --error-text: #FCA5A5;
+  --verified-text: #6EE7B7;
+  --control-outline: #667383;
+  --backdrop: rgb(0 0 0 / 55%);
+  --active-shadow: 0 2px 8px rgb(0 0 0 / 40%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --theme-duration: 0ms; }
+}

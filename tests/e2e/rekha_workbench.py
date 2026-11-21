@@ -17,7 +17,7 @@ def check_workbench(page, base, screenshots):
     sources = nav.get_by_role("button", name="Sources")
     impact = nav.get_by_role("button", name="Trace impact")
     findings = nav.get_by_role("button", name="Findings")
-    expect(query).to_have_attribute("aria-current", "true")
+    expect(query).to_have_attribute("aria-current", "page")
 
     def capture(name):
         if screenshots:
@@ -85,7 +85,7 @@ def check_workbench(page, base, screenshots):
             expect(
                 page.get_by_role("heading", name=heading, exact=True)
             ).to_be_visible()
-            expect(button).to_have_attribute("aria-current", "true")
+            expect(button).to_have_attribute("aria-current", "page")
             assert page.evaluate(
                 "document.documentElement.scrollWidth === innerWidth"
             ), heading

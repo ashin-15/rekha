@@ -24,6 +24,9 @@ for the session. Disconnect or reload to clear it. The Next.js route forwards
 the credential and the allowlisted workspace operations. The API determines
 the effective persona, grants, and source visibility.
 
+The workbench follows your system color scheme until you use the **Dark mode**
+switch in the top bar. Rekha saves that choice in the current browser.
+
 Choose **Query** to search or ask a question. Open a citation to read the
 exact passage, version, and locator in the evidence drawer. Press Escape to
 return to the citation.

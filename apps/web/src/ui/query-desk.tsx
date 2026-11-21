@@ -1,18 +1,23 @@
 "use client";
 
 import { useState } from "react";
-import type { FormEvent } from "react";
+import type { FormEvent, KeyboardEvent } from "react";
 import type { CitationTarget } from "./evidence-dialog";
 import type { Evidence, QuestionResult, RequestBody, SearchResult } from "../contract";
+import { WorkbenchIcon } from "./workbench-icon";
 import { errorMessage, useLatestRequest, workspaceRequest } from "./api";
 
-type Mode = "search" | "question";
+const modes = [
+  { id: "search", label: "Search" },
+  { id: "question", label: "Ask a question" },
+] as const;
+type Mode = (typeof modes)[number]["id"];
 type Result = { mode: "search"; data: SearchResult } | { mode: "question"; data: QuestionResult };
 
 function CitationButton({ evidence, open }: { evidence: Evidence; open: (target: CitationTarget, trigger: HTMLButtonElement) => void }) {
   return (
     <button className="citation" type="button" onClick={(event) => open({ id: evidence.id, versionId: evidence.source.version_id }, event.currentTarget)}>
-      Open citation<span className="sr-only"> from {evidence.source.title}</span>
+      Open citation<span className="sr-only"> from {evidence.source.title}</span><WorkbenchIcon name="arrow" />
     </button>
   );
 }
@@ -85,6 +90,16 @@ export function QueryDesk({ credential, open }: { credential?: string; open: (ta
     setLastQuery("");
   }
 
+  function moveTab(event: KeyboardEvent<HTMLDivElement>) {
+    const next = event.key === "Home" ? "search" : event.key === "End" ? "question"
+      : event.key === "ArrowLeft" || event.key === "ArrowRight"
+        ? searching ? "question" : "search" : undefined;
+    if (!next) return;
+    event.preventDefault();
+    changeMode(next);
+    event.currentTarget.querySelector<HTMLButtonElement>(`#query-tab-${next}`)?.focus();
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
@@ -118,37 +133,46 @@ export function QueryDesk({ credential, open }: { credential?: string; open: (ta
   return (
     <div className="query-desk">
       <div className="query-header">
-        <div className="modes" role="group" aria-label="Query mode">
-          <button type="button" aria-pressed={searching} onClick={() => changeMode("search")}>Search</button>
-          <button type="button" aria-pressed={mode === "question"} onClick={() => changeMode("question")}>Ask a question</button>
+        <div className="modes" role="tablist" aria-label="Query mode" onKeyDown={moveTab}>
+          {modes.map(({ id, label }) => (
+            <button key={id} id={`query-tab-${id}`} type="button" role="tab"
+              aria-selected={mode === id} tabIndex={mode === id ? 0 : -1} onClick={() => changeMode(id)}>
+              {label}
+            </button>
+          ))}
         </div>
       </div>
-      <form onSubmit={submit} className="query-form">
-        <label htmlFor="query">{searching ? "Search terms" : "Your question"}</label>
-        <div className="query-entry">
-          <input id="query" type="text" value={input} onChange={(event) => setInput(event.target.value)}
-            maxLength={1000} autoComplete="off"
-            placeholder={searching ? "For example, ordering checkout" : "What does Ordering need before checkout?"} />
-          <button type="submit" className="primary" disabled={pending}>
-            {searching ? "Search sources" : "Get answer"}
-          </button>
-        </div>
-      </form>
-      <section className="result-area" aria-labelledby="results-heading">
-        <div className="results-header">
-          <h2 id="results-heading">{searching ? "Search results" : "Answer"}</h2>
-          {result?.mode === "search" && <span>{result.data.hits.length} {result.data.hits.length === 1 ? "match" : "matches"}</span>}
-        </div>
-        <div role="status" aria-live="polite">
-          {pending && <p className="empty">{searching ? "Searching sources…" : "Finding supporting evidence…"}</p>}
-          {!result && !failure && !pending && (
-            <p className="empty">{searching ? "Enter a term to find matching passages." : "Ask a question to see an answer with citations."}</p>
-          )}
-          {result && <span className="sr-only">{`Result for ${lastQuery} is ready.`}</span>}
-        </div>
-        {failure && <p className="error" role="alert">{failure}</p>}
-        <div aria-busy={pending}>{result && <QueryResult result={result} open={open} />}</div>
-      </section>
+      <div role="tabpanel" aria-labelledby={`query-tab-${mode}`}>
+        <form onSubmit={submit} className="query-form">
+          <label htmlFor="query">{searching ? "Search terms" : "Your question"}</label>
+          <div className="query-entry">
+            <div className="query-input" data-search={searching}>
+              {searching && <WorkbenchIcon name="search" />}
+              <input id="query" type="text" value={input} onChange={(event) => setInput(event.target.value)}
+                maxLength={1000} autoComplete="off"
+                placeholder={searching ? "For example, ordering checkout" : "What does Ordering need before checkout?"} />
+            </div>
+            <button type="submit" className="primary" disabled={pending}>
+              {searching ? "Search sources" : "Get answer"}
+            </button>
+          </div>
+        </form>
+        <section className="result-area" aria-labelledby="results-heading">
+          <div className="results-header">
+            <h2 id="results-heading">{searching ? "Search results" : "Answer"}</h2>
+            {result?.mode === "search" && <span>{result.data.hits.length} {result.data.hits.length === 1 ? "match" : "matches"}</span>}
+          </div>
+          <div role="status" aria-live="polite">
+            {pending && <p className="empty">{searching ? "Searching sources…" : "Finding supporting evidence…"}</p>}
+            {!result && !failure && !pending && (
+              <p className="empty">{searching ? "Enter a term to find matching passages." : "Ask a question to see an answer with citations."}</p>
+            )}
+            {result && <span className="sr-only">{`Result for ${lastQuery} is ready.`}</span>}
+          </div>
+          {failure && <p className="error" role="alert">{failure}</p>}
+          <div aria-busy={pending}>{result && <QueryResult result={result} open={open} />}</div>
+        </section>
+      </div>
     </div>
   );
 }
