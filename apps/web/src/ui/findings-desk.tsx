@@ -7,7 +7,7 @@ import { errorMessage, useLatestRequest, WorkspaceError, workspaceRequest } from
 import { loadEvidence } from "./evidence-dialog";
 import type { CitationTarget } from "./evidence-dialog";
 
-type EvidenceProps = { credential?: string; open: (target: CitationTarget) => void };
+type EvidenceProps = { credential?: string; open: (target: CitationTarget, trigger: HTMLButtonElement) => void };
 
 const kinds = {
   conflict: "Conflict candidate",
@@ -145,7 +145,7 @@ function FindingDetails({ issue, credential, open, reviewed }: EvidenceProps & {
                   <h4>{evidence.source.title}</h4>
                   {claim && <><p className="finding-value">{claim.value}</p><Scope scope={claim.scope} /></>}
                   <blockquote>{evidence.quote}</blockquote>
-                  <button className="citation" type="button" onClick={() => open({ id: evidence.id, versionId: evidence.source.version_id })}>
+                  <button className="citation" type="button" onClick={(event) => open({ id: evidence.id, versionId: evidence.source.version_id }, event.currentTarget)}>
                     Open citation<span className="sr-only"> from {evidence.source.title}</span>
                   </button>
                 </div>
@@ -167,7 +167,7 @@ function Finding({ issue, credential, open, reviewed }: EvidenceProps & {
   const [expanded, setExpanded] = useState(false);
   const id = useId();
   return (
-    <article className="finding" aria-labelledby={id}>
+    <article className="finding" data-kind={issue.kind} data-review={issue.review_status} aria-labelledby={id}>
       <div className="finding-meta"><span>{kinds[issue.kind]}</span><strong>{statuses[issue.review_status]}</strong></div>
       <h3 id={id}>{issue.message}</h3>
       <p className="hint">Rule <code>{issue.rule_id}</code></p>

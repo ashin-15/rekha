@@ -66,11 +66,12 @@ Record whether the model was warmed before each timed walkthrough.
 
 ## Walk through the change
 
-1. **Intake.** Upload
+1. **Sources.** Open **Sources** and upload
    [the Ordering checkout runbook](../../fixtures/p02a/02-ordering.md)
    as Markdown with source key `ordering`. Wait for the job to complete.
    This is a repeat upload of a seeded fixture.
-2. **Cited answer.** Ask “What does Ordering request before confirming a
+2. **Cited answer.** Open **Query**, choose **Ask a question**, and ask
+   “What does Ordering request before confirming a
    production checkout?” Open a source citation and point out the exact
    version, quote, and line range.
 3. **Impact.** Choose **Trace impact**, find `Production Auth API`, and
@@ -78,6 +79,7 @@ Record whether the model was warmed before each timed walkthrough.
    change, **Production** as the environment, **2026-11-20 12:00 UTC** as
    the effective time, and **3** as the hop limit. Show the direct path to
    Ordering and the indirect path through Invoicing to Support Console.
+   Select Support Console in the dependency graph to highlight its path.
    Open the evidence for a dependency and an owner.
 4. **Findings.** Open **Findings** and filter to conflicts. Compare both
    cited passages and their effective scopes for a Production Auth conflict.

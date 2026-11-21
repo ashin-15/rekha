@@ -6,24 +6,54 @@ import { CREDENTIAL_PATTERN, ID_PATTERN } from "../contract";
 import type { JobAccepted } from "../contract";
 import { useLatestRequest, WorkspaceError, workspaceRequest } from "./api";
 import { EvidenceDialog } from "./evidence-dialog";
-import { Intake } from "./intake";
+import { FindingsDesk } from "./findings-desk";
+import { ImpactDesk } from "./impact-desk";
+import { Intake, JobStatus } from "./intake";
 import { QueryDesk } from "./query-desk";
 import type { CitationTarget } from "./evidence-dialog";
 
+const desks = [
+  { id: "query", label: "Query", title: "Explore your sources", description: "Search source records or ask a question backed by exact passages.", icon: "M11 11l4 4M12 7.5a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z" },
+  { id: "sources", label: "Sources", title: "Sources", description: "Import documents and track their indexing status.", icon: "M3 3h9l3 3v9H3zM11 3v4h4M6 10h6M6 12.5h4" },
+  { id: "impact", label: "Trace impact", title: "Trace change impact", description: "Follow documented dependencies and find who owns the affected systems.", icon: "M6 9h3m0 0V4h3M9 9v5h3M2 7h4v4H2zM12 2h4v4h-4zM12 12h4v4h-4z" },
+  { id: "findings", label: "Findings", title: "Findings", description: "Compare source evidence and record a review decision.", icon: "M4 2h8l2 2v12H4zM7 6h4M7 9h4M7 12h3" },
+] as const;
+
 export function Workspace({ mode }: { mode: "mock" | "live" }) {
+  const [desk, setDesk] = useState<(typeof desks)[number]["id"]>("query");
   const [credential, setCredential] = useState<string>();
   const credentialInput = useRef<HTMLInputElement>(null);
+  const deskHeading = useRef<HTMLHeadingElement>(null);
+  const citationTrigger = useRef<HTMLElement>(null);
   const [citation, setCitation] = useState<CitationTarget>();
   const [issue, setIssue] = useState<string>();
-  const [queryRevision, setQueryRevision] = useState(0);
+  const [resultRevision, setResultRevision] = useState(0);
   const [cleanupJob, setCleanupJob] = useState<string>();
   const { start: startDeletion, cancel: cancelDeletion } = useLatestRequest();
   const mock = mode === "mock";
+  const activeDesk = desks.find(({ id }) => id === desk) ?? desks[0];
+
+  const openCitation = useCallback((target: CitationTarget, trigger: HTMLButtonElement) => {
+    citationTrigger.current = trigger;
+    setCitation(target);
+  }, []);
+
+  const closeCitation = useCallback(() => {
+    const trigger = citationTrigger.current;
+    citationTrigger.current = null;
+    setCitation(undefined);
+    requestAnimationFrame(() => {
+      if (trigger?.isConnected) trigger.focus();
+      else deskHeading.current?.focus();
+    });
+  }, []);
 
   const clearResults = useCallback(() => {
-    setCitation(undefined);
-    setQueryRevision((revision) => revision + 1);
-  }, []);
+    if (citationTrigger.current) {
+      closeCitation();
+    }
+    setResultRevision((revision) => revision + 1);
+  }, [closeCitation]);
 
   async function deleteSource(documentId: string) {
     const signal = startDeletion();
@@ -32,7 +62,9 @@ export function Workspace({ mode }: { mode: "mock" | "live" }) {
     );
     if (signal.aborted) return;
     if (typeof result.job_id !== "string" || !ID_PATTERN.test(result.job_id)) throw new WorkspaceError(503);
-    clearResults();
+    citationTrigger.current = null;
+    setCitation(undefined);
+    setResultRevision((revision) => revision + 1);
     setCleanupJob(result.job_id);
   }
 
@@ -51,9 +83,13 @@ export function Workspace({ mode }: { mode: "mock" | "live" }) {
 
   return (
     <>
+      <a className="skip-link" href="#workspace-content">Skip to work area</a>
       <header className="masthead">
         <div className="masthead-inner">
-          <div className="brand"><span className="brand-mark" aria-hidden="true">A</span><span>Aignite</span></div>
+          <div className="brand">
+            <img src="/icon.svg" width="34" height="34" alt="" />
+            <span>Rekha</span><span className="brand-malayalam" lang="ml">രേഖ</span>
+          </div>
           <div className="connection">
             <span className={`mode-label ${mock ? "mock" : ""}`}>{mock ? "Mock workspace" : "Live API"}</span>
             {!mock && credential && (
@@ -62,6 +98,7 @@ export function Workspace({ mode }: { mode: "mock" | "live" }) {
                 clearResults();
                 setCleanupJob(undefined);
                 setCredential(undefined);
+                setDesk("query");
               }}>
                 Disconnect
               </button>
@@ -69,17 +106,49 @@ export function Workspace({ mode }: { mode: "mock" | "live" }) {
           </div>
         </div>
       </header>
-      <main className="shell">
-        {mock && <p className="mock-banner">Synthetic mock results from OpenAPI 0.1.0. Uploads here simulate indexing.</p>}
-        {mock || credential ? (
-          <div className="workbench">
-            <QueryDesk key={queryRevision} credential={credential} mock={mock} open={setCitation} />
-            <Intake credential={credential} cleanupJob={cleanupJob} onIndexed={clearResults} />
+      {mock || credential ? (
+        <div className="workbench">
+          <nav className="desk-nav" aria-label="Workbench desks">
+            {desks.map(({ id, label, icon }) => (
+              <button key={id} type="button" aria-current={desk === id ? "true" : undefined}
+                onClick={() => setDesk(id)}>
+                <svg viewBox="0 0 18 18" aria-hidden="true"><path d={icon} /></svg>
+                {label}
+              </button>
+            ))}
+          </nav>
+          <main id="workspace-content" className="shell" tabIndex={-1}>
+            <div className="desk-content">
+              {mock && <p className="mock-banner">Synthetic mock results from OpenAPI 0.1.0. Uploads here simulate indexing.</p>}
+              <header className="desk-header">
+                <h1 ref={deskHeading} tabIndex={-1}>{activeDesk.title}</h1>
+                <p>{activeDesk.description}</p>
+              </header>
+              {cleanupJob && <JobStatus key={cleanupJob} id={cleanupJob} credential={credential} />}
+              <div className="desk-panel" hidden={desk !== "query"}>
+                <QueryDesk key={resultRevision} credential={credential} open={openCitation} />
+              </div>
+              <div className="desk-panel" hidden={desk !== "sources"}>
+                <Intake credential={credential} onIndexed={clearResults} />
+              </div>
+              {desk === "impact" && <div className="desk-panel">
+                <ImpactDesk key={resultRevision} credential={credential} mock={mock} open={openCitation} />
+              </div>}
+              {desk === "findings" && <div className="desk-panel">
+                <FindingsDesk key={resultRevision} credential={credential} open={openCitation} />
+              </div>}
+            </div>
+          </main>
+        </div>
+      ) : (
+        <main id="workspace-content" className="shell connection-shell" tabIndex={-1}>
+          <div className="connect-intro">
+            <h1>Trace the impact<br />before you change it.</h1>
+            <p>Follow documented dependencies and open the evidence behind each finding.</p>
           </div>
-        ) : (
           <section className="connect-panel" aria-labelledby="connect-heading">
-            <h1 id="connect-heading">Connect to your sources</h1>
-            <p className="muted">Enter the session credential issued for the Aignite API.</p>
+            <h2 id="connect-heading">Connect to your sources</h2>
+            <p className="muted">Enter the API session credential issued for your workspace.</p>
             <form method="post" onSubmit={connect} autoComplete="off">
               <label htmlFor="credential">API session credential</label>
               <input id="credential" ref={credentialInput} type="password" maxLength={4096} autoFocus />
@@ -87,10 +156,10 @@ export function Workspace({ mode }: { mode: "mock" | "live" }) {
               {issue && <p className="error" role="alert">{issue}</p>}
             </form>
           </section>
-        )}
-      </main>
+        </main>
+      )}
       {citation && (
-        <EvidenceDialog key={citation.id} {...citation} credential={credential} close={() => setCitation(undefined)}
+        <EvidenceDialog key={citation.id} {...citation} credential={credential} close={closeCitation}
           deleteSource={deleteSource} />
       )}
     </>

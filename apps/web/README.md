@@ -1,4 +1,4 @@
-# Aignite source workspace
+# Rekha workbench
 
 For the Neon-backed local stack, including migrations, credentials, and the
 API and worker startup commands, see the [Neon setup guide](../../docs/product/neon-setup.md).
@@ -24,11 +24,16 @@ for the session. Disconnect or reload to clear it. The Next.js route forwards
 the credential and the allowlisted workspace operations. The API determines
 the effective persona, grants, and source visibility.
 
+Choose **Query** to search or ask a question. Open a citation to read the
+exact passage, version, and locator in the evidence drawer. Press Escape to
+return to the citation.
+
 To switch personas, choose **Disconnect** and connect with the other issued
 credential. Disconnecting clears results, citations, and job status from the
-previous session. To replace a source, import the new file using the same
-source key and format. A completed import that indexed changes clears the
-current query results so the next query resolves the active versions.
+previous session. Choose **Sources** to import and track indexing. To replace
+a source, import the new file using the same source key and format. Indexing
+continues when you switch desks. An import that indexed changes clears the
+current investigation results so the next request resolves the active versions.
 
 In live mode, open a citation and choose **Delete this source** to confirm
 deleting the whole source and its versions. The API decides whether the
@@ -36,9 +41,11 @@ session can delete it. After acceptance the workspace clears the cited
 results and shows cleanup status. Use **Retry status** after a polling error
 to resume checking the same job. This flow requires P09a and migration 005.
 
-To trace impact, find the changed entity by name or alias, describe the
+Choose **Trace impact**, find the changed entity by name or alias, describe the
 proposed change, and choose a UTC effective time and hop limit. Open the
 evidence next to each dependency or owner to inspect the cited version.
+Select a graph node to highlight its paths. The path list also works on
+narrow screens and for results that are too dense to graph.
 In mock mode, the prefilled Auth API example shows a direct and an indirect
 path. Choose one hop to try the cutoff or change the effective time to
 try the no-path example. Live impact analysis requires P06 and P07a.
