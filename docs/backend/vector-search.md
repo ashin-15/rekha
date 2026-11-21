@@ -7,13 +7,19 @@ model code disabled.
 
 ```sh
 uv sync --locked --extra semantic
-uv run --locked --extra semantic hf download sentence-transformers/all-MiniLM-L6-v2 \
-  --revision 1110a243fdf4706b3f48f1d95db1a4f5529b4d41 \
-  --local-dir /tmp/aignite-models/minilm \
-  --include '*.json' '*.txt' 'model.safetensors'
+uv run --locked --extra semantic python - <<'PY'
+from huggingface_hub import snapshot_download
+snapshot_download(
+    'sentence-transformers/all-MiniLM-L6-v2',
+    revision='1110a243fdf4706b3f48f1d95db1a4f5529b4d41',
+    local_dir='/tmp/aignite-models/minilm',
+    allow_patterns=['*.json', '*.txt', 'model.safetensors'],
+)
+PY
 export AIGNITE_EMBEDDING_MODEL_PATH=/tmp/aignite-models/minilm
 export AIGNITE_SEMANTIC_ENABLED=true
 export AIGNITE_EMBEDDING_BATCH_SIZE=16
+export AIGNITE_SEMANTIC_MIN_SIMILARITY=0.35
 uv run --locked --extra semantic python -m p03.db
 uv run --locked --extra semantic python -m p04.backfill
 ```
@@ -35,6 +41,15 @@ runs on CPU; optional runtime dependencies exceed the model weights in size.
 References: [MiniLM model card](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2)
 and [offline loading](https://sbert.net/docs/package_reference/sentence_transformer/model.html).
 
-VEC-02 provides indexing; query retrieval follows in VEC-03. Synthetic embedding,
-ingestion and lifecycle checks passed 18 cases. Real-model and end-to-end
-retrieval qualification are pending the integrated verification task.
+VEC-03 adds exact cosine query retrieval fused with full-text and trigram ranks
+using RRF (k=60). Permission filtering precedes scoring. Models must match the
+stored fingerprint; missing or mismatched embeddings cannot supply semantic
+matches. Setting `AIGNITE_SEMANTIC_ENABLED=false`, omitting the local model, or
+missing vector storage preserves lexical search. The similarity threshold is
+configurable between 0 and 1 and defaults to 0.35. It is a retrieval threshold,
+not a factual-confidence score. RRF provides ranking; a separate reranker and
+approximate index are deferred pending evaluation.
+
+Synthetic embedding, ingestion and lifecycle checks passed 18 cases. Another
+22 hybrid/retrieval checks passed, including permissions, exact citations and
+lexical fallback. Real-model qualification follows in integrated verification.

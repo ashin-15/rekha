@@ -20,10 +20,13 @@ class Settings:
     semantic_enabled: bool = True
     embedding_model_path: str = ""
     embedding_batch_size: int = 16
+    semantic_min_similarity: float = 0.35
 
     def __post_init__(self) -> None:
         if not 1 <= self.embedding_batch_size <= 128:
             raise ValueError("Embedding batch size must be between 1 and 128")
+        if not 0 <= self.semantic_min_similarity <= 1:
+            raise ValueError("Semantic minimum similarity must be between 0 and 1")
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -42,6 +45,9 @@ class Settings:
             semantic_enabled=semantic == "true",
             embedding_model_path=os.getenv("AIGNITE_EMBEDDING_MODEL_PATH", ""),
             embedding_batch_size=int(os.getenv("AIGNITE_EMBEDDING_BATCH_SIZE", "16")),
+            semantic_min_similarity=float(
+                os.getenv("AIGNITE_SEMANTIC_MIN_SIMILARITY", "0.35")
+            ),
         )
 
     def authenticate(self, credential: str) -> Principal | None:

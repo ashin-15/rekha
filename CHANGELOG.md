@@ -4,6 +4,10 @@
 
 ### Added
 
+- VEC-03 added permission-scoped cosine retrieval and RRF across keyword,
+  trigram and local semantic rankings, with exact citations and lexical fallback.
+  Twenty-two hybrid/retrieval tests passed against disposable pgvector.
+
 - VEC-02 added optional CPU-only local embeddings, immutable model fingerprints,
   retryable worker indexing and resumable backfill. Eighteen synthetic embedding,
   ingestion and lifecycle tests passed; real-model qualification follows.

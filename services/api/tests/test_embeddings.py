@@ -10,26 +10,6 @@ from p03.db import connect
 from p04 import backfill, embeddings
 
 
-class FakeEmbeddings:
-    model_id = "synthetic-model-a"
-
-    def encode(self, texts, batch_size):
-        return [[1.0] + [0.0] * 383 for _ in texts]
-
-
-@pytest.fixture
-def vector_service(service, monkeypatch):
-    settings, client = service
-    with connect(settings) as conn:
-        if not backfill.storage_ready(conn):
-            pytest.skip("pgvector not provisioned")
-    path = str(settings.source_storage.parent / "synthetic-model")
-    fake = FakeEmbeddings()
-    monkeypatch.setitem(embeddings._MODELS, str(Path(path).resolve()), fake)
-    monkeypatch.setenv("AIGNITE_EMBEDDING_MODEL_PATH", path)
-    return replace(settings, embedding_model_path=path), client, fake
-
-
 def test_backfill_retry_batching_and_model_change(vector_service):
     settings, client, fake = vector_service
     for index in range(3):

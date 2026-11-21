@@ -1,12 +1,19 @@
+import logging
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from uuid import UUID
 
+import psycopg
 from psycopg.rows import DictRow
 
 from p03.config import Principal, Settings
 from p03.db import connect
+from p04 import embeddings
+from p04.backfill import storage_ready
+from p04.fusion import reciprocal_rank_fusion
+
+LOGGER = logging.getLogger(__name__)
 
 # Restrict rows before either scoring function sees source text. The resolve
 # query uses the same predicate in a fresh transaction.
@@ -43,10 +50,25 @@ trigram AS (
     SELECT id, row_number() OVER (ORDER BY trigram DESC, source_order, id) AS rank
     FROM scores WHERE trigram >= %(min_similarity)s ORDER BY trigram DESC, source_order, id LIMIT %(pool)s
 )
-SELECT coalesce(lexical.id, trigram.id) AS id
+SELECT coalesce(lexical.id, trigram.id) AS id,
+       lexical.rank AS lexical_rank, trigram.rank AS trigram_rank
 FROM lexical FULL JOIN trigram USING (id)
 ORDER BY coalesce(1.0 / (60 + lexical.rank), 0) + coalesce(1.0 / (60 + trigram.rank), 0) DESC,
          lexical.rank NULLS LAST, trigram.rank NULLS LAST, id
+LIMIT %(fused_pool)s
+"""
+VECTOR_SQL = f"""
+WITH visible AS MATERIALIZED ({VISIBLE_CHUNKS}),
+distances AS MATERIALIZED (
+    SELECT v.id, v.family, v.source_key, v.start_char, v.end_char,
+           e.embedding OPERATOR(public.<=>) %(vector)s::public.vector AS distance
+    FROM visible v JOIN chunk_embeddings e ON e.chunk_id = v.id
+    WHERE v.searchable AND e.model_id = %(model)s
+)
+SELECT id FROM distances WHERE distance <= %(max_distance)s
+ORDER BY distance,
+         CASE WHEN %(stable_ties)s THEN ROW(family, source_key, start_char, end_char) END,
+         id
 LIMIT %(pool)s
 """
 # Attach a fresh visibility check to the IDs selected above.
@@ -199,10 +221,66 @@ def ranked_ids(
                 "phrase": " ".join(terms),
                 "min_similarity": 0.55,
                 "pool": pool,
+                "fused_pool": pool * 2,
                 "stable_ties": stable_ties,
             },
         ).fetchall()
-    return [row["id"] for row in rows]
+    lexical = [row["id"] for row in rows[:pool]]
+    semantic = semantic_ids(settings, principal, query, pool, stable_ties=stable_ties)
+    if not semantic:
+        return lexical
+    ranks = [
+        [
+            row["id"]
+            for row in sorted(
+                (row for row in rows if row[key] is not None), key=lambda row: row[key]
+            )
+        ]
+        for key in ("lexical_rank", "trigram_rank")
+    ]
+    return reciprocal_rank_fusion([*ranks, semantic], pool)
+
+
+def semantic_ids(
+    settings: Settings,
+    principal: Principal,
+    query: str,
+    pool: int,
+    *,
+    stable_ties: bool = False,
+) -> list[UUID]:
+    if not settings.semantic_enabled or not settings.embedding_model_path:
+        return []
+    try:
+        with connect(settings) as conn:
+            if not storage_ready(conn):
+                return []
+        model = embeddings.get_embedder(settings)
+        if model is None:
+            return []
+        vector = embeddings.vector_literal(
+            model.encode([query], settings.embedding_batch_size)[0]
+        )
+        with connect(settings) as conn:
+            rows = conn.execute(
+                VECTOR_SQL,
+                {
+                    "principal": principal.id,
+                    "workspace": principal.workspace,
+                    "model": model.model_id,
+                    "vector": vector,
+                    "max_distance": 1 - settings.semantic_min_similarity,
+                    "pool": pool,
+                    "stable_ties": stable_ties,
+                },
+            ).fetchall()
+        return [row["id"] for row in rows]
+    except (psycopg.Error, OSError, RuntimeError, ValueError, IndexError) as error:
+        LOGGER.warning(
+            "Semantic retrieval unavailable (%s); using lexical search",
+            type(error).__name__,
+        )
+        return []
 
 
 def resolve(settings: Settings, principal: Principal, ids: list[UUID]) -> list[Passage]:

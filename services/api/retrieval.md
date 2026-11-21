@@ -23,8 +23,15 @@ succeeds. See the [backend setup guide](../../docs/backend/README.md).
   content hash, and Unicode offsets in LF-normalized text. Missing, revoked,
   and superseded IDs return the same error shape.
 
-This implementation uses built-in full text and `pg_trgm` for retrieval.
-Learned embeddings and pgvector remain open deployment decisions. The
+When a provisioned local model and pgvector are available, retrieval fuses
+English full-text, `pg_trgm`, and exact cosine vector ranks with RRF (k=60).
+Each channel contributes up to 40 candidates. Vector scoring materializes
+authorized active searchable chunks first and requires a matching model
+fingerprint. The default cosine similarity threshold is 0.35; qualify it on
+the target corpus before relying on it for retrieval quality. Final evidence
+resolution repeats the permission and active-version checks. Disabling semantic
+search or losing its model/storage preserves the original lexical ranking.
+See [local vector setup](../../docs/backend/vector-search.md). The
 [opt-in P10 experiment](../../docs/backend/p10-model-comparison.md) compares
 two local structured-output answering modes on synthetic data. The local answerer follows explicit
 three-passage dependency chains within one environment and pairs a general
