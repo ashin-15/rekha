@@ -24,6 +24,19 @@ for the session. Disconnect or reload to clear it. The Next.js route forwards
 the credential and the allowlisted workspace operations. The API determines
 the effective persona, grants, and source visibility.
 
+## Google sign-in
+
+Open `/login` to preview Rekha's sign-in page. Set `AIGNITE_GOOGLE_LOGIN=1`
+in the web app environment to require a verified Neon Auth session at `/`
+and on the workspace API proxy. See the
+[Google sign-in setup](../../docs/product/google-sign-in.md) for the Neon
+branch, Google Workspace settings, and browser checks.
+
+After Google sign-in, live users enter their issued API session credential
+to open **Sources** and the other desks. **Sign out** ends the Google session
+and clears the workbench in the browser. **Disconnect** clears the current
+source connection and results so the signed-in user can switch credentials.
+
 The workbench follows your system color scheme until you use the **Dark mode**
 switch in the top bar. Rekha saves that choice in the current browser.
 

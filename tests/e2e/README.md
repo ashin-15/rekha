@@ -235,3 +235,20 @@ commands. Use a fresh synthetic seed for each walkthrough because it
 records a finding review. The
 [G5 verification record](../../docs/product/g5-verification.md) tracks
 model measurements and the remaining two-developer rehearsals.
+
+## Rekha Google sign-in
+
+Build the web app first. This browser check uses a loopback simulation of Neon
+and the synthetic mock workspace. It exercises keyboard sign-in, the verifier
+exchange, session persistence, source import, sign-out, and denial of direct
+workspace requests for signed-out and wrong-domain users.
+
+```sh
+python3 .agents/skills/webapp-testing/scripts/with_server.py \
+  --server 'python3 tests/e2e/rekha_google_auth_fixture.py' --port 3218 \
+  --server 'cd apps/web && AIGNITE_MODE=mock AIGNITE_GOOGLE_LOGIN=1 AIGNITE_GOOGLE_EMAIL_DOMAIN=work.example NEON_AUTH_BASE_URL=http://127.0.0.1:3218/auth NEON_AUTH_COOKIE_SECRET=local-fixture-secret-public-test-value exec node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3217' --port 3217 \
+  -- uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_google_login.py
+```
+
+Use the [Google sign-in guide](../../docs/product/google-sign-in.md) for the
+separate live provider and work-account consent check.

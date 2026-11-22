@@ -3,7 +3,8 @@
 The web application, Python API and ingestion worker run locally. Neon hosts
 PostgreSQL. The API and worker also require the same persistent private source
 storage directory. This setup uses OpenAPI `0.1.0` and the existing demo
-session credentials, not production identity management.
+session credentials for source access. The web app can also require
+[Google sign-in using Managed Better Auth](google-sign-in.md).
 
 From the repository root, install dependencies with `npm ci`,
 `npm --prefix apps/web ci`, and `uv sync --locked --directory services/api`.
