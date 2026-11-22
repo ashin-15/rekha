@@ -112,7 +112,7 @@ export function Workspace({ mode, accountEmail }: { mode: "mock" | "live"; accou
         </div>
       </header>
       {mock || credential ? (
-        <div className="workbench">
+        <div className="workbench" data-desk={desk}>
           <nav className="desk-nav" aria-label="Workbench desks">
             {desks.map(({ id, label, icon }) => (
               <button key={id} type="button" aria-current={desk === id ? "page" : undefined}
@@ -136,7 +136,7 @@ export function Workspace({ mode, accountEmail }: { mode: "mock" | "live"; accou
               <div className="desk-panel" hidden={desk !== "sources"}>
                 <Intake credential={credential} onIndexed={clearResults} />
               </div>
-              {desk === "impact" && <div className="desk-panel">
+              {desk === "impact" && <div className="desk-panel impact-panel">
                 <ImpactDesk key={resultRevision} credential={credential} mock={mock} open={openCitation} />
               </div>}
               {desk === "findings" && <div className="desk-panel">

@@ -58,10 +58,14 @@ results and shows cleanup status. Use **Retry status** after a polling error
 to resume checking the same job. This flow requires P09a and migration 005.
 
 Choose **Trace impact**, find the changed entity by name or alias, describe the
-proposed change, and choose a UTC effective time and hop limit. Open the
-evidence next to each dependency or owner to inspect the cited version.
-Select a graph node to highlight its paths. The path list also works on
-narrow screens and for results that are too dense to graph.
+proposed change, and choose a UTC effective time and hop limit. **Analyze
+change** opens the Change Brief with affected systems, their closest hop
+distance, documented owners, and the analysis scope. Select a system to
+read its closest dependency's supporting passage and open exact dependency
+or owner evidence. Select it again to clear the selection. **View dependency
+map** opens the graph, and map selection highlights the same systems and
+paths. The path list also works on narrow screens and for results that
+are too dense to graph. Use **Edit change** to reopen the analysis form.
 In mock mode, the prefilled Auth API example shows a direct and an indirect
 path. Choose one hop to try the cutoff or change the effective time to
 try the no-path example. Live impact analysis requires P06 and P07a.

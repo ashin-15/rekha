@@ -21,7 +21,16 @@ EVIDENCE = "**/api/workspace/evidence/"
 CHANGE = "Analyze change"
 
 
+def edit_change(page):
+    edit = page.get_by_role("button", name="Edit change")
+    field = page.get_by_label("Proposed change")
+    if not field.is_visible():
+        edit.click()
+        expect(page.get_by_label("Find a system or entity")).to_be_focused()
+
+
 def submit(page, request=None):
+    edit_change(page)
     if request is not None:
         page.get_by_label("Proposed change").fill(request["change"])
         page.get_by_label("Environment", exact=True).select_option(
@@ -38,6 +47,7 @@ def submit(page, request=None):
 
 
 def lookup(page, query):
+    edit_change(page)
     page.get_by_label("Find a system or entity").fill(query)
     with page.expect_response(ENTITIES) as response:
         page.get_by_role("button", name="Find entities").click()
@@ -113,6 +123,93 @@ def check_unavailable_citation(page, button, status):
     close_citation(page, dialog, button)
 
 
+def check_affected_systems(page, results, data):
+    table = results.get_by_role("table")
+    expect(table.get_by_role("row")).to_have_count(4)
+    expect(table.get_by_text("Production Auth API", exact=True)).to_have_count(0)
+    ordering = table.get_by_role("button", name="Ordering", exact=True)
+    evidence = results.get_by_role("complementary", name="Selected system evidence")
+    exact = evidence.get_by_role("button", name="Open exact passage")
+    ordering.focus()
+    with page.expect_response(EVIDENCE + "ev_ordering_dependency"):
+        page.keyboard.press("Enter")
+    expect(ordering).to_have_attribute("aria-pressed", "true")
+    expect(evidence.locator("blockquote")).to_contain_text("legacy session token")
+    check_citation(page, exact, "ev_ordering_dependency")
+    check_citation(
+        page,
+        evidence.get_by_role("button", name="Open owner evidence for Checkout"),
+        "ev_ordering_owner",
+    )
+    expect(
+        results.get_by_role("table")
+        .get_by_role("row")
+        .filter(has_text="Support Console")
+    ).to_contain_text("2 hops")
+
+    root, ordering_id = data["paths"][0]["entity_ids"]
+    support_id = data["paths"][1]["entity_ids"][-1]
+    support_edge = data["edges"][-1]
+    via_ordering = {
+        **support_edge,
+        "id": "edge_support_ordering",
+        "to_entity_id": ordering_id,
+    }
+    direct = {**support_edge, "id": "edge_support_direct", "to_entity_id": root}
+    page.route(
+        IMPACT,
+        lambda route: route.fulfill(
+            json={
+                **data,
+                "owners": [
+                    owner
+                    for owner in data["owners"]
+                    if owner["entity_id"] != support_id
+                ],
+                "edges": [*data["edges"], via_ordering, direct],
+                "paths": [
+                    *data["paths"],
+                    {
+                        "entity_ids": [root, ordering_id, support_id],
+                        "edge_ids": [
+                            data["paths"][0]["edge_ids"][0],
+                            via_ordering["id"],
+                        ],
+                    },
+                    {"entity_ids": [root, support_id], "edge_ids": [direct["id"]]},
+                ],
+            }
+        ),
+        times=1,
+    )
+    submit(page)
+    support_row = table.get_by_role("row").filter(has_text="Support Console")
+    expect(support_row).to_have_count(1)
+    expect(support_row).to_contain_text("Direct")
+    expect(support_row).to_contain_text("1 hop")
+    expect(support_row).to_contain_text("3 paths")
+    expect(support_row).to_contain_text("No documented owner in this view")
+    expect(table.get_by_role("row").filter(has_text="Ordering")).not_to_contain_text(
+        "2 paths"
+    )
+    support = support_row.get_by_role("button")
+    page.route(
+        EVIDENCE + "ev_support_dependency",
+        lambda route: route.fulfill(
+            status=403,
+            json={"message": "Hidden source title"},
+        ),
+        times=1,
+    )
+    support.click()
+    expect(evidence.get_by_role("alert")).to_have_text(
+        "This action is unavailable to your session."
+    )
+    expect(evidence.get_by_text("Hidden source title")).to_have_count(0)
+    support.click()
+    expect(support).to_have_attribute("aria-pressed", "false")
+
+
 def check_mock(page, results, screenshot):
     expect(page.get_by_text("Mock workspace", exact=True)).to_be_visible()
     pending = []
@@ -128,7 +225,9 @@ def check_mock(page, results, screenshot):
     expected = json_file(EXAMPLES / "analyzeImpact-response-ok.json")
     assert data["paths"] == expected["paths"]
     assert check_paths(page, results, data) == 3
-    expect(results.get_by_text("Billing Support", exact=False)).to_be_visible()
+    expect(
+        results.get_by_role("table").get_by_text("Billing Support", exact=True)
+    ).to_be_visible()
     check_citation(
         page,
         results.locator(".impact-hops > li").last.get_by_role(
@@ -141,6 +240,8 @@ def check_mock(page, results, screenshot):
     check_unavailable_citation(page, button, 200)
     check_unavailable_citation(page, button, 404)
 
+    check_affected_systems(page, results, data)
+
     invalid_edge = {**data["edges"][-1], "evidence_ids": []}
     page.route(
         IMPACT,
@@ -152,6 +253,7 @@ def check_mock(page, results, screenshot):
     submit(page)
     expect(results.get_by_text("Evidence unavailable")).to_be_visible()
 
+    edit_change(page)
     page.get_by_label("Maximum hops").select_option("1")
     shallow = submit(page)
     assert shallow["limits"]["cutoff_reasons"] == ["depth"]
@@ -162,6 +264,7 @@ def check_mock(page, results, screenshot):
         results.get_by_role("heading", name="Indirect path to Support Console")
     ).to_have_count(0)
 
+    edit_change(page)
     page.get_by_label("Effective time (UTC)").fill("2026-11-19T10:00")
     assert not submit(page)["paths"]
     expect(results.get_by_text("No impact paths found.", exact=True)).to_be_visible()
@@ -189,7 +292,7 @@ def check_mock(page, results, screenshot):
     if screenshot:
         page.screenshot(path=str(screenshot), full_page=True)
     print(
-        "P07b mock passed: path direction, exact evidence, owner evidence, cutoff, empty, failures, and mobile."
+        "P07b mock passed: path direction, Change Brief rows and citations, cutoff, empty, failures, and mobile."
     )
 
 
@@ -197,6 +300,61 @@ def entity_key(entity):
     scope = entity["environment"]
     name = entity["name"].casefold().removeprefix(f"{scope} ")
     return (name, scope, entity["kind"])
+
+
+def check_summary(page, results, analysis):
+    names = {entity["id"]: entity["name"] for entity in analysis["entities"]}
+    affected = {
+        entity_id for path in analysis["paths"] for entity_id in path["entity_ids"][1:]
+    }
+    if not affected:
+        expect(results.get_by_role("table")).to_have_count(0)
+        return
+    table = results.get_by_role("table")
+    expect(table.get_by_role("row")).to_have_count(1 + len(affected))
+    for entity_id in affected:
+        expect(
+            table.get_by_role("button", name=names[entity_id], exact=True)
+        ).to_be_visible()
+
+
+def check_support(page, results, base, request, engineering_analysis):
+    page.goto(base, wait_until="networkidle")
+    connect(page, os.environ["AIGNITE_E2E_SUPPORT_CREDENTIAL"])
+    page.get_by_role("button", name="Trace impact").click()
+    [root] = [
+        entity
+        for entity in lookup(page, "Auth API")
+        if entity_key(entity) == ("auth api", "production", "system")
+    ]
+    page.get_by_label("Changed entity", exact=True).select_option(root["id"])
+    analysis = submit(page, request)
+    check_summary(page, results, analysis)
+    for field in ("entities", "edges"):
+        engineering_ids = {item["id"] for item in engineering_analysis[field]}
+        support_ids = {item["id"] for item in analysis[field]}
+        assert support_ids <= engineering_ids
+        if field == "entities":
+            for item in engineering_analysis[field]:
+                if item["id"] not in support_ids:
+                    expect(results.get_by_text(item["name"], exact=True)).to_have_count(
+                        0
+                    )
+    assert len(analysis["edges"]) < len(engineering_analysis["edges"])
+    for owner in analysis["owners"]:
+        assert owner in engineering_analysis["owners"]
+    edge = next(edge for edge in analysis["edges"] if edge["evidence_ids"])
+    entity_name = next(
+        entity["name"]
+        for entity in analysis["entities"]
+        if entity["id"] == edge["from_entity_id"]
+    )
+    table = results.get_by_role("table")
+    evidence = results.get_by_role("complementary", name="Selected system evidence")
+    with page.expect_response(EVIDENCE + edge["evidence_ids"][0]) as response:
+        table.get_by_role("button", name=entity_name, exact=True).click()
+    assert response.value.ok
+    expect(evidence.locator("blockquote")).to_have_text(response.value.json()["quote"])
 
 
 def check_live(page, results):
@@ -207,6 +365,7 @@ def check_live(page, results):
     }
     gold = json_file(P02 / "manifest.json")["entities"]
     opened = 0
+    auth_case = None
     for case_id in checks:
         case = cases[case_id]
         request, expected = case["request"], case["expected"]
@@ -241,9 +400,14 @@ def check_live(page, results):
             case_id
         )
         opened += check_paths(page, results, analysis)
+        check_summary(page, results, analysis)
+        if case_id == "P02-I01":
+            auth_case = request, analysis
+    assert auth_case is not None
     print(
         f"P07b live passed: {len(checks)} development cases and {opened} hop citations."
     )
+    return auth_case
 
 
 def main():
@@ -267,7 +431,10 @@ def main():
             if args.mode == "mock":
                 check_mock(page, results, args.screenshot)
             else:
-                check_live(page, results)
+                request, analysis = check_live(page, results)
+                if os.environ.get("AIGNITE_E2E_SUPPORT_CREDENTIAL"):
+                    check_support(page, results, args.base, request, analysis)
+                    print("Change Brief live Support scope and evidence checks passed.")
             assert not errors, errors
         finally:
             browser.close()

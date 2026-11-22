@@ -20,13 +20,13 @@ Rekha already has bounded breadth-first impact traversal over accepted, authoriz
 
 ## 1. Summarize affected systems from the existing impact response
 
-**Owner:** Ashin. Use `apps/web/**`, `fixtures/**`, `tests/e2e/**`, and `docs/product/**` in the `ashin-product` lane.
+**Status:** Verified on the Change Brief candidate. **Owner:** Ashin. Use `apps/web/**`, `fixtures/**`, `tests/e2e/**`, and `docs/product/**` in the `ashin-product` lane.
 
-- [ ] Add an **Affected systems** section above the dependency paths. Build one row per affected entity ID from the valid returned paths, excluding the changed root and owner-only entities. Count distinct returned prefixes reaching that entity. Use the fewest hops to label the row **Direct** or **Indirect** and order rows by hop count, display name, then ID.
-- [ ] Show the visible documented owners and their existing citations. Use **No documented owner in this view** when the response has no owner for an entity. Let users focus an affected system from the list or map to reveal its existing paths and per-hop citations. Provide a clear-selection action.
-- [ ] Keep the proposed change, environment, effective time, and cutoff beside the summary. Refer to possible impacts within the returned results. Keep the empty state scoped to the visible corpus. Use the existing `POST /v1/impact-analyses` response and evidence route without extra reads for the summary.
-- [ ] Extend `p07b_impact.py` with a synthetic converging-path case and a case with both a direct and indirect route to the same entity. Verify a single row per ID, alternate routes, shortest-hop labeling, correct owner links, keyboard operation, focus return, and the narrow viewport. Re-run the existing live impact cases and confirm that Support sees only authorized system names, counts, owners, and citations. Cover empty and truncated results. [Browser acceptance guide](../../tests/e2e/README.md#p07b-impact-analysis)
-- [ ] Run the upstream check, web typecheck and production build, then the mock and live impact journeys. Record outcomes and prepare one backend kickoff after this slice passes.
+- [x] Add an **Affected systems** section above the dependency paths. Build one row per affected entity ID from the valid returned paths, excluding the changed root and owner-only entities. Count distinct returned prefixes reaching that entity. Use the fewest hops to label the row **Direct** or **Indirect** and order rows by hop count, display name, then ID.
+- [x] Show the visible documented owners and their existing citations. Use **No documented owner in this view** when the response has no owner for an entity. Let users focus an affected system from the list or map to reveal its existing paths and per-hop citations. Provide a clear-selection action.
+- [x] Keep the proposed change, environment, effective time, and cutoff beside the summary. Refer to possible impacts within the returned results. Keep the empty state scoped to the visible corpus. Build the summary from the existing `POST /v1/impact-analyses` response. Fetch the exact passage through the evidence route when a system is selected.
+- [x] Extend `p07b_impact.py` with a synthetic converging-path case and a case with both a direct and indirect route to the same entity. Verify a single row per ID, alternate routes, shortest-hop labeling, correct owner links, keyboard operation, focus return, and the narrow viewport. Re-run the existing live impact cases and confirm that Support sees only authorized system names, counts, owners, and citations. Cover empty and truncated results. [Browser acceptance guide](../../tests/e2e/README.md#p07b-impact-analysis)
+- [x] Run the upstream check, web typecheck and production build, then the mock and live impact journeys. Record outcomes and prepare the next product kickoff, [R2](feature-prompts/R2.md).
 
 ## 2. Import declared dependencies and link related work
 

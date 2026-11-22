@@ -77,10 +77,11 @@ Record whether the model was warmed before each timed walkthrough.
 3. **Impact.** Choose **Trace impact**, find `Production Auth API`, and
    select it. Enter `Retire legacy token issuance.` as the proposed
    change, **Production** as the environment, **2026-11-20 12:00 UTC** as
-   the effective time, and **3** as the hop limit. Show the direct path to
-   Ordering and the indirect path through Invoicing to Support Console.
-   Select Support Console in the dependency graph to highlight its path.
-   Open the evidence for a dependency and an owner.
+   the effective time, and **3** as the hop limit. Choose **Analyze change**
+   to open the Change Brief. Scan the affected systems and documented owners.
+   Select Ordering to see its direct dependency and open the exact passage.
+   Expand **View dependency map** and select Support Console to highlight its
+   indirect path through Invoicing. Open the owner evidence.
 4. **Findings.** Open **Findings** and filter to conflicts. Compare both
    cited passages and their effective scopes for a Production Auth conflict.
    Record a review with a synthetic reason and refresh to see the persisted

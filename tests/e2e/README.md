@@ -31,8 +31,9 @@ permission-safe errors, keyboard focus, and the narrow layout. Add
 `--screenshot /tmp/p05-citation.png` to capture citation and mobile views.
 
 Run the Rekha workbench check against the same production-mode mock server.
-It covers desk navigation during indexing, keyboard graph selection, drawer
-focus return, and the layout at 390, 768, and 1440 pixels.
+It covers desk navigation during indexing, the Change Brief evidence pane,
+keyboard graph selection, drawer focus return, and the layout at 390, 768,
+and 1440 pixels.
 
 ```sh
 uv run --isolated --no-project --with playwright==1.65.2 \
@@ -134,6 +135,13 @@ requests and evidence resolution.
 The live browser run passed all three development cases and opened eight
 hop citations after ingesting 56 source versions and assigning 38 Support
 grants in disposable PostgreSQL.
+
+The mock journey also checks one affected-system row per entity, shortest
+distance, distinct returned path prefixes, missing owners, and unavailable
+inline evidence. With `AIGNITE_E2E_SUPPORT_CREDENTIAL` set, the live journey
+also compares the Auth scenario between Engineering and Support, checks
+that restricted systems stay out of the summary, and opens a visible Support
+passage.
 
 ## P08b documentation findings
 
