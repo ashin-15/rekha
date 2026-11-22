@@ -1,5 +1,7 @@
 from dataclasses import replace
 from pathlib import Path
+from threading import Lock
+from types import SimpleNamespace
 
 import pytest
 from test_ingestion import ENGINEERING
@@ -8,6 +10,32 @@ from test_retrieval import ingest
 from p03 import deletion
 from p03.db import connect
 from p04 import backfill, embeddings
+
+
+def test_empty_token_inputs_do_not_block_other_embeddings():
+    calls = []
+
+    class Tokenizer:
+        def encode(self, text, add_special_tokens):
+            return [1] if text == "valid" else []
+
+        def decode(self, tokens):
+            return "valid"
+
+    def encode(windows, **kwargs):
+        calls.append(windows)
+        return [[1.0] + [0.0] * (embeddings.DIMENSIONS - 1) for _ in windows]
+
+    model = embeddings.LocalEmbeddings.__new__(embeddings.LocalEmbeddings)
+    model.lock = Lock()
+    model.model = SimpleNamespace(
+        max_seq_length=256, tokenizer=Tokenizer(), encode=encode
+    )
+    assert model.encode(["\u200b", "\ufeff"], 2) == [None, None]
+    assert calls == []
+    result = model.encode(["\u200b", "valid", "\ufeff"], 3)
+    assert result == [None, [1.0] + [0.0] * (embeddings.DIMENSIONS - 1), None]
+    assert calls == [["valid"]]
 
 
 def test_backfill_retry_batching_and_model_change(vector_service):

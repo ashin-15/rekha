@@ -6,9 +6,11 @@ from uuid import UUID
 
 from p03.config import Settings
 from p03.db import connect
-from p04.embeddings import get_embedder, vector_literal
+from p04.embeddings import DIMENSIONS, get_embedder, vector_literal
 
 LOGGER = logging.getLogger(__name__)
+# Record a tokenizer-empty chunk as processed for this model. Search excludes it.
+EMPTY_EMBEDDING = "[" + ",".join(["0"] * DIMENSIONS) + "]"
 
 
 def storage_ready(conn) -> bool:
@@ -57,17 +59,20 @@ def index_batch(
     )
     if len(vectors) != len(rows):
         raise ValueError("Incorrect embedding batch length")
-    literals = [vector_literal(vector) for vector in vectors]
+    literals = [
+        EMPTY_EMBEDDING if vector is None else vector_literal(vector)
+        for vector in vectors
+    ]
     saved = 0
     # Follow deletion's document-then-derived-row lock order. Serialize with
     # activation/tombstoning, and recheck current state after acquiring the lock.
-    for row, literal in zip(rows, literals, strict=True):
+    for row, vector, literal in zip(rows, vectors, literals, strict=True):
         with connect(settings) as conn:
             conn.execute(
                 "SELECT id FROM documents WHERE id = %s FOR NO KEY UPDATE",
                 (row["document_id"],),
             )
-            saved += conn.execute(
+            written = conn.execute(
                 """
                 INSERT INTO chunk_embeddings (chunk_id, model_id, embedding)
                 SELECT c.id, %s, %s::public.vector
@@ -79,6 +84,8 @@ def index_batch(
                 """,
                 (model.model_id, literal, row["id"]),
             ).rowcount
+            if vector is not None:
+                saved += written
     return saved, rows[-1]["id"]
 
 

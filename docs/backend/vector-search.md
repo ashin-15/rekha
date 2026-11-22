@@ -94,9 +94,12 @@ for real-model qualification, browser checks and remaining evaluation limits.
 
 Embedding coverage is derived from active searchable chunks and the running
 model fingerprint. `python -m p04.backfill` processes missing or mismatched rows
-and reports how many it saved. Interrupted runs can be repeated. Worker model
-load failures retry after 60 seconds; inference/database failures defer worker
-embedding work for 30 seconds while ingestion remains available. Model errors
+and reports how many searchable embeddings it saved. Chunks that produce no
+model tokens are marked as processed for that model and excluded from semantic
+scoring. They do not delay other chunks in the batch. Interrupted runs can be
+repeated. The worker retries model load failures after 60 seconds and defers
+embedding work for 30 seconds after inference or database failures. Ingestion
+remains available. Model errors
 log their type without source contents. After provisioning or changing model
 directories, restart processes and run backfill. Keep API and worker on the
 same model snapshot; switching models temporarily reduces semantic coverage

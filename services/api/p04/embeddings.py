@@ -57,7 +57,7 @@ class LocalEmbeddings:
             raise ValueError("The embedding model must have 384 dimensions")
         self.lock = Lock()
 
-    def encode(self, texts: list[str], batch_size: int) -> list[list[float]]:
+    def encode(self, texts: list[str], batch_size: int) -> list[list[float] | None]:
         # Retain tails beyond MiniLM's token limit without changing citation spans.
         with self.lock:
             windows, groups = [], []
@@ -66,22 +66,27 @@ class LocalEmbeddings:
                 raise ValueError("Invalid model sequence length")
             for text in texts:
                 tokens = self.model.tokenizer.encode(text, add_special_tokens=False)
-                if not tokens:
-                    raise ValueError("No embedding tokens")
                 start = len(windows)
                 for offset in range(0, len(tokens), width):
                     windows.append(
                         self.model.tokenizer.decode(tokens[offset : offset + width])
                     )
                 groups.append((start, len(windows)))
-            encoded = self.model.encode(
-                windows,
-                batch_size=batch_size,
-                normalize_embeddings=True,
-                show_progress_bar=False,
+            encoded = (
+                self.model.encode(
+                    windows,
+                    batch_size=batch_size,
+                    normalize_embeddings=True,
+                    show_progress_bar=False,
+                )
+                if windows
+                else []
             )
             result = []
             for start, end in groups:
+                if start == end:
+                    result.append(None)
+                    continue
                 vector = [
                     sum(float(row[i]) for row in encoded[start:end]) / (end - start)
                     for i in range(DIMENSIONS)

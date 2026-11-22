@@ -7,11 +7,11 @@ import time
 from dataclasses import replace
 
 import pytest
-from test_ingestion import ENGINEERING, SUPPORT, accept, upload
+from test_ingestion import ENGINEERING, SUPPORT, accept, job, upload
 from test_retrieval import evidence, grant_support, search
 
 from p03.db import connect
-from p04.backfill import storage_ready
+from p04.backfill import index_batch, storage_ready
 from p04.embeddings import get_embedder
 
 
@@ -80,8 +80,6 @@ def test_offline_minilm_http_lifecycle(service, monkeypatch):
 def test_offline_minilm_preserves_development_answers(service, monkeypatch):
     import test_p04_development as development
 
-    from p04.backfill import index_batch
-
     path = os.getenv("AIGNITE_TEST_MODEL_PATH")
     if not path:
         pytest.skip(
@@ -114,3 +112,50 @@ def test_offline_minilm_preserves_development_answers(service, monkeypatch):
     development.test_development_questions_match_exact_passages_and_access_scope(
         service
     )
+
+
+def test_worker_continues_after_upload_with_no_model_tokens(service, monkeypatch):
+    settings, client = service
+    path = os.getenv("AIGNITE_TEST_MODEL_PATH")
+    if not path:
+        pytest.skip(
+            "Set AIGNITE_TEST_MODEL_PATH to a provisioned local MiniLM directory"
+        )
+    with connect(settings) as conn:
+        if not storage_ready(conn):
+            pytest.skip("pgvector not provisioned")
+    monkeypatch.setenv("AIGNITE_EMBEDDING_MODEL_PATH", path)
+    settings = replace(settings, embedding_model_path=path)
+
+    def run_worker_once():
+        subprocess.run(
+            [sys.executable, "-m", "p03.worker", "--once"], check=True, timeout=90
+        )
+
+    for key, content in (
+        ("formatting-only", "\u200b\ufeff"),
+        ("motoring", "Automobiles require periodic servicing."),
+    ):
+        job_id = accept(upload(client, "text", content.encode(), key))["job_id"]
+        run_worker_once()
+        assert job(client, job_id)["counts"]["succeeded"] == 1
+
+    assert [hit["quote"] for hit in search(client, "vehicle maintenance")] == [
+        "Automobiles require periodic servicing."
+    ]
+
+    assert index_batch(settings) == (0, None)
+    with connect(settings) as conn:
+        rows = conn.execute(
+            """
+            SELECT d.source_key, public.vector_norm(e.embedding) > 0 AS searchable
+            FROM chunk_embeddings e JOIN evidence_chunks c ON c.id = e.chunk_id
+            JOIN source_versions v ON v.id = c.version_id
+            JOIN documents d ON d.id = v.document_id
+            ORDER BY d.source_key
+            """
+        ).fetchall()
+    assert rows == [
+        {"source_key": "formatting-only", "searchable": False},
+        {"source_key": "motoring", "searchable": True},
+    ]

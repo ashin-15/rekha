@@ -65,6 +65,7 @@ distances AS MATERIALIZED (
            e.embedding OPERATOR(public.<=>) %(vector)s::public.vector AS distance
     FROM visible v JOIN chunk_embeddings e ON e.chunk_id = v.id
     WHERE v.searchable AND e.model_id = %(model)s
+      AND public.vector_norm(e.embedding) > 0
 )
 SELECT id FROM distances WHERE distance <= %(max_distance)s
 ORDER BY distance,
@@ -266,9 +267,10 @@ def semantic_ids(
         model = embeddings.get_embedder(settings)
         if model is None:
             return None
-        vector = embeddings.vector_literal(
-            model.encode([query], settings.embedding_batch_size)[0]
-        )
+        vector = model.encode([query], settings.embedding_batch_size)[0]
+        if vector is None:
+            return None
+        literal = embeddings.vector_literal(vector)
         with connect(settings) as conn:
             rows = conn.execute(
                 VECTOR_SQL,
@@ -276,7 +278,7 @@ def semantic_ids(
                     "principal": principal.id,
                     "workspace": principal.workspace,
                     "model": model.model_id,
-                    "vector": vector,
+                    "vector": literal,
                     "max_distance": 1 - settings.semantic_min_similarity,
                     "pool": pool,
                     "stable_ties": stable_ties,

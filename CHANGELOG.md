@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- VEC-05 keeps embedding indexing moving when a document produces no model tokens.
+
 ### Added
 
 - VEC-05 qualified offline hybrid retrieval: 95 backend tests passed with real
