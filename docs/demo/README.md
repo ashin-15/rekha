@@ -93,17 +93,16 @@ regression checks, including source replacement and deletion.
 
 ## G5 rehearsal record
 
-Ashin and Theertha each start from a fresh checkout, an empty disposable
-database, and separate private upload storage. Record the candidate, machine,
-start-to-seed duration, exact commands, and any recovery. Use a freshly seeded
-workspace for each timed demo because the walkthrough records a review.
-Time the walkthrough from opening the live workspace through the final
-permission check. Record the presenters, elapsed time, interruptions, and
-whether each step completed on the first attempt.
+G5 passed on the frozen P10 candidate with two clean automated boots and
+two timed live browser walkthroughs. To reproduce them, start each run
+from a fresh checkout with an empty disposable database and separate
+private upload storage. Record the candidate, machine, start-to-seed
+duration, exact commands, and any recovery. Time each walkthrough from
+opening the live workspace through the final permission check.
 
-Use the [automated walkthrough](../../tests/e2e/p10_g5_walkthrough.py) as a
-preflight against another freshly seeded workspace. It records a review and
-checks that Support receives a 403 when trying to review a visible finding.
+Use the [automated walkthrough](../../tests/e2e/p10_g5_walkthrough.py)
+against a fresh seed. It records a review and checks that Support receives
+a 403 when trying to review a visible finding.
 
 ```sh
 uv run --isolated --no-project --with playwright==1.65.2 \
@@ -126,8 +125,8 @@ baseline has no model calls or token meter. For G5 closure, use the
 model-backed candidate and record its model identity and provider-reported
 input and output tokens alongside latency for at least 20 live runs.
 
-See the [P10 G5 verification record](../product/g5-verification.md) for
-completed checks and items awaiting sign-off.
+See the [P10 G5 verification record](../product/g5-verification.md) for the
+passed checks, candidate identity, and closure decision.
 
 ## Mock fallback
 

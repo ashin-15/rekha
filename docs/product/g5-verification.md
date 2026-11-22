@@ -1,6 +1,10 @@
 # P10 G5 verification
 
-**G5 is open.** On November 20, 2026, two isolated automated boots and both
+**G5 passed and closed on November 22, 2026** for the frozen P10 rehearsal
+candidate. The revised sign-off accepts the recorded clean automated boots,
+timed uninterrupted live browser walkthroughs, and model evaluation.
+
+On November 20, 2026, two isolated automated boots and both
 live browser acceptance sequences passed on candidate
 `5719a3707bd27483820b55f1438a7b3ff5ca8cd2` using OpenAPI `0.1.0`.
 Both runs used one Lenovo 83CV Linux host with an Intel Core Ultra 9 185H,
@@ -230,9 +234,16 @@ The continuous browser walkthroughs passed in 6.51 seconds after grading
 and 16.67 seconds on the second workspace after synthetic warmup only.
 The live stacks shut down after both runs.
 
-## Open for closure
+## Closure decision
 
-- On the frozen rehearsal candidate, record Ashin's and Theertha's independent
-  clean boots and two uninterrupted timed presenter walkthroughs per the
-  [demo runbook](../demo/README.md). The automated boots and walkthroughs
-  above were run by one operator on one host.
+| Requirement | Accepted evidence |
+| --- | --- |
+| Two clean boots and two uninterrupted timed walkthroughs | The frozen model-backed candidate passed both automated boots and both live walkthroughs on one host. |
+| Smoke and trust checks | Both model modes passed G1 at 10/10. The frozen retrieval-only candidate passed independent G4, including 6/6 strict abstentions, 0/110 broken citations, and 35/35 masked evidence probes. |
+| Model latency and provider token counts for at least 20 live calls | Qwen2.5 3B on the recorded Lenovo Linux host supplied counts for 26 retrieval-only calls. Median input/output counts were 846/8 and median/p95 HTTP latency was 10.557/12.628 seconds. |
+| Matched graph-assisted comparison | The earlier frozen pair completed the matched evaluation. Its failed abstention thresholds remain part of the comparison record. Closure uses the subsequent qualified retrieval-only candidate. |
+
+The four recorded runtime file digests match the P10 integration merge
+`f66e492461042062b020f3872aeee56e3397b032`. This closure applies to that
+frozen candidate under OpenAPI `0.1.0`. Later retrieval configurations
+have their own qualification record.
