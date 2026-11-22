@@ -9,6 +9,9 @@
 
 ### Added
 
+- Added an EC2 startup script that verifies Rekha's services and enables
+  automatic deployment from GitHub main, with release rollback on startup failure.
+
 - VEC-05 qualified offline hybrid retrieval: 95 backend tests passed with real
   MiniLM/pgvector, 77 passed without pgvector (18 expected skips), and the live
   browser upload/search/citation/permission/deletion journey passed. Reusing
