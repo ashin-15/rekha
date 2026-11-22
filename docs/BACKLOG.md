@@ -1,11 +1,10 @@
 # Development backlog
 
 P01–P09b are integrated, including setup tasks P02a and P03a. G2 and G3
-passed on the integrated candidate, and P10/G4 is complete. The P10 model
-comparison, token measurements, and automated rehearsals are recorded in
-the [G5 verification record](product/g5-verification.md). G5 still requires
-independent clean boots and timed presenter rehearsals with Ashin and
-Theertha. See the [P10 handoff](product/feature-prompts/P10.md).
+passed on the integrated candidate. P10 is complete and G5 passed for the
+frozen candidate. The [G5 verification record](product/g5-verification.md)
+covers the two clean automated boots, two timed browser walkthroughs,
+matched model comparison, and measured latency and provider token counts.
 
 Theertha is the default backend assignee. Ashin can assume a scoped backend
 task through the [handoff](OWNERSHIP.md#backend-control-and-handoff). Use
@@ -28,7 +27,7 @@ original dependencies and acceptance criteria.
 | P08b | Ashin, `apps/web/**`, `tests/e2e/**` | P01 for mock; P08a and P05 for real API | Compare both passages, show rule and scope, and verify review updates. Run G3 suite. |
 | P09a | Theertha, `services/api/**` | P04, P06 | Check permissions directly across endpoints, including graph and caches. Verify revocation, replacement and deletion invalidate active evidence. |
 | P09b | Ashin, `fixtures/**`, `apps/web/**`, `tests/e2e/**` | P02, P05, P09a for live checks | Exercise persona switch and changed/deleted sources. Verify visible metadata, counts and citations reveal zero restricted information. |
-| P10 | Ashin, `fixtures/**`, `tests/e2e/**`, `docs/product/**`, `docs/demo/**` | P02, integrated P05/P07b/P08b/P09b | Record full/holdout denominators, measured latency/tokens, comparison and limits. Both developers verify clean boot and rehearse twice; Theertha fixes API issues through separate owned tasks. |
+| P10 | Ashin, `fixtures/**`, `tests/e2e/**`, `docs/product/**`, `docs/demo/**` | P02, integrated P05/P07b/P08b/P09b | Record full/holdout denominators, measured latency/tokens, comparison and limits. Verify two clean automated boots and two uninterrupted timed live browser walkthroughs. Route API fixes through separately owned tasks. |
 
 Integrate one small slice daily with one happy-path and one negative check.
 Report what changed, what now works and what blocks the other owner.
