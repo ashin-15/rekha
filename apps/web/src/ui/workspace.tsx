@@ -5,11 +5,13 @@ import type { FormEvent } from "react";
 import { CREDENTIAL_PATTERN, ID_PATTERN } from "../contract";
 import type { JobAccepted } from "../contract";
 import { useLatestRequest, WorkspaceError, workspaceRequest } from "./api";
+import { GoogleSignOut } from "./google-auth-controls";
 import { EvidenceDialog } from "./evidence-dialog";
 import { FindingsDesk } from "./findings-desk";
 import { ImpactDesk } from "./impact-desk";
 import { Intake, JobStatus } from "./intake";
 import { QueryDesk } from "./query-desk";
+import { RekhaMark } from "./rekha-mark";
 import { ThemeSwitch } from "./theme-switch";
 import type { CitationTarget } from "./evidence-dialog";
 
@@ -20,7 +22,7 @@ const desks = [
   { id: "findings", label: "Findings", title: "Findings", description: "Compare source evidence and record a review decision.", icon: "M4 2h8l2 2v12H4zM7 6h4M7 9h4M7 12h3" },
 ] as const;
 
-export function Workspace({ mode }: { mode: "mock" | "live" }) {
+export function Workspace({ mode, accountEmail }: { mode: "mock" | "live"; accountEmail?: string }) {
   const [desk, setDesk] = useState<(typeof desks)[number]["id"]>("query");
   const [credential, setCredential] = useState<string>();
   const credentialInput = useRef<HTMLInputElement>(null);
@@ -88,11 +90,7 @@ export function Workspace({ mode }: { mode: "mock" | "live" }) {
       <header className="masthead">
         <div className="masthead-inner">
           <div className="brand">
-            <svg className="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
-              <path d="M6 35V5h26v12l-8 8 10 10H23l-9-9v9H6ZM14 12h11L14 23V12Z" />
-              <circle className="brand-evidence" cx="32" cy="5" r="3" />
-              <circle className="brand-impact" cx="34" cy="35" r="3" />
-            </svg>
+            <RekhaMark />
             <span>Rekha</span><span className="brand-malayalam" lang="ml">രേഖ</span>
           </div>
           <div className="connection">
@@ -108,6 +106,7 @@ export function Workspace({ mode }: { mode: "mock" | "live" }) {
                 Disconnect
               </button>
             )}
+            {accountEmail && <GoogleSignOut email={accountEmail} />}
             <ThemeSwitch />
           </div>
         </div>

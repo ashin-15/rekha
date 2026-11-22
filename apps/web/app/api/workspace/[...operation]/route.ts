@@ -1,4 +1,5 @@
 import { CREDENTIAL_PATTERN, ID_PATTERN, MAX_UPLOAD_BYTES } from "../../../../src/contract";
+import { googleLoginEnabled, workspaceIdentity } from "../../../../src/server/auth";
 import { mockWorkspace } from "../../../../src/server/mock-workspace";
 import { errorResponse, noStore, workspaceMode } from "../../../../src/server/workspace";
 
@@ -47,6 +48,13 @@ async function handle(request: Request, context: Context) {
       ? issueLookup || entityLookup || (operation.length === 2 && (name === "jobs" || name === "evidence") && ID_PATTERN.test(id))
       : request.method === "DELETE" && operation.length === 2 && name === "documents" && ID_PATTERN.test(id);
   if (!allowed) return errorResponse(404, "The requested resource was not found.");
+
+  if (googleLoginEnabled) {
+    const identity = await workspaceIdentity();
+    if (identity.status === "unavailable") return errorResponse(503, "Google sign-in is unavailable.");
+    if (identity.status === "signed-out") return errorResponse(401, "Sign in with your work account.");
+    if (identity.status === "denied") return errorResponse(403, "This account cannot access the workspace.");
+  }
 
   const mock = workspaceMode() === "mock";
   const authorization = request.headers.get("authorization") ?? "";
