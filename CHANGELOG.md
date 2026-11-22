@@ -9,6 +9,10 @@
 
 ### Added
 
+- Added opt-in Google sign-in and sign-out through Neon Managed Better Auth.
+  Verified the real Google redirect and exercised session guards and source
+  import in a simulated browser run. Company consent verification remains open.
+
 - Added an EC2 startup script that verifies Rekha's services and enables
   automatic deployment from GitHub main, with release rollback on startup failure.
 
