@@ -9,6 +9,9 @@
 
 ### Added
 
+- Added the post-P10 development roadmap for research-backed workbench,
+  evidence, connector, and model assistance features, with verification gates.
+
 - Added opt-in Google sign-in and sign-out through Neon Managed Better Auth.
   Verified the real Google redirect and exercised session guards and source
   import in a simulated browser run. Company consent verification remains open.
