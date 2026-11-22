@@ -46,10 +46,14 @@ return to the citation.
 
 To switch personas, choose **Disconnect** and connect with the other issued
 credential. Disconnecting clears results, citations, and job status from the
-previous session. Choose **Sources** to import and track indexing. To replace
-a source, import the new file using the same source key and format. Indexing
-continues when you switch desks. An import that indexed changes clears the
-current investigation results so the next request resolves the active versions.
+previous session. In **Sources**, drop files onto **Import a source** or select
+them with the file picker. Review the source keys and choose **Import sources**
+to upload a batch. Each file has its own progress and errors. Markdown and text
+files in a batch need distinct keys. To replace a source, import it using the
+same source key and format.
+Indexing continues when you switch desks. An import that indexed changes
+clears the current investigation results so the next request resolves the
+active versions.
 
 In live mode, open a citation and choose **Delete this source** to confirm
 deleting the whole source and its versions. The API decides whether the

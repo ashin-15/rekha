@@ -24,7 +24,8 @@ AIGNITE_MODE=mock python3 .agents/skills/webapp-testing/scripts/with_server.py \
   python tests/e2e/p05_workspace.py mock
 ```
 
-The browser checks Markdown and JSON imports, size and format validation,
+The browser checks single and batch drops, the multi-file picker, per-file
+progress and errors, duplicate source keys, size and format validation,
 job completion and partial failures, retry after a poll error, empty and
 pending search, grounded answers and abstention, exact-version citations,
 permission-safe errors, keyboard focus, and the narrow layout. Add

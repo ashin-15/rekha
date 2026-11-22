@@ -34,6 +34,31 @@ def import_file(page, path, key=None):
     return page.get_by_role("region", name="Latest import")
 
 
+def drop_files(page, *paths):
+    heading = page.get_by_role("heading", name="Import a source", exact=True)
+    heading.scroll_into_view_if_needed()
+    bounds = heading.bounding_box()
+    assert bounds is not None
+    session = page.context.new_cdp_session(page)
+    try:
+        for event in ("dragEnter", "dragOver", "drop"):
+            session.send(
+                "Input.dispatchDragEvent",
+                {
+                    "type": event,
+                    "x": bounds["x"] + bounds["width"] / 2,
+                    "y": bounds["y"] + bounds["height"] / 2,
+                    "data": {
+                        "items": [],
+                        "files": [str(path) for path in paths],
+                        "dragOperationsMask": 1,
+                    },
+                },
+            )
+    finally:
+        session.detach()
+
+
 def question(page, text):
     page.get_by_role("button", name="Query", exact=True).click()
     page.get_by_role("tab", name="Ask a question", exact=True).click()
@@ -95,10 +120,49 @@ def check_mock(page, screenshot):
     page.get_by_role("button", name="Import source", exact=True).click()
     expect(upload_panel.get_by_role("alert")).to_contain_text("exceeds the 2 MiB limit")
 
-    latest = import_file(page, ORDERING, key="ordering")
+    drop_files(page, ORDERING)
+    expect(page.get_by_label("Source file")).to_have_value(r"C:\fakepath\02-ordering.md")
+    source_key = page.get_by_label("Source key")
+    expect(source_key).to_have_value("02-ordering")
+    expect(page.get_by_role("region", name="Latest import")).to_have_count(0)
+    source_key.fill("ordering")
+    page.get_by_role("button", name="Import source", exact=True).click()
+    latest = page.get_by_role("region", name="Latest import")
     expect(latest.get_by_role("status")).to_contain_text("Indexing sources")
     expect(latest.get_by_role("status")).to_contain_text("Import complete")
     expect(latest.get_by_role("status")).to_contain_text("1 of 1 sources ready")
+
+    drop_files(page, ORDERING, EXPORT)
+    expect(page.get_by_label("Source key for 02-ordering.md")).to_have_value(
+        "02-ordering"
+    )
+    expect(page.get_by_role("region", name="Import 02-ordering.md")).to_have_count(0)
+    page.get_by_role("button", name="Import sources", exact=True).click()
+    for filename, ready in ((ORDERING.name, 1), (EXPORT.name, 6)):
+        row = page.get_by_role("region", name=f"Import {filename}")
+        status = row.get_by_role("status")
+        expect(status).to_contain_text("Import complete")
+        expect(status).to_contain_text(f"{ready} of {ready} sources ready")
+
+    page.get_by_label("Source file").set_input_files([
+        {"name": "same.md", "mimeType": "text/markdown", "buffer": b"# First"},
+        {"name": "same.txt", "mimeType": "text/plain", "buffer": b"Second"},
+        {"name": "broken.json", "mimeType": "application/json", "buffer": b"{"},
+        {"name": "valid.md", "mimeType": "text/markdown", "buffer": b"# Valid"},
+    ])
+    page.get_by_role("button", name="Import sources", exact=True).click()
+    for filename in ("same.md", "same.txt"):
+        row = page.get_by_role("region", name=f"Import {filename}")
+        expect(row.get_by_role("alert")).to_have_text(
+            "Use a unique source key in this batch."
+        )
+    rejected = page.get_by_role("region", name="Import broken.json")
+    expect(rejected.get_by_role("alert")).to_contain_text(
+        "Check the file or request fields"
+    )
+    valid = page.get_by_role("region", name="Import valid.md")
+    expect(valid.get_by_role("status")).to_contain_text("Import complete")
+
     latest = import_file(page, EXPORT)
     expect(latest.get_by_role("status")).to_contain_text("6 of 6 sources ready")
 

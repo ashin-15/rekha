@@ -158,13 +158,18 @@ input[type="file"]::file-selector-button { border: 0; padding: .45rem; color: va
 .intake-form, .intake-jobs { min-width: 0; }
 .intake-jobs { border-inline-start: 1px solid var(--border-subtle); padding-inline-start: 1.5rem; }
 .intake .muted { margin: .45rem 0 1.15rem; }
+.intake-form[data-dragging-file] input[type="file"] {
+  background: var(--chip-bg);
+  border-color: var(--evidence-link);
+}
 .intake form > button, .connect-panel form > button { margin-top: 1rem; }
 .form-field { margin-top: .85rem; }
 .job { margin-top: .85rem; padding: .85rem 1rem; border: 1px solid var(--border-subtle); background: var(--surface-canvas); border-radius: var(--radius-ui); }
 .desk-content > .job { margin-block: 0 1rem; }
-.latest-source { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .6rem; margin: .85rem 0; }
-.latest-source dt { color: var(--text-secondary); }
-.latest-source dd { width: fit-content; margin: 0; padding-inline: .35rem; background: var(--surface-muted); border-radius: var(--radius-ui); font: 500 12.5px/1.6 var(--font-mono); overflow-wrap: anywhere; }
+.intake-result { margin-top: .95rem; }
+.intake-result > .job { margin-top: .35rem; }
+.intake-result > .job > .error { margin: 0; }
+.intake-filename { margin: 0 0 .25rem; font: 550 12.5px/1.6 var(--font-mono); overflow-wrap: anywhere; }
 .job-status { display: grid; gap: .25rem; }
 .job[data-status="running"] strong { color: var(--chip-text); }
 .job[data-status="succeeded"] { border-inline-start: 3px solid var(--status-verified); }

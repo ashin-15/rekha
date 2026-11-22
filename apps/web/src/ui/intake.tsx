@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { FormEvent } from "react";
+import type { DragEvent, FormEvent } from "react";
 import { ID_PATTERN, MAX_UPLOAD_BYTES, uploadFormat } from "../contract";
-import type { Ingestion, Job, SourceFailure } from "../contract";
+import type { Ingestion, IngestionFormat, Job, SourceFailure } from "../contract";
 import { WorkbenchIcon } from "./workbench-icon";
 import { errorMessage, useLatestRequest, workspaceRequest } from "./api";
 
@@ -43,11 +43,12 @@ function SourceErrors({ errors }: { errors: SourceFailure[] }) {
   );
 }
 
-export function JobStatus({ id, ingestion, credential, onIndexed }: {
+export function JobStatus({ id, ingestion, credential, onIndexed, label }: {
   id: string;
   ingestion?: Ingestion;
   credential?: string;
   onIndexed?: () => void;
+  label?: string;
 }) {
   const [job, setJob] = useState<Job>();
   const [failure, setFailure] = useState<string>();
@@ -98,7 +99,7 @@ export function JobStatus({ id, ingestion, credential, onIndexed }: {
   const ready = job ? job.counts.succeeded + job.counts.unchanged : 0;
 
   return (
-    <section className="job" data-status={job?.status} aria-label={deletion ? "Source cleanup" : "Latest import"}>
+    <section className="job" data-status={job?.status} aria-label={label ?? (deletion ? "Source cleanup" : "Latest import")}>
       <div className="job-status" role="status" ref={cleanupStatus} tabIndex={deletion ? -1 : undefined}>
         <strong>{job?.status === "succeeded" && <WorkbenchIcon name="check" />}{job ? labels[job.status] : deletion ? "Source deleted. Cleanup status pending." : "Import submitted"}</strong>
         {job && !deletion && (
@@ -123,47 +124,114 @@ export function JobStatus({ id, ingestion, credential, onIndexed }: {
   );
 }
 
+type SelectedFile = { file: File; key: string; format?: IngestionFormat };
+type UploadStatus = { error: string } | { result: Ingestion };
+type Batch = {
+  attempt: number;
+  files: { filename: string; status?: UploadStatus }[];
+};
+
+function prepareUpload({ file, key, format }: SelectedFile) {
+  if (!format) return { error: "Choose a Markdown, plain text, or JSON export file." };
+  if (file.size === 0) return { error: "Choose a file with content." };
+  if (file.size > MAX_UPLOAD_BYTES) return { error: "The file exceeds the 2 MiB limit." };
+  if (format !== "export_json" && !ID_PATTERN.test(key)) {
+    return { error: "Use 1 to 128 letters, digits, hyphens, or underscores for the source key." };
+  }
+  return { file, format, key };
+}
+
 export function Intake({ credential, onIndexed }: {
   credential?: string;
   onIndexed: () => void;
 }) {
   const { start: startRequest } = useLatestRequest();
-  const [file, setFile] = useState<File>();
-  const [key, setKey] = useState("");
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [selected, setSelected] = useState<SelectedFile[]>([]);
+  const [draggingFile, setDraggingFile] = useState(false);
   const [pending, setPending] = useState(false);
   const [issue, setIssue] = useState<string>();
-  const [last, setLast] = useState<{ result: Ingestion; attempt: number; filename: string }>();
-  const format = file ? uploadFormat(file.name) : undefined;
+  const [batch, setBatch] = useState<Batch>();
+  const multiple = selected.length > 1;
+  const uploadingIndex = batch?.files.findIndex(({ status }) => !status);
+
+  function selectFiles(files: FileList | null) {
+    setSelected(Array.from(files ?? [], (file) => ({
+      file,
+      format: uploadFormat(file.name),
+      key: file.name.replace(/\.[^.]+$/, "").replace(/[^A-Za-z0-9_-]+/g, "-").slice(0, 128),
+    })));
+    setIssue(undefined);
+  }
+
+  function dropFiles(event: DragEvent<HTMLDivElement>) {
+    setDraggingFile(false);
+    if (!event.dataTransfer.types.includes("Files")) return;
+    event.preventDefault();
+    const files = event.dataTransfer.files;
+    if (pending || !fileInput.current || files.length === 0) return;
+    fileInput.current.files = files;
+    selectFiles(files);
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
-    if (!file || !format) {
+    if (selected.length === 0) {
       setIssue("Choose a Markdown, plain text, or JSON export file.");
       return;
     }
-    if (file.size === 0 || file.size > MAX_UPLOAD_BYTES) {
-      setIssue(file.size ? "The file exceeds the 2 MiB limit." : "Choose a file with content.");
+
+    const candidates = selected.map(prepareUpload);
+    if (candidates.length === 1 && candidates[0].error) {
+      setIssue(candidates[0].error);
       return;
     }
-    if (format !== "export_json" && !ID_PATTERN.test(key)) {
-      setIssue("Use 1 to 128 letters, digits, hyphens, or underscores for the source key.");
-      return;
+    const keyCounts = new Map<string, number>();
+    for (const candidate of candidates) {
+      if (candidate.format && candidate.format !== "export_json") {
+        keyCounts.set(candidate.key, (keyCounts.get(candidate.key) ?? 0) + 1);
+      }
     }
-    const data = new FormData();
-    data.append("format", format);
-    data.append("file", file);
-    if (format !== "export_json") data.append("source_key", key);
+    const uploads = candidates.map((candidate) => {
+      if (candidate.format && candidate.format !== "export_json" && (keyCounts.get(candidate.key) ?? 0) > 1) {
+        return { error: "Use a unique source key in this batch." };
+      }
+      return candidate;
+    });
+    setBatch((previous) => ({
+      attempt: (previous?.attempt ?? 0) + 1,
+      files: uploads.map(({ error }, index) => ({
+        filename: selected[index].file.name,
+        status: error ? { error } : undefined,
+      })),
+    }));
     setIssue(undefined);
+    if (!uploads.some((upload) => upload.format)) return;
+
     setPending(true);
     const signal = startRequest();
     try {
-      const result = await workspaceRequest<Ingestion>("ingestions", credential, signal, data);
-      if (!signal.aborted) {
-        setLast((previous) => ({ result, filename: file.name, attempt: (previous?.attempt ?? 0) + 1 }));
+      for (const [index, upload] of uploads.entries()) {
+        if (!upload.format) continue;
+        const data = new FormData();
+        data.append("format", upload.format);
+        data.append("file", upload.file);
+        if (upload.format !== "export_json") data.append("source_key", upload.key);
+
+        let status: UploadStatus;
+        try {
+          const result = await workspaceRequest<Ingestion>("ingestions", credential, signal, data);
+          status = { result };
+        } catch (error) {
+          status = { error: errorMessage(error) };
+        }
+        if (signal.aborted) return;
+        setBatch((current) => current && ({
+          ...current,
+          files: current.files.map((file, position) => position === index ? { ...file, status } : file),
+        }));
       }
-    } catch (error) {
-      if (!signal.aborted) setIssue(errorMessage(error));
     } finally {
       if (!signal.aborted) setPending(false);
     }
@@ -171,44 +239,93 @@ export function Intake({ credential, onIndexed }: {
 
   return (
     <aside className="intake" aria-labelledby="import-heading">
-      <div className="intake-form">
+      <div className="intake-form" data-dragging-file={draggingFile && !pending ? true : undefined}
+        onDragEnter={(event) => {
+          if (!event.dataTransfer.types.includes("Files")) return;
+          event.preventDefault();
+          if (!pending) setDraggingFile(true);
+        }}
+        onDragOver={(event) => {
+          if (!event.dataTransfer.types.includes("Files")) return;
+          event.preventDefault();
+          event.dataTransfer.dropEffect = pending ? "none" : "copy";
+        }}
+        onDragLeave={(event) => {
+          if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) {
+            setDraggingFile(false);
+          }
+        }}
+        onDrop={dropFiles}
+      >
         <h2 id="import-heading">Import a source</h2>
-        <p className="muted">Add Markdown, plain text, or a version-1 JSON export. Up to 2 MiB.</p>
-        <form onSubmit={submit}>
+        <p className="muted" id="source-file-hint">
+          Drop Markdown, plain text, or version-1 JSON export files here, or choose them. Up to 2 MiB per file.
+        </p>
+        <form aria-labelledby="import-heading" onSubmit={submit}>
           <label htmlFor="source-file">Source file</label>
-          <input id="source-file" type="file" accept=".md,.markdown,.txt,.json" disabled={pending}
-            onChange={(event) => {
-              const selected = event.target.files?.[0];
-              setFile(selected);
-              setKey(selected?.name.replace(/\.[^.]+$/, "").replace(/[^A-Za-z0-9_-]+/g, "-").slice(0, 128) || "");
-              setIssue(undefined);
-            }}
+          <input id="source-file" type="file" accept=".md,.markdown,.txt,.json" multiple disabled={pending}
+            ref={fileInput} aria-describedby="source-file-hint"
+            onChange={(event) => selectFiles(event.currentTarget.files)}
           />
-          {format && format !== "export_json" && (
-            <div className="form-field">
-              <label htmlFor="source-key">Source key</label>
-              <input id="source-key" type="text" autoComplete="off" maxLength={128}
-                value={key} onChange={(event) => setKey(event.target.value)} disabled={pending}
-                aria-describedby="key-tip" />
-              <p id="key-tip" className="hint">Reuse this key when replacing the same source.</p>
-            </div>
+          {selected.map(({ file, format, key }, index) => {
+            const keyId = multiple ? `source-key-${index}` : "source-key";
+            const needsKey = format && format !== "export_json";
+            if (!multiple && !needsKey) return null;
+            return (
+              <div className="form-field" key={index}>
+                {multiple && <p className="intake-filename">{file.name}</p>}
+                {needsKey && (
+                  <>
+                    <label htmlFor={keyId}>
+                      Source key{multiple && <span className="sr-only"> for {file.name}</span>}
+                    </label>
+                    <input id={keyId} type="text" autoComplete="off" maxLength={128}
+                      value={key} disabled={pending} aria-describedby="key-tip"
+                      onChange={(event) => {
+                        const value = event.currentTarget.value;
+                        setSelected((current) => current.map((entry, position) => (
+                          position === index ? { ...entry, key: value } : entry
+                        )));
+                      }} />
+                  </>
+                )}
+              </div>
+            );
+          })}
+          {selected.some(({ format }) => format && format !== "export_json") && (
+            <p id="key-tip" className="hint">Reuse a source key when replacing the same source.</p>
           )}
           <button type="submit" className="secondary" disabled={pending}>
-            {pending ? "Uploading…" : "Import source"}
+            {pending ? "Uploading…" : multiple ? "Import sources" : "Import source"}
           </button>
-          <div role="status" className="sr-only">{pending ? "Uploading source" : ""}</div>
+          <div role="status" className="sr-only">
+            {pending ? "Uploading selected files" : multiple ? `${selected.length} files selected` : selected[0]?.file.name}
+          </div>
           {issue && <p className="error" role="alert">{issue}</p>}
         </form>
       </div>
       <div className="intake-jobs">
         <h2>Indexing status</h2>
-        {last ? (
-          <>
-            <dl className="latest-source"><dt>Latest file</dt><dd>{last.filename}</dd></dl>
-            <JobStatus key={last.attempt} id={last.result.job_id} ingestion={last.result}
-              credential={credential} onIndexed={credential ? onIndexed : undefined} />
-          </>
-        ) : <p className="empty">Import a source to track its progress here.</p>}
+        {batch ? batch.files.map(({ filename, status }, index) => {
+          const label = batch.files.length > 1 ? `Import ${filename}` : "Latest import";
+          return (
+            <div className="intake-result" key={`${batch.attempt}:${index}`}>
+              <p className="intake-filename">{filename}</p>
+              {status && "result" in status ? (
+                <JobStatus id={status.result.job_id} ingestion={status.result} label={label}
+                  credential={credential} onIndexed={credential ? onIndexed : undefined} />
+              ) : (
+                <section className="job" aria-label={label}>
+                  {status ? (
+                    <p className="error" role="alert">{status.error}</p>
+                  ) : (
+                    <div role="status">{index === uploadingIndex ? "Uploading file" : "Waiting for upload"}</div>
+                  )}
+                </section>
+              )}
+            </div>
+          );
+        }) : <p className="empty">Import a source to track its progress here.</p>}
       </div>
     </aside>
   );

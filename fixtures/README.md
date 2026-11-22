@@ -2,6 +2,8 @@
 
 - [Markdown smoke fixtures](#markdown-smoke-fixtures) provide four files for
   manual upload, search, citation, and replacement checks.
+- [Kubernetes change demo](../docs/demo/kubernetes-data.md) provides five
+  uploadable documents with attributed public facts and fictional policies.
 - [P02a source passages](p02a/) provide the starting Auth migration story.
 - [P02 corpus manifest](p02/manifest.json) indexes source versions, grants,
   evidence spans, entities, relationships, and claims for OpenAPI 0.1.0.

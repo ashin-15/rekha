@@ -6,6 +6,9 @@ workspace. The live run uses OpenAPI `0.1.0` with the application integrated
 through P09b. Pin the same candidate for the clean boots, rehearsals, and
 recorded backup.
 
+For a separate upload-first walkthrough, use the
+[Kubernetes change demo](kubernetes-data.md).
+
 ## Start the live demo
 
 1. From a fresh checkout at the candidate revision, run
