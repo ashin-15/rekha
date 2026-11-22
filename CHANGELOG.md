@@ -4,7 +4,8 @@
 
 ### Fixed
 
-- VEC-05 keeps embedding indexing moving when a document produces no model tokens.
+- VEC-05 keeps embedding indexing moving when a document produces no model
+  tokens and enforces graph traversal limits after access revocation.
 
 ### Added
 

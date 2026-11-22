@@ -1,4 +1,8 @@
+from types import SimpleNamespace
+from uuid import UUID
+
 import psycopg
+from test_ingestion import SUPPORT
 from test_retrieval import grant_support, ingest, search
 
 from p03.config import Principal
@@ -7,6 +11,91 @@ from p04 import backfill, evidence, graph_context
 
 ENGINEER = Principal("engineering", can_ingest=True)
 SUPPORTER = Principal("support")
+
+
+def test_revoked_edges_consume_budget_without_database(monkeypatch):
+    checks = []
+    edges = {
+        str(i): {
+            "id": str(i),
+            "from_entity_id": "alpha",
+            "to_entity_id": str(i),
+            "relation": "depends_on",
+            "review_status": "accepted",
+            "scope": {"environment": "production"},
+            "evidence_ids": ["ev_" + UUID(int=i).hex],
+        }
+        for i in (1, 2)
+    }
+    view = SimpleNamespace(
+        edges=edges,
+        entities={"alpha": {"id": "alpha", "name": "Alpha", "aliases": []}},
+    )
+
+    def resolve(settings, principal, ids):
+        if ids:
+            checks.append(ids)
+        return []
+
+    class Connection:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def execute(self, query, params):
+            checks.append(params["ids"])
+            return SimpleNamespace(fetchall=list)
+
+    monkeypatch.setattr(evidence, "resolve", resolve)
+    monkeypatch.setattr(graph_context, "snapshot", lambda *args: view)
+    monkeypatch.setattr(graph_context, "connect", lambda settings: Connection())
+    monkeypatch.setattr(graph_context, "MAX_EXPANDED_EDGES", 1)
+    assert graph_context.graph_ids(None, SUPPORTER, "Alpha", [], 10) == []
+    assert checks == [[UUID(int=1)]]
+
+
+def test_revoked_edge_still_consumes_expansion_budget(vector_service, monkeypatch):
+    settings, client, _ = vector_service
+    for key, text in (
+        ("beta", "Production Alpha depends on Production Beta."),
+        ("gamma", "Production Alpha depends on Production Gamma."),
+    ):
+        ingest(client, text, key)
+        grant_support(settings, key)
+
+    original = graph_context.snapshot
+
+    def revoke_first_edge(*args):
+        view = original(*args)
+        first = min(
+            view.edges.values(), key=lambda edge: (edge["relation"], edge["id"])
+        )
+        ev = first["evidence_ids"][0].removeprefix("ev_")
+        with connect(settings) as conn:
+            conn.execute(
+                """
+                DELETE FROM document_grants g USING evidence_chunks c, source_versions v
+                WHERE c.id = %s::uuid AND v.id = c.version_id AND v.document_id = g.document_id
+                  AND g.principal_id = 'support'
+                """,
+                (ev,),
+            )
+        return view
+
+    monkeypatch.setattr(graph_context, "snapshot", revoke_first_edge)
+    monkeypatch.setattr(graph_context, "MAX_EXPANDED_EDGES", 1)
+    graph_votes = []
+
+    def capture_graph_votes(*args):
+        result = graph_context.graph_ids(*args)
+        graph_votes.extend(result)
+        return result
+
+    monkeypatch.setattr(evidence, "graph_ids", capture_graph_votes)
+    assert len(search(client, "Alpha", SUPPORT)) == 1
+    assert graph_votes == []
 
 
 def passages(settings, principal, query):

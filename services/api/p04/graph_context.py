@@ -72,23 +72,12 @@ def graph_ids(
             continue
         seen.add((node, scope))
         for edge in adjacency[node]:
+            if len(expanded) >= MAX_EXPANDED_EDGES:
+                break
             if edge["scope"]["environment"] != scope or edge["id"] in expanded:
                 continue
             expanded.add(edge["id"])
             ids = [UUID(hex=ref.removeprefix("ev_")) for ref in edge["evidence_ids"]]
-            visible = resolve(settings, principal, ids)
-            visible.sort(
-                key=lambda passage: (
-                    passage.row["family"],
-                    passage.row["source_key"],
-                    passage.row["start_char"],
-                    passage.row["end_char"],
-                    passage.id,
-                )
-            )
-            # A concurrent revocation cannot contribute even a traversal hop.
-            if not visible:
-                continue
             # A graph sentence and its containing search chunk describe the
             # same evidence. Vote for the container rather than duplicating
             # proof clauses under two IDs in downstream extractive answers.
@@ -110,9 +99,12 @@ def graph_ids(
                     {
                         "principal": principal.id,
                         "workspace": principal.workspace,
-                        "ids": [passage.id for passage in visible],
+                        "ids": ids,
                     },
                 ).fetchall()
+            # The same visibility check gates both graph votes and traversal.
+            if not containers:
+                continue
             ranked.extend(row["id"] for row in containers if row["id"] not in ranked)
             if len(ranked) >= limit:
                 return ranked[:limit]
@@ -122,6 +114,4 @@ def graph_ids(
                 else edge["from_entity_id"]
             )
             queue.append((other, scope, depth + 1))
-            if len(expanded) == MAX_EXPANDED_EDGES:
-                break
     return ranked[:limit]

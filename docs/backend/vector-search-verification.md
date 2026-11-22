@@ -140,3 +140,85 @@ through the owning integration/product lanes. Archived research remains intact.
 The completed [VEC-05 kickoff](feature-prompts/VEC-05.md) records the task scope.
 No next implementation feature is agreed; qualification work is listed above
 for prioritization rather than assigned as an additional feature.
+
+## Independent merge review of b73d193
+
+The review used OpenAPI 0.1.0, PostgreSQL 18.7, pgvector 0.8.2, the locked
+CPU dependencies on Python 3.12, and the pinned MiniLM snapshot above.
+Both regressions reproduced through the live HTTP endpoints on the fetched
+branch before the patch:
+
+- A successful text upload containing only invisible Unicode formatting
+  characters returned no MiniLM tokens. The worker deferred the entire batch,
+  including a subsequent valid upload, so a synonym search returned no result.
+  The patch records that chunk as processed for the current model. The chunk
+  contributes no vector matches, and remaining chunks continue indexing.
+- When Support lost access to the first graph edge after the snapshot, the
+  next edge still expanded despite the exhausted budget. The patch enforces
+  the cap for revoked edges and uses one authorization query to decide both
+  the graph vote and whether traversal may continue.
+
+Run the following from `services/api` with the locked semantic dependencies
+installed. Use one disposable database with pgvector and a separate database
+without it.
+
+```sh
+AIGNITE_TEST_DATABASE_URL="$VECTOR_TEST_DB" AIGNITE_TEST_MODEL_PATH="$MINILM_DIR" \
+  HF_HUB_OFFLINE=1 OMP_NUM_THREADS=2 python -m pytest -q
+AIGNITE_TEST_DATABASE_URL="$LEXICAL_TEST_DB" python -m pytest -q
+ruff check .
+ruff format --check .
+uv lock --check --offline
+```
+
+The full pgvector and MiniLM suite passed 97 tests in 238.32 seconds. The
+lexical-only suite passed 77 tests in 156.56 seconds with 20 expected skips.
+Ruff and the offline lockfile check passed.
+
+The live browser check ran `services/api/tests/browser_vector_smoke.py` against
+the production web build and the patched API, using the same offline model
+and disposable data. Upload, synonym search, exact citation, persona isolation
+and deletion all passed with zero page errors. The 47 OpenAPI examples passed.
+
+The fixes are in the `backend-api` lane on `ashin/api/vector-search-review`.
+Theertha's review and inclusion of the patch are required before integrating
+the candidate. Proposed Unreleased entry for the integration owner:
+
+> VEC-05 keeps worker indexing moving when a source produces no model tokens
+> and enforces graph traversal limits after access revocation.
+
+## Inclusion checks in this checkout
+
+The two underlying failures were reproduced with synthetic regressions before
+their respective fixes. Subsequent qualification used a new disposable
+PostgreSQL 18.7 instance, pgvector 0.8.2 and pg_trgm 1.6. An isolated schema
+applied migrations 001–006 and confirmed `public.vector(384)` storage.
+The configured database was inspected read-only: pgvector was available but
+not installed, and migrations 001–005 were recorded. It was not migrated.
+
+The locked Python 3.13.16 semantic environment loaded MiniLM snapshot
+`1110a243fdf4706b3f48f1d95db1a4f5529b4d41` offline and returned 384-dimensional
+embeddings. Its model fingerprint was
+`680c9538f4c0d67d618f7259f7d8966da0fb09be8d36086cd1dca1ef0e734005`;
+the local provisioned file set differs from the earlier qualification above.
+
+With `AIGNITE_TEST_DATABASE_URL` pointed at the disposable pgvector database,
+`AIGNITE_TEST_MODEL_PATH` pointed at the pinned model and `HF_HUB_OFFLINE=1`,
+the following commands ran from `services/api`:
+
+```sh
+.venv/bin/python -m pytest -q tests/test_local_model.py tests/test_graph_context.py
+.venv/bin/python -m pytest -q
+.venv/bin/ruff check .
+.venv/bin/ruff format --check .
+UV_CACHE_DIR=/tmp/aignite-uv-cache uv lock --check --offline
+UV_CACHE_DIR=/tmp/aignite-uv-cache uv sync --locked --extra semantic --check --offline
+```
+
+The focused real-model and graph tests passed 12 cases; the full pgvector suite
+passed 99 cases. The full suite against a separate database without pgvector
+passed 79 cases with 20 skips. Ruff and both locked-environment checks passed.
+All 47 OpenAPI 0.1.0 examples passed. The unmodified web app built in a temporary
+copy, and the live browser journey passed upload, semantic search, exact
+citation, persona isolation and deletion without page errors. It used synthetic
+credentials and data, the offline model and the disposable database.
