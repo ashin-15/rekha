@@ -2,7 +2,7 @@
 
 Ashin owns and approves all work in this roadmap. Each task uses the product,
 backend, or integration lane for the paths it changes. The order below is
-proposed. Every task is planned, with delivery gated by verification.
+proposed. Delivery is gated by verification.
 [File ownership](../OWNERSHIP.md)
 
 ## Starting point
@@ -18,8 +18,14 @@ comparison and rerun affected checks on each new candidate.
 
 | Task | Lane | Scope and exit criteria |
 | --- | --- | --- |
-| R1 **Affected systems summary** | `ashin-product` | **Start here.** Use the existing impact response to show one row per affected entity, excluding the changed root and owner-only entities. Show the shortest hop distance, count distinct returned path prefixes, and link visible owners and dependencies to their evidence. List and map selection reveal the existing paths and can be cleared. Keep the proposed change, environment, effective time, and cutoff visible. Verify converging paths, both direct and indirect routes to one entity, missing owners, empty and truncated results, and permission-safe summaries for both personas. The summary adds zero API requests. |
+| R1 **Affected systems summary** | `ashin-product` | **Verified on the Change Brief candidate.** Use the existing impact response to show one row per affected entity, excluding the changed root and owner-only entities. Show the shortest hop distance, count distinct returned path prefixes, and link visible owners and dependencies to their evidence. List and map selection reveal the existing paths and can be cleared. Keep the proposed change, environment, effective time, and cutoff visible. Verify converging paths, both direct and indirect routes to one entity, missing owners, empty and truncated results, and permission-safe summaries for both personas. The summary adds zero API requests. Selecting a system requests its exact passage through the existing evidence route. |
 | R2 **Search from an abstained answer** | `ashin-product` | Add the search action for insufficient evidence, conflicting evidence, and scope required. Move focus to the search input with the exact submitted question restored as editable text. Search on explicit submission. Show source origin and open the exact cited version. Verify keyboard activation, focus return, empty results, and results after a persona switch. |
+
+R1 uses the selected Change Brief design for Trace impact. The production build,
+typecheck, Chromium mock workbench and theme checks, and P07b mock and live
+journeys passed. Live validation covered three development impact cases, eight
+hop citations, and reduced Support visibility on the seeded Auth scenario.
+See the [R2 kickoff](feature-prompts/R2.md) for the next product task.
 
 Ship this milestone after both browser journeys pass against the production
 web build, in mock mode and against the real API with a disposable synthetic

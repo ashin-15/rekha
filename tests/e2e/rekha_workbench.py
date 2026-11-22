@@ -53,6 +53,11 @@ def check_workbench(page, base, screenshots):
 
     impact.click()
     page.get_by_role("button", name="Analyze change").click()
+    page.get_by_role("table").get_by_role("button", name="Ordering", exact=True).click()
+    preview = page.get_by_role("complementary", name="Selected system evidence")
+    expect(preview.locator("blockquote")).to_contain_text("legacy session token")
+    capture("change-brief-1440")
+    page.get_by_text("View dependency map", exact=True).click()
     graph = page.get_by_role("figure").filter(has_text="Dependency graph")
     node = graph.get_by_role("button", name="Indirect · Hop 2 Support Console")
     node.focus()

@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
-import type { FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { FormEvent, Ref } from "react";
 import example from "../../../../packages/contracts/examples/0.1.0/analyzeImpact-request-ok.json";
 import entityExample from "../../../../packages/contracts/examples/0.1.0/listEntities-response-ok.json";
 import { ID_PATTERN } from "../contract";
-import type { EntityPage, ImpactAnalysis, RequestBody } from "../contract";
+import type { EntityPage, Evidence, ImpactAnalysis, RequestBody } from "../contract";
 import { WorkbenchIcon } from "./workbench-icon";
 import { errorMessage, useLatestRequest, workspaceRequest } from "./api";
+import { loadEvidence } from "./evidence-dialog";
 import type { CitationTarget } from "./evidence-dialog";
 import { ImpactGraph } from "./impact-graph";
 
@@ -39,38 +40,182 @@ function EvidenceLinks({ ids, label, open }: { ids: string[]; label: string; ope
   );
 }
 
-function ImpactResults({ result, open }: { result: ImpactResult; open: OpenCitation }) {
+function AffectedPassage({ id, credential, open }: {
+  id: string;
+  credential?: string;
+  open: OpenCitation;
+}) {
+  const [evidence, setEvidence] = useState<Evidence>();
+  const [failure, setFailure] = useState<string>();
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void loadEvidence({ id }, credential, controller.signal).then(
+      (value) => { if (!controller.signal.aborted) setEvidence(value); },
+      (error: unknown) => { if (!controller.signal.aborted) setFailure(errorMessage(error)); },
+    );
+    return () => controller.abort();
+  }, [id, credential]);
+
+  if (failure) return <p className="error" role="alert">{failure}</p>;
+  if (!evidence) return <p className="hint" role="status">Loading source passage…</p>;
+  return (
+    <div className="brief-passage">
+      <h4>{evidence.source.title}</h4>
+      <blockquote>{evidence.quote}</blockquote>
+      <p className="brief-locator">
+        Lines {evidence.locator.start_line}–{evidence.locator.end_line} / <code>{evidence.source.version_id}</code>
+      </p>
+      <button type="button" className="brief-link" onClick={(event) => open({ id }, event.currentTarget)}>
+        Open exact passage <WorkbenchIcon name="arrow" />
+      </button>
+    </div>
+  );
+}
+
+type AffectedSystem = {
+  id: string;
+  depth: number;
+  upstream: string;
+  evidence: string[];
+  paths: Set<string>;
+};
+
+function affectedSystems(data: ImpactAnalysis, names: ReadonlyMap<string, string>, edges: ReadonlyMap<string, ImpactAnalysis["edges"][number]>) {
+  const systems = new Map<string, AffectedSystem>();
+  for (const { entity_ids: ids, edge_ids: dependencies } of data.paths) {
+    if (ids[0] !== data.root_entity_id || ids.length !== dependencies.length + 1) continue;
+    for (const [index, dependency] of dependencies.entries()) {
+      const id = ids[index + 1];
+      const upstream = ids[index];
+      const edge = edges.get(dependency);
+      if (!names.has(id) || !names.has(upstream) || edge?.relation !== "depends_on" || edge.from_entity_id !== id || edge.to_entity_id !== upstream) break;
+      if (id === data.root_entity_id) continue;
+      const depth = index + 1;
+      const previous = systems.get(id);
+      const paths = previous?.paths ?? new Set<string>();
+      paths.add(JSON.stringify(dependencies.slice(0, depth)));
+      if (!previous || depth < previous.depth) {
+        systems.set(id, { id, depth, upstream, evidence: edge.evidence_ids, paths });
+      }
+    }
+  }
+  return [...systems.values()].sort((a, b) =>
+    a.depth - b.depth || (names.get(a.id) ?? "").localeCompare(names.get(b.id) ?? "") || a.id.localeCompare(b.id));
+}
+
+function ImpactResults({ result, credential, open, edit, titleRef }: {
+  result: ImpactResult;
+  credential?: string;
+  open: OpenCitation;
+  edit: () => void;
+  titleRef: Ref<HTMLHeadingElement>;
+}) {
   const [selected, setSelected] = useState<string>();
   const { analysis: data, change } = result;
   const entities = new Map(data.entities.map((entity) => [entity.id, entity.name]));
   const edges = new Map(data.edges.map((edge) => [edge.id, edge]));
   const owners = new Map<string, ImpactAnalysis["owners"]>();
   for (const owner of data.owners) {
+    if (!entities.has(owner.owner_entity_id)) continue;
     const list = owners.get(owner.entity_id) ?? [];
     list.push(owner);
     owners.set(owner.entity_id, list);
   }
+  const systems = affectedSystems(data, entities, edges);
+  const direct = systems.filter(({ depth }) => depth === 1).length;
+  const active = systems.find(({ id }) => id === selected);
+  const select = (id: string) => setSelected((previous) => previous === id ? undefined : id);
   const { limits } = data;
 
   return (
     <div className="impact-results">
-      <p className="muted">{data.environment} · <time dateTime={data.as_of}>{data.as_of.slice(0, 19).replace("T", " ")} UTC</time></p>
-      <p className="impact-change-summary"><strong>Proposed change</strong> · {change}</p>
-      <p>{data.caveat}</p>
-      <p className="hint">
-        Traversal limited to {limits.max_depth} {limits.max_depth === 1 ? "hop" : "hops"}, {limits.max_nodes} entities
-        {limits.max_paths === null ? "" : `, ${limits.max_paths} paths`}.
-      </p>
-      {limits.truncated && (
-        <p className="impact-cutoff">
-          Traversal stopped early{limits.cutoff_reasons.length ? `: ${limits.cutoff_reasons.map((reason) => cutoffLabels[reason]).join(", ")}` : ""}.
-        </p>
-      )}
+      <header className="brief-header">
+        <h2 ref={titleRef} tabIndex={-1}>{change}</h2>
+        <button className="secondary brief-edit" type="button" onClick={edit}>Edit change</button>
+        <div className="brief-meta">
+          <strong>{entities.get(data.root_entity_id) ?? "Changed entity unavailable"}</strong>
+          <span className="brief-chip">{data.environment}</span>
+          <time dateTime={data.as_of}>{data.as_of.slice(0, 19).replace("T", " ")} UTC</time>
+        </div>
+      </header>
       {!data.paths.length && <p className="empty">No impact paths found.</p>}
       {data.paths.length > 0 && (
         <>
-          <ImpactGraph paths={data.paths} names={entities} selected={selected}
-            select={(entity) => setSelected((previous) => previous === entity ? undefined : entity)} />
+          <div className="brief-layout">
+            <section className="brief-systems" aria-labelledby="brief-systems-heading">
+              <h3 id="brief-systems-heading">Affected systems</h3>
+              <p className="muted">{systems.length} {systems.length === 1 ? "system" : "systems"} / {direct} direct, {systems.length - direct} indirect</p>
+              {systems.length > 0 && (
+                <div className="brief-table-scroll" tabIndex={0} role="region" aria-labelledby="brief-systems-heading">
+                  <table className="brief-table">
+                    <thead><tr>
+                      <th scope="col">System</th>
+                      <th scope="col">Impact</th>
+                      <th scope="col">Documented owner</th>
+                      <th scope="col">Hops</th>
+                    </tr></thead>
+                    <tbody>
+                      {systems.map(({ id, depth, paths }) => (
+                        <tr key={id} data-selected={selected === id}>
+                          <th scope="row">
+                            <button type="button" aria-pressed={selected === id} onClick={() => select(id)}>
+                              {entities.get(id)}
+                            </button>
+                          </th>
+                          <td><span className="brief-chip" data-direct={depth === 1}>{depth === 1 ? "Direct" : "Indirect"}</span></td>
+                          <td>{owners.get(id)?.map((owner) => entities.get(owner.owner_entity_id)).join(", ") || "No documented owner in this view"}</td>
+                          <td>
+                            {depth} {depth === 1 ? "hop" : "hops"}
+                            {paths.size > 1 && <span className="brief-path-count">{paths.size} paths</span>}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+            <aside className="brief-evidence" aria-label="Selected system evidence">
+              {active ? (
+                <>
+                  <h3>{entities.get(active.id)}</h3>
+                  <p className="muted">Depends on {entities.get(active.upstream)}</p>
+                  {active.evidence.length > 0 ? (
+                    <AffectedPassage key={active.evidence[0]} id={active.evidence[0]} credential={credential} open={open} />
+                  ) : <p className="hint">Dependency evidence unavailable</p>}
+                  {owners.get(active.id)?.map((owner) => (
+                    <EvidenceLinks key={owner.owner_entity_id} ids={owner.evidence_ids}
+                      label={`owner evidence for ${entities.get(owner.owner_entity_id)}`} open={open} />
+                  ))}
+                </>
+              ) : <p className="muted">Select an affected system to see its source passage.</p>}
+            </aside>
+          </div>
+        </>
+      )}
+      {data.paths.length > 0 && (
+          <details className="brief-map">
+            <summary>View dependency map</summary>
+            <ImpactGraph paths={data.paths} names={entities} selected={selected} select={select} />
+            <p className="brief-map-small hint">Use the dependency paths below on this screen.</p>
+          </details>
+      )}
+      <section className="brief-scope" aria-labelledby="brief-scope-heading">
+        <h3 id="brief-scope-heading">Analysis scope</h3>
+        <p>{data.caveat}</p>
+        <p className="hint">
+          Traversal limited to {limits.max_depth} {limits.max_depth === 1 ? "hop" : "hops"}, {limits.max_nodes} entities
+          {limits.max_paths === null ? "" : `, ${limits.max_paths} paths`}.
+        </p>
+        {limits.truncated && (
+          <p className="impact-cutoff">
+            Traversal stopped early{limits.cutoff_reasons.length ? `: ${limits.cutoff_reasons.map((reason) => cutoffLabels[reason]).join(", ")}` : ""}.
+          </p>
+        )}
+      </section>
+      {data.paths.length > 0 && (
+        <>
           <div className="path-list-header">
             <h3>Dependency paths</h3>
             {selected && <span role="status">Highlighting paths through {entities.get(selected) ?? "unavailable entity"}</span>}
@@ -190,9 +335,21 @@ export function ImpactDesk({ credential, mock, open }: { credential?: string; mo
   const [entity, setEntity] = useState<Entity | undefined>(mock ? mockEntities.items[0] : undefined);
   const [environment, setEnvironment] = useState<ImpactRequest["environment"]>("production");
   const [result, setResult] = useState<ImpactResult>();
+  const [editing, setEditing] = useState(true);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const controlsRef = useRef<HTMLDivElement>(null);
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState<string>();
   const { start } = useLatestRequest();
+
+  useEffect(() => {
+    if (result && !editing) titleRef.current?.focus();
+  }, [result, editing]);
+
+  function edit() {
+    setEditing(true);
+    requestAnimationFrame(() => controlsRef.current?.querySelector("input")?.focus());
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -220,7 +377,10 @@ export function ImpactDesk({ credential, mock, open }: { credential?: string; mo
     const signal = start();
     try {
       const data = await workspaceRequest<ImpactAnalysis>("impact-analyses", credential, signal, body);
-      if (!signal.aborted) setResult({ analysis: data, change });
+      if (!signal.aborted) {
+        setResult({ analysis: data, change });
+        setEditing(false);
+      }
     } catch (error) {
       if (!signal.aborted) setFailure(errorMessage(error));
     } finally {
@@ -230,7 +390,7 @@ export function ImpactDesk({ credential, mock, open }: { credential?: string; mo
 
   return (
     <>
-      <div className="impact-controls">
+      <div className="impact-controls" ref={controlsRef} hidden={!editing}>
         <EntityLookup credential={credential} mock={mock} entity={entity} select={(selected) => {
           setEntity(selected);
           if (selected.environment) setEnvironment(selected.environment);
@@ -269,14 +429,14 @@ export function ImpactDesk({ credential, mock, open }: { credential?: string; mo
           <button type="submit" className="primary" disabled={pending || !entity}>Analyze change</button>
         </form>
       </div>
-      <section className="result-area" aria-labelledby="impact-heading">
-        <h2 id="impact-heading">Possible impact</h2>
+      <section className="result-area brief-result-area" aria-labelledby="impact-heading">
+        <h2 id="impact-heading" className={result ? "sr-only" : undefined}>Possible impact</h2>
         <div role="status">
           {pending && <p className="empty">Tracing dependent systems…</p>}
           {result && <span className="sr-only">Impact analysis ready. {result.analysis.paths.length} paths found.</span>}
         </div>
         {failure && <p className="error" role="alert">{failure}</p>}
-        <div aria-busy={pending}>{result && <ImpactResults result={result} open={open} />}</div>
+        <div aria-busy={pending}>{result && <ImpactResults result={result} credential={credential} open={open} edit={edit} titleRef={titleRef} />}</div>
       </section>
     </>
   );
