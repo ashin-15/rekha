@@ -20,6 +20,50 @@ skip when the test database variable is unset.
 Install the PostgreSQL `pg_trgm` extension in `public` or grant the test role
 permission to install it.
 
+## Vector and offline-model checks
+
+The default suite verifies lexical-only operation without requiring pgvector
+or model downloads. Vector-specific cases skip when `public.vector` is absent.
+Provision pgvector and rerun migrations to exercise the full synthetic vector,
+RRF, graph context, and lifecycle coverage. Model failures use controlled
+adapters; they do not require optional runtime dependencies.
+
+For real-model qualification, follow [model provisioning](../../../docs/backend/vector-search.md),
+install `uv sync --locked --extra semantic`, and run from `services/api`:
+
+```sh
+export AIGNITE_TEST_MODEL_PATH=/tmp/aignite-models/minilm
+export HF_HUB_OFFLINE=1
+export OMP_NUM_THREADS=2
+uv run --locked --extra semantic python -m pytest -q -s tests/test_local_model.py
+uv run --locked --extra semantic python -m pytest -q
+```
+
+Keep `AIGNITE_TEST_DATABASE_URL` pointed at a disposable database with pgvector.
+The opt-in tests verify automatic worker indexing, semantic-only matches, exact
+citations, permissions, revocation, disabled mode, replacement, deletion, and
+the existing 17-question development answer regression after backfilling all
+55 active corpus chunks. They do not read reserved holdout expectations.
+
+`browser_vector_smoke.py` additionally exercises the existing web UI with a
+real local model: upload, semantic search, citation drawer, restricted/missing
+responses, persona change and deletion. It requires Playwright and running
+live web/API servers. Inherit the API database/model/storage environment and
+set `AIGNITE_E2E_ENGINEERING_CREDENTIAL` and `AIGNITE_E2E_SUPPORT_CREDENTIAL`
+to the synthetic credentials used by the API. Run from the repository root:
+
+```sh
+uv run --isolated --no-project --with playwright==1.65.2 \
+  python services/api/tests/browser_vector_smoke.py --base http://127.0.0.1:3108
+```
+
+The script starts and stops a worker using `services/api/.venv/bin/python`.
+Install a matching Chromium first, as described in the browser acceptance
+guide. Use disposable data because the flow uploads and deletes a document.
+Screenshots and the worker log default to `/tmp/aignite-vector-browser-results`.
+
+## Existing regression coverage
+
 - Retrieval checks cover full-text and typo-tolerant search, exact Unicode
   citations, role scoping, the P02 G1 and G4 development regression questions,
   and abstention reasons after grants or active versions change. Synthetic

@@ -5,8 +5,9 @@ and worker. Upload sources, then poll the ingestion job until indexing
 succeeds. See the [backend setup guide](../../docs/backend/README.md).
 
 - `POST /v1/search` takes `{"query": "...", "limit": 10}` and returns ranked
-  chunks. It combines PostgreSQL English full-text ranking and character
-  trigram similarity using reciprocal rank fusion. Both signals score only
+  chunks. With local semantic setup it combines English full-text, character
+  trigram, vector and graph evidence ranks using reciprocal rank fusion.
+  Without that setup it retains full-text and trigram ranking. All signals score only
   active chunks granted to the caller in the caller's workspace. The API
   rechecks those grants before building the response.
 - `POST /v1/questions` takes `{"question": "..."}`. The local extractive
@@ -23,8 +24,23 @@ succeeds. See the [backend setup guide](../../docs/backend/README.md).
   content hash, and Unicode offsets in LF-normalized text. Missing, revoked,
   and superseded IDs return the same error shape.
 
-This implementation uses built-in full text and `pg_trgm` for retrieval.
-Learned embeddings and pgvector remain open deployment decisions. The
+When a provisioned local model and pgvector are available, retrieval fuses
+English full-text, `pg_trgm`, and exact cosine vector ranks with RRF (k=60).
+Each channel contributes up to 40 candidates. Vector scoring materializes
+authorized active searchable chunks first and requires a matching model
+fingerprint. The default cosine similarity threshold is 0.35; qualify it on
+the target corpus before relying on it for retrieval quality. Final evidence
+resolution repeats the permission and active-version checks. Disabling semantic
+search or losing its model/storage preserves the original lexical ranking.
+When the hybrid pipeline is available, a fourth RRF channel adds current,
+accepted graph evidence. Seeds are visible query names/aliases and the first
+five authorized retrieved passages. Traversal is limited to eight seeds, two
+hops per seed, 100 visited node/scope pairs and 200 edges; each hop stays in one
+environment and its evidence is reauthorized before traversal. Graph citations
+may be exact sentence chunks outside the lexical index. A graph-read failure
+retains the other rankings. The graph snapshot still loads the visible demo
+graph; large-workspace snapshot latency remains unmeasured.
+See [local vector setup](../../docs/backend/vector-search.md). The
 [opt-in P10 experiment](../../docs/backend/p10-model-comparison.md) compares
 two local structured-output answering modes on synthetic data. The local answerer follows explicit
 three-passage dependency chains within one environment and pairs a general
@@ -37,8 +53,8 @@ maintainer or retention rule, and pair a scoped change with the alternate
 environment's continuing flow and a consumer of that flow. These rules
 require evidence for each clause and check that subjects and stated
 environments agree. Other causal patterns and paraphrases can still lead
-to abstention. The two retrieval signals scan
-authorized chunks and fuse up to 40 ranks each, which targets the demo
+to abstention. The retrieval signals scan
+authorized chunks and fuse up to 40 ranks per channel, which targets the demo
 corpus. Large-workspace latency has not been measured.
 
 For synthetic development data, use the P02 seed command from the

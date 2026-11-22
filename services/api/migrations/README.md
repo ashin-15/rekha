@@ -23,6 +23,13 @@ takes a transaction-scoped advisory lock.
   The worker removes derived rows and unreferenced raw blobs after the
   tombstone commits; content-addressed blobs shared by another document stay
   available. Restarting the worker retries an interrupted cleanup.
+- Migration 006 adds 384-dimensional chunk embeddings with cascading cleanup.
+  It remains pending when `public.vector` is absent, preserving lexical-only
+  deployments. A database administrator must install pgvector and run
+  `CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public;` first. Rerun
+  the migration command afterward; previously applied migrations stay intact.
+  This migration provisions storage only; embedding generation and retrieval
+  are separate implementation tasks.
 
 Stop workers before upgrading. Apply the migration, then start the updated API
 and workers together. The worker handles ingestion and deletion jobs.

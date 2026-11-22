@@ -1,6 +1,7 @@
 import os
 import socket
 import time
+from dataclasses import replace
 from pathlib import Path
 from threading import Thread
 from uuid import uuid4
@@ -15,6 +16,7 @@ from psycopg.conninfo import make_conninfo
 from main import app
 from p03.config import Settings
 from p03.db import connect, migrate
+from p04 import backfill, embeddings
 
 
 @pytest.fixture
@@ -32,6 +34,8 @@ def service(tmp_path, monkeypatch, request):
                 make_conninfo(base_url, options=f"-csearch_path={schema_name}"),
             )
             monkeypatch.setenv("SOURCE_STORAGE_DIR", str(tmp_path / "uploads"))
+            monkeypatch.setenv("AIGNITE_EMBEDDING_MODEL_PATH", "")
+            monkeypatch.setenv("AIGNITE_SEMANTIC_ENABLED", "true")
             monkeypatch.setenv(
                 "AIGNITE_ENGINEERING_CREDENTIAL",
                 "p03-synthetic-engineering",
@@ -81,3 +85,23 @@ def service(tmp_path, monkeypatch, request):
                     assert not thread.is_alive()
         finally:
             admin.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(schema))
+
+
+class FakeEmbeddings:
+    model_id = "synthetic-model-a"
+
+    def encode(self, texts, batch_size):
+        return [[1.0] + [0.0] * 383 for _ in texts]
+
+
+@pytest.fixture
+def vector_service(service, monkeypatch):
+    settings, client = service
+    with connect(settings) as conn:
+        if not backfill.storage_ready(conn):
+            pytest.skip("pgvector not provisioned")
+    path = str(settings.source_storage.parent / "synthetic-model")
+    fake = FakeEmbeddings()
+    monkeypatch.setitem(embeddings._MODELS, str(Path(path).resolve()), fake)
+    monkeypatch.setenv("AIGNITE_EMBEDDING_MODEL_PATH", path)
+    return replace(settings, embedding_model_path=path), client, fake

@@ -2,7 +2,33 @@
 
 ## Unreleased
 
+### Fixed
+
+- VEC-05 keeps embedding indexing moving when a document produces no model
+  tokens and enforces graph traversal limits after access revocation.
+
 ### Added
+
+- VEC-05 qualified offline hybrid retrieval: 95 backend tests passed with real
+  MiniLM/pgvector, 77 passed without pgvector (18 expected skips), and the live
+  browser upload/search/citation/permission/deletion journey passed. Reusing
+  containing chunks for graph votes prevents duplicate-proof false abstentions.
+
+- VEC-04 added bounded permission-scoped graph evidence to hybrid RRF, with
+  per-environment traversal and exact citations. Targeted graph/hybrid checks
+  cover hidden aliases, revocation, expired/rejected edges and fallback.
+
+- VEC-03 added permission-scoped cosine retrieval and RRF across keyword,
+  trigram and local semantic rankings, with exact citations and lexical fallback.
+  Twenty-two hybrid/retrieval tests passed against disposable pgvector.
+
+- VEC-02 added optional CPU-only local embeddings, immutable model fingerprints,
+  retryable worker indexing and resumable backfill. Eighteen synthetic embedding,
+  ingestion and lifecycle tests passed; real-model qualification follows.
+
+- VEC-01 added optional pgvector storage for 384-dimensional chunk embeddings,
+  cascading cleanup and local semantic-search settings. Passed 19 config,
+  migration and retrieval tests without pgvector and 20 with pgvector.
 
 - Added opt-in Groq model answering with environment-based credentials and
   strict structured output. A synthetic provider call passed; G1 and G4

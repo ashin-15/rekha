@@ -28,6 +28,15 @@ def migrate(settings: Settings) -> None:
         }
         for migration in sorted(migrations.glob("[0-9][0-9][0-9]_*.sql")):
             if migration.stem not in applied:
+                # A DBA provisions pgvector in public. Leave this migration pending
+                # on lexical-only deployments, so rerunning after provisioning works.
+                if (
+                    migration.stem == "006_embeddings"
+                    and not conn.execute(
+                        "SELECT to_regtype('public.vector') AS vector_type"
+                    ).fetchone()["vector_type"]
+                ):
+                    continue
                 conn.execute(migration.read_text(encoding="utf-8"))
                 if migration.stem in {"003_evidence_graph", "004_findings"}:
                     with conn.cursor(name="graph_backfill") as versions:

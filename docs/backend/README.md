@@ -1,5 +1,14 @@
 # Backend setup and operation
 
+Optional vector storage is described in the [migration guide](../../services/api/migrations/README.md).
+Provision `public.vector` and rerun migrations to add the embedding table.
+Local model configuration is listed in `services/api/.env.example`.
+The worker fills missing embeddings after ingestion commits and during idle
+cycles. Model failures preserve ingestion success and leave chunks retryable.
+See [local model provisioning and backfill](vector-search.md). Search combines
+full-text, trigram, local vector and graph rankings when semantic retrieval is ready;
+otherwise it retains lexical search.
+
 The backend implements OpenAPI 0.1.0 intake, job polling, managed document
 deletion, search, cited answers, evidence lookup, entity search, graph
 inspection, impact analysis, and findings/reviews through P09a. Start the API

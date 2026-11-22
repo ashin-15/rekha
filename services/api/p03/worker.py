@@ -251,6 +251,7 @@ def main() -> None:
     once = parser.parse_args().once
     logging.basicConfig(level=logging.INFO)
     settings = Settings.from_env()
+    next_embedding_attempt = 0.0
     while True:
         try:
             from p03.deletion import claim_deletion
@@ -263,6 +264,27 @@ def main() -> None:
                 raise
             LOGGER.warning("Worker database unavailable. Retrying.")
             lease = None
+        # Ingestion/deletion commits first. Missing embeddings are a durable
+        # queue derived from active chunks and are retried even on idle cycles.
+        if (
+            settings.semantic_enabled
+            and settings.embedding_model_path
+            and time.monotonic() >= next_embedding_attempt
+        ):
+            try:
+                from p04.backfill import index_batch
+
+                index_batch(settings)
+            except (
+                psycopg.Error,
+                ImportError,
+                OSError,
+                RuntimeError,
+                ValueError,
+                TypeError,
+            ) as error:
+                LOGGER.warning("Embedding batch deferred (%s)", type(error).__name__)
+                next_embedding_attempt = time.monotonic() + 30
         if once:
             return
         if lease is None:
