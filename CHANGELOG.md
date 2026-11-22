@@ -9,6 +9,10 @@
 
 ### Added
 
+- R1 added the Change Brief to Trace impact, with affected systems, documented
+  owners, exact source passages, and an expandable dependency map. Mock browser
+  checks and live Engineering and Support impact checks passed.
+
 - Added the post-P10 development roadmap for research-backed workbench,
   evidence, connector, and model assistance features, with verification gates.
 
