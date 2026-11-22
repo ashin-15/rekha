@@ -51,8 +51,10 @@ corpus.
 | Refreshed trust evaluation | 44/48 cases passed overall, including 12/16 on holdout. All 114 displayed citations resolved, and all 35 direct permission probes passed. |
 
 The demo uses the live extractive answerer by default. Model-backed
-answering remains experimental, and the two independent presenter
-rehearsals are pending. [Evaluation gates](docs/ROADMAP.md#evaluation-gates) ·
+answering remains experimental. G5 passed for the frozen P10 candidate
+with two clean automated boots, two timed live browser walkthroughs, and
+26 model calls with measured latency and provider token counts.
+[Evaluation gates](docs/ROADMAP.md#evaluation-gates) ·
 [Rehearsal and model comparison](docs/product/g5-verification.md)
 
 ## Try Rekha
