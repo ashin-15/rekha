@@ -91,6 +91,9 @@
 
 ### Changed
 
+- Made Ashin the sole owner and approver for product, backend, and integration
+  in the ownership guide.
+
 - Closed P10/G5 for the frozen candidate after two clean automated boots,
   two timed live browser walkthroughs, passing G1 and G4 checks, a matched
   model comparison, and latency and provider token measurements on 26 calls.
