@@ -26,6 +26,7 @@ from p03.intake import (
     parse_upload,
 )
 from p03.jobs import queue, read_job
+from p03.source_origin import KIND_BY_ORIGIN, SourceOrigin
 from p04.evidence import ranked_ids, resolve
 from p04.model_questions import LocalModel, answer_with_model
 from p04.questions import answer
@@ -198,6 +199,14 @@ class SearchRequest(BaseModel):
 
     query: str = Field(min_length=1, max_length=1000)
     limit: int = Field(default=10, ge=1, le=20)
+    origin: SourceOrigin | None = None
+
+    @field_validator("origin")
+    @classmethod
+    def reject_null_origin(cls, origin: SourceOrigin | None) -> SourceOrigin:
+        if origin is None:
+            raise ValueError("Omit origin to search across all origins")
+        return origin
 
 
 class QuestionRequest(BaseModel):
@@ -232,8 +241,13 @@ async def search(request: Request) -> dict:
     settings = Settings.from_env()
     principal = session(request, settings)
     params = await read_json(request, SearchRequest)
-    ids = await run_in_threadpool(ranked_ids, settings, principal, params.query, 40)
-    passages = await run_in_threadpool(resolve, settings, principal, ids)
+    origin_kind = KIND_BY_ORIGIN[params.origin] if params.origin is not None else None
+    ids = await run_in_threadpool(
+        ranked_ids, settings, principal, params.query, 40, origin_kind=origin_kind
+    )
+    passages = await run_in_threadpool(
+        resolve, settings, principal, ids, origin_kind=origin_kind
+    )
     return {
         "hits": [
             {"rank": index, "evidence": passage.evidence()}

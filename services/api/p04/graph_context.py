@@ -22,13 +22,20 @@ def _contains(text: str, label: str) -> bool:
 
 
 def graph_ids(
-    settings: Settings, principal: Principal, query: str, seeds: list[UUID], limit: int
+    settings: Settings,
+    principal: Principal,
+    query: str,
+    seeds: list[UUID],
+    limit: int,
+    *,
+    origin_kind: str | None = None,
 ) -> list[UUID]:
     from p04.evidence import VISIBLE_CHUNKS, resolve
 
     # Seed passage text is reauthorized before it can guide traversal.
-    passages = resolve(settings, principal, seeds[:5])
-    view = snapshot(settings, principal)
+    passages = resolve(settings, principal, seeds[:5], origin_kind=origin_kind)
+    # Filter assertions and aliases before applying seed and traversal budgets.
+    view = snapshot(settings, principal, origin_kind=origin_kind)
     environments = ENVIRONMENTS.intersection(re.findall(r"\w+", query.casefold()))
     edges = [
         edge
@@ -100,6 +107,7 @@ def graph_ids(
                         "principal": principal.id,
                         "workspace": principal.workspace,
                         "ids": ids,
+                        "origin_kind": origin_kind,
                     },
                 ).fetchall()
             # The same visibility check gates both graph votes and traversal.

@@ -9,6 +9,7 @@ from psycopg.rows import DictRow
 
 from p03.config import Principal, Settings
 from p03.db import connect
+from p03.source_origin import ORIGIN_BY_KIND, SOURCE_KIND_SQL
 from p04 import embeddings
 from p04.backfill import storage_ready
 from p04.fusion import reciprocal_rank_fusion
@@ -18,10 +19,11 @@ LOGGER = logging.getLogger(__name__)
 
 # Restrict rows before either scoring function sees source text. The resolve
 # query uses the same predicate in a fresh transaction.
-VISIBLE_CHUNKS = """
+VISIBLE_CHUNKS = f"""
 SELECT c.id, c.start_char, c.end_char, c.start_line, c.end_line, c.search_terms,
        v.id AS version_id, v.indexed_at, v.title, v.source_updated_at, v.source_url,
-       v.content_hash, v.format, d.id AS document_id, d.family, d.source_key, c.searchable,
+       v.content_hash, ({SOURCE_KIND_SQL}) AS source_kind,
+       d.id AS document_id, d.family, d.source_key, c.searchable,
        substring(v.canonical_text FROM c.start_char + 1 FOR c.end_char - c.start_char) AS quote
 FROM document_grants g
 JOIN documents d ON d.id = g.document_id
@@ -30,6 +32,7 @@ JOIN evidence_chunks c ON c.version_id = v.id
 WHERE g.principal_id = %(principal)s AND d.workspace = %(workspace)s
   AND d.deleted_at IS NULL
   AND c.end_char <= char_length(v.canonical_text)
+  AND (%(origin_kind)s::text IS NULL OR ({SOURCE_KIND_SQL}) = %(origin_kind)s)
 """
 RANK_SQL = f"""
 WITH visible AS MATERIALIZED ({VISIBLE_CHUNKS}),
@@ -75,12 +78,6 @@ LIMIT %(pool)s
 """
 # Attach a fresh visibility check to the IDs selected above.
 RESOLVE_SQL = VISIBLE_CHUNKS + " AND c.id = ANY(%(ids)s::uuid[])"
-ORIGINS = {
-    "markdown": "markdown_upload",
-    "text": "text_upload",
-    "ticket": "ticket_import",
-    "message": "message_import",
-}
 WORD = re.compile(r"[^\W_]+", re.UNICODE)
 STOPWORDS = frozenset(
     [
@@ -184,9 +181,7 @@ class Passage:
                 "document_id": str(row["document_id"]),
                 "version_id": str(row["version_id"]),
                 "title": self.title,
-                "origin": ORIGINS[
-                    row["family"] if row["format"] == "export_json" else row["format"]
-                ],
+                "origin": ORIGIN_BY_KIND[row["source_kind"]],
                 "source_url": row["source_url"],
                 "source_updated_at": _timestamp(row["source_updated_at"]),
                 "ingested_at": _timestamp(row["indexed_at"]),
@@ -209,6 +204,7 @@ def ranked_ids(
     pool: int,
     *,
     stable_ties: bool = False,
+    origin_kind: str | None = None,
 ) -> list[UUID]:
     terms = words(query)
     if not terms:
@@ -225,10 +221,18 @@ def ranked_ids(
                 "pool": pool,
                 "fused_pool": pool * 2,
                 "stable_ties": stable_ties,
+                "origin_kind": origin_kind,
             },
         ).fetchall()
     lexical = [row["id"] for row in rows[:pool]]
-    semantic = semantic_ids(settings, principal, query, pool, stable_ties=stable_ties)
+    semantic = semantic_ids(
+        settings,
+        principal,
+        query,
+        pool,
+        stable_ties=stable_ties,
+        origin_kind=origin_kind,
+    )
     if semantic is None:
         return lexical
     ranks = [
@@ -243,7 +247,9 @@ def ranked_ids(
     channels = [*ranks, semantic]
     seeds = reciprocal_rank_fusion(channels, min(5, pool))
     try:
-        context = graph_ids(settings, principal, query, seeds, pool)
+        context = graph_ids(
+            settings, principal, query, seeds, pool, origin_kind=origin_kind
+        )
     except psycopg.Error as error:
         LOGGER.warning("Graph context unavailable (%s)", type(error).__name__)
         context = []
@@ -257,6 +263,7 @@ def semantic_ids(
     pool: int,
     *,
     stable_ties: bool = False,
+    origin_kind: str | None = None,
 ) -> list[UUID] | None:
     if not settings.semantic_enabled or not settings.embedding_model_path:
         return None
@@ -282,6 +289,7 @@ def semantic_ids(
                     "max_distance": 1 - settings.semantic_min_similarity,
                     "pool": pool,
                     "stable_ties": stable_ties,
+                    "origin_kind": origin_kind,
                 },
             ).fetchall()
         return [row["id"] for row in rows]
@@ -300,13 +308,24 @@ def semantic_ids(
         return None
 
 
-def resolve(settings: Settings, principal: Principal, ids: list[UUID]) -> list[Passage]:
+def resolve(
+    settings: Settings,
+    principal: Principal,
+    ids: list[UUID],
+    *,
+    origin_kind: str | None = None,
+) -> list[Passage]:
     if not ids:
         return []
     with connect(settings) as conn:
         rows = conn.execute(
             RESOLVE_SQL,
-            {"workspace": principal.workspace, "principal": principal.id, "ids": ids},
+            {
+                "workspace": principal.workspace,
+                "principal": principal.id,
+                "ids": ids,
+                "origin_kind": origin_kind,
+            },
         ).fetchall()
     by_id = {
         row["id"]: Passage(row["id"], row["quote"], row["title"], row) for row in rows
