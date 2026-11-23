@@ -61,6 +61,36 @@ ORDER BY coalesce(1.0 / (60 + lexical.rank), 0) + coalesce(1.0 / (60 + trigram.r
          lexical.rank NULLS LAST, trigram.rank NULLS LAST, id
 LIMIT %(fused_pool)s
 """
+FOCUSED_RANK_SQL = f"""
+WITH visible AS MATERIALIZED ({VISIBLE_CHUNKS}),
+query AS (
+    SELECT websearch_to_tsquery('pg_catalog.english', %(words_or)s) AS terms,
+           websearch_to_tsquery('pg_catalog.english', %(focus_or)s) AS focus
+),
+scores AS MATERIALIZED (
+    SELECT id, ts_rank_cd(search_terms, query.terms, 32) AS lexical,
+           ts_rank_cd(search_terms, query.focus, 32) AS focus_score,
+           public.word_similarity(%(phrase)s, quote) AS trigram,
+           CASE WHEN %(stable_ties)s
+                THEN ROW(family, source_key, start_char, end_char) END AS source_order
+    FROM visible CROSS JOIN query WHERE searchable
+),
+lexical AS (
+    SELECT id, focus_score, row_number() OVER (ORDER BY focus_score DESC, lexical DESC, source_order, id) AS rank
+    FROM scores WHERE lexical > 0 ORDER BY focus_score DESC, lexical DESC, source_order, id LIMIT %(pool)s
+),
+trigram AS (
+    SELECT id, row_number() OVER (ORDER BY trigram DESC, source_order, id) AS rank
+    FROM scores WHERE trigram >= %(min_similarity)s ORDER BY trigram DESC, source_order, id LIMIT %(pool)s
+)
+SELECT coalesce(lexical.id, trigram.id) AS id,
+       lexical.rank AS lexical_rank, trigram.rank AS trigram_rank
+FROM lexical FULL JOIN trigram USING (id)
+ORDER BY coalesce(lexical.focus_score, 0) DESC,
+         coalesce(1.0 / (60 + lexical.rank), 0) + coalesce(1.0 / (60 + trigram.rank), 0) DESC,
+         lexical.rank NULLS LAST, trigram.rank NULLS LAST, id
+LIMIT %(fused_pool)s
+"""
 VECTOR_SQL = f"""
 WITH visible AS MATERIALIZED ({VISIBLE_CHUNKS}),
 distances AS MATERIALIZED (
@@ -208,17 +238,21 @@ def ranked_ids(
     *,
     stable_ties: bool = False,
     origin_kind: str | None = None,
+    focus_search: bool = False,
 ) -> list[UUID]:
     terms = words(query)
     if not terms:
         return []
+    context, separator, focus = query.partition(": ") if focus_search else ("", "", "")
+    focus_terms = words(focus) if separator and words(context) else []
     with connect(settings) as conn:
         rows = conn.execute(
-            RANK_SQL,
+            FOCUSED_RANK_SQL if focus_terms else RANK_SQL,
             {
                 "workspace": principal.workspace,
                 "principal": principal.id,
                 "words_or": " OR ".join(dict.fromkeys(terms)),
+                "focus_or": " OR ".join(dict.fromkeys(focus_terms)),
                 "phrase": " ".join(terms),
                 "min_similarity": 0.55,
                 "pool": pool,

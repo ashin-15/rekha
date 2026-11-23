@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import type { ImpactAnalysis, Issue, IssuePage } from "../contract";
 import { errorMessage, useLatestRequest, workspaceRequest } from "./api";
-import type { CitationTarget } from "./evidence-dialog";
+import { loadEvidence, type CitationTarget } from "./evidence-dialog";
 
 type OpenCitation = (target: CitationTarget, trigger: HTMLButtonElement) => void;
 type Scope = ImpactAnalysis["edges"][number]["scope"];
@@ -15,14 +15,17 @@ function inScope(scope: Scope, analysis: ImpactAnalysis) {
     && (scope.effective_to === null || asOf < Date.parse(scope.effective_to));
 }
 
-function scopedFindings(page: IssuePage, analysis: ImpactAnalysis, affectedIds: string[]) {
+async function scopedFindings(
+  page: IssuePage, analysis: ImpactAnalysis, affectedIds: string[],
+  credential: string | undefined, signal: AbortSignal,
+) {
   const entityIds = new Set([analysis.root_entity_id, ...affectedIds]);
   const pathEdgeIds = new Set(analysis.paths.flatMap(({ edge_ids }) => edge_ids));
   const evidenceIds = new Set([
     ...analysis.edges.filter(({ id }) => pathEdgeIds.has(id)).flatMap(({ evidence_ids }) => evidence_ids),
     ...analysis.owners.filter(({ entity_id }) => entityIds.has(entity_id)).flatMap(({ evidence_ids }) => evidence_ids),
   ]);
-  return page.items.filter((issue) => {
+  const directlyScoped = page.items.filter((issue) => {
     if (issue.review_status !== "open") return false;
     switch (issue.kind) {
       case "conflict":
@@ -35,6 +38,24 @@ function scopedFindings(page: IssuePage, analysis: ImpactAnalysis, affectedIds: 
         return issue.evidence_ids.some((id) => evidenceIds.has(id));
     }
   });
+  const unmatchedFreshness = page.items.filter((issue) =>
+    issue.kind === "freshness" && issue.review_status === "open" && !directlyScoped.includes(issue));
+  if (!unmatchedFreshness.length || !evidenceIds.size) return directlyScoped;
+
+  // Review dates and supersession apply to the entire document version.
+  const sources = await Promise.allSettled([...evidenceIds].map((id) =>
+    loadEvidence({ id }, credential, signal)));
+  const versionIds = new Set(sources.flatMap((result) =>
+    result.status === "fulfilled" ? [result.value.source.version_id] : []));
+  const verified = await Promise.all(unmatchedFreshness.map(async (issue) => {
+    if (issue.kind !== "freshness") return false;
+    const citations = await Promise.allSettled(issue.evidence_ids.map((id) =>
+      loadEvidence({ id }, credential, signal)));
+    return citations.some((result) => result.status === "fulfilled"
+      && versionIds.has(result.value.source.version_id));
+  }));
+  const matched = new Set([...directlyScoped, ...unmatchedFreshness.filter((_, index) => verified[index])]);
+  return page.items.filter((issue) => matched.has(issue));
 }
 
 const headings: Record<Issue["kind"], string> = {
@@ -81,10 +102,11 @@ export function CitedChangeBrief({ analysis, affectedIds, credential, open }: {
     if (cursor) params.set("cursor", cursor);
     try {
       const result = await workspaceRequest<IssuePage>(`issues?${params}`, credential, signal);
+      const findings = await scopedFindings(result, analysis, affectedIds, credential, signal);
       if (!signal.aborted) {
         setState({
           status: "ready",
-          findings: scopedFindings(result, analysis, affectedIds),
+          findings,
           cursor: result.next_cursor,
           page,
         });
@@ -99,7 +121,7 @@ export function CitedChangeBrief({ analysis, affectedIds, credential, open }: {
   return (
     <section className="brief-scope brief-findings" aria-labelledby="brief-findings-heading">
       <h3 id="brief-findings-heading">Open findings for this change</h3>
-      <p className="hint">Matches the analyzed systems and change scope. Freshness findings require a matching impact citation.</p>
+      <p className="hint">Matches the analyzed systems and change scope. Freshness findings cover source versions cited in the impact analysis. Findings without a verified link may be missing.</p>
       <div className="brief-findings-actions">
         <button ref={loadButton} type="button" className="secondary" aria-disabled={loading} onClick={() => void load()}>
           {ready ? "Refresh findings" : "Load open findings"}

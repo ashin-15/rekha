@@ -13,7 +13,7 @@ CLAIM_PATTERNS = (
             r"The (?P<environment>production|staging|sandbox) legacy session token lifetime is (?P<value>\d+ (?:seconds?|minutes?|hours?|days?))\.",
             re.IGNORECASE,
         ),
-        "Auth",
+        "Auth API",
         "legacy_token_lifetime",
     ),
     (
@@ -110,6 +110,16 @@ class Claim:
     effective_from: datetime | None = None
     effective_to: datetime | None = None
     review_due_at: datetime | None = None
+
+
+def canonical_claim_subject(subject: str, property_name: str, environment: str) -> str:
+    # Versions indexed before Auth API became the canonical subject store Auth.
+    if (
+        property_name == "legacy_token_lifetime"
+        and subject == system(f"{environment} Auth").id
+    ):
+        return system(f"{environment} Auth API").id
+    return subject
 
 
 def parsed_date(match: re.Match[str]) -> datetime:

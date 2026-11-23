@@ -1,0 +1,295 @@
+{
+  "synthetic": true,
+  "contract_version": "0.1.0",
+  "split": "development",
+  "cases": [
+    {
+      "id": "R8-D01",
+      "persona": "persona_engineering",
+      "operation_id": "searchSources",
+      "request": {
+        "query": "In the production Billing Operations runbooks, what service consumes finalized batch acknowledgements from Finance Export?"
+      },
+      "expected": {
+        "evidence_ids": [
+          "ev_cycle_ledger_passage"
+        ]
+      }
+    },
+    {
+      "id": "R8-D02",
+      "persona": "persona_engineering",
+      "operation_id": "searchSources",
+      "request": {
+        "query": "For a production Billing Operations review, what dependency brings monthly snapshots into the Audit Archive?"
+      },
+      "expected": {
+        "evidence_ids": [
+          "ev_audit_archive_passage"
+        ]
+      }
+    },
+    {
+      "id": "R8-D03",
+      "persona": "persona_support",
+      "operation_id": "searchSources",
+      "request": {
+        "query": "For a production customer support case, which service does the Returns Desk depend on before a return can be submitted?"
+      },
+      "expected": {
+        "evidence_ids": [
+          "ev_returns_passage"
+        ]
+      }
+    },
+    {
+      "id": "R8-D04",
+      "persona": "persona_support",
+      "operation_id": "searchSources",
+      "request": {
+        "query": "In the production Ordering and Finance checkout documentation, how long does the Receipts queue keep undelivered receipts?"
+      },
+      "expected": {
+        "evidence_ids": [
+          "ev_receipt_policy_retention_v2"
+        ]
+      }
+    },
+    {
+      "id": "R8-D05",
+      "persona": "persona_support",
+      "operation_id": "searchSources",
+      "request": {
+        "query": "For a customer-facing production incident, where should Support route a portal notice rendering error?"
+      },
+      "expected": {
+        "evidence_ids": [
+          "ev_portal_queue_passage"
+        ]
+      }
+    },
+    {
+      "id": "R8-D06",
+      "persona": "persona_engineering",
+      "operation_id": "searchSources",
+      "request": {
+        "query": "During production incident review with Billing Operations, which queue handles invoice lookup failures?"
+      },
+      "expected": {
+        "evidence_ids": [
+          "ev_invoice_notice_passage"
+        ]
+      }
+    },
+    {
+      "id": "R8-D07",
+      "persona": "persona_engineering",
+      "operation_id": "searchSources",
+      "request": {
+        "query": "For production Ordering checkout, what retry windows are documented by Engineering, and do they agree?"
+      },
+      "expected": {
+        "evidence_ids": [
+          "ev_checkout_retry_a_passage",
+          "ev_checkout_retry_b_passage"
+        ]
+      }
+    },
+    {
+      "id": "R8-D08",
+      "persona": "persona_support",
+      "operation_id": "searchSources",
+      "request": {
+        "query": "For production Ordering checkout, what retry windows are documented by Engineering, and do they agree?"
+      },
+      "expected": {
+        "evidence_ids": [
+          "ev_checkout_retry_a_passage",
+          "ev_checkout_retry_b_passage"
+        ]
+      }
+    },
+    {
+      "id": "R8-D09",
+      "persona": "persona_engineering",
+      "operation_id": "searchSources",
+      "request": {
+        "query": "Production Finance Export Billing Operations dependency review: in the Ledger intake runbook, what consumes finalized batch acknowledgements?"
+      },
+      "expected": {
+        "evidence_ids": [
+          "ev_cycle_ledger_passage"
+        ]
+      }
+    },
+    {
+      "id": "R8-D10",
+      "persona": "persona_engineering",
+      "operation_id": "searchSources",
+      "request": {
+        "query": "Production Finance Export Billing Operations dependency review: which dependency brings monthly snapshots into the Audit Archive?"
+      },
+      "expected": {
+        "evidence_ids": [
+          "ev_audit_archive_passage"
+        ]
+      }
+    },
+    {
+      "id": "R8-D11",
+      "persona": "persona_support",
+      "operation_id": "searchSources",
+      "request": {
+        "query": "Production Ordering checkout support and billing escalation runbooks: which documented system decides whether a return can be submitted?"
+      },
+      "expected": {
+        "evidence_ids": [
+          "ev_returns_passage"
+        ]
+      }
+    },
+    {
+      "id": "R8-D12",
+      "persona": "persona_support",
+      "operation_id": "searchSources",
+      "request": {
+        "query": "Production Ordering checkout support and billing escalation runbooks: how long can an undelivered receipt stay queued?"
+      },
+      "expected": {
+        "evidence_ids": [
+          "ev_receipt_policy_retention_v2"
+        ]
+      }
+    },
+    {
+      "id": "R8-D13",
+      "persona": "persona_support",
+      "operation_id": "searchSources",
+      "request": {
+        "query": "Production Ordering checkout support and billing escalation runbooks: where should we send a portal rendering error?"
+      },
+      "expected": {
+        "evidence_ids": [
+          "ev_portal_queue_passage"
+        ]
+      }
+    },
+    {
+      "id": "R8-D14",
+      "persona": "persona_engineering",
+      "operation_id": "searchSources",
+      "request": {
+        "query": "Production Ordering checkout support and billing escalation runbooks: which queue does Billing Operations use for lookup failures?"
+      },
+      "expected": {
+        "evidence_ids": [
+          "ev_invoice_notice_passage"
+        ]
+      }
+    },
+    {
+      "id": "R8-D15",
+      "persona": "persona_engineering",
+      "operation_id": "searchSources",
+      "request": {
+        "query": "Production Ordering Checkout Support Console Invoicing Auth API: where is the cutover checklist review date?"
+      },
+      "expected": {
+        "evidence_ids": [
+          "ev_checkout_cutover_passage"
+        ]
+      }
+    },
+    {
+      "id": "R8-D16",
+      "persona": "persona_support",
+      "operation_id": "searchSources",
+      "request": {
+        "query": "Production Ordering Checkout Support Console Invoicing Auth API: where is the cutover checklist review date?"
+      },
+      "expected": {
+        "evidence_ids": [
+          "ev_checkout_cutover_passage"
+        ]
+      }
+    },
+    {
+      "id": "R8-D17",
+      "persona": "persona_engineering",
+      "operation_id": "searchSources",
+      "request": {
+        "query": "Production Ordering checkout legacy session token confirmation invoicing invoice status production Auth API direct requests support rollout: cutover review date"
+      },
+      "expected": {
+        "evidence_ids": [
+          "ev_checkout_cutover_passage"
+        ]
+      }
+    },
+    {
+      "id": "R8-D18",
+      "persona": "persona_support",
+      "operation_id": "searchSources",
+      "request": {
+        "query": "Production Ordering checkout legacy session token confirmation invoicing invoice status production Auth API direct requests support rollout: undelivered receipt retention"
+      },
+      "expected": {
+        "evidence_ids": [
+          "ev_receipt_policy_retention_v2"
+        ]
+      }
+    },
+    {
+      "id": "R8-D19",
+      "persona": "persona_engineering",
+      "operation_id": "searchSources",
+      "request": {
+        "query": "Production Ordering checkout legacy session token confirmation invoicing invoice status production Auth API direct requests support rollout: archive snapshots"
+      },
+      "expected": {
+        "evidence_ids": [
+          "ev_audit_archive_passage"
+        ]
+      }
+    },
+    {
+      "id": "R8-D20",
+      "persona": "persona_engineering",
+      "operation_id": "searchSources",
+      "request": {
+        "query": "Production Ordering checkout legacy session token confirmation invoicing invoice status production Auth API direct requests support rollout: finalized batch acknowledgements"
+      },
+      "expected": {
+        "evidence_ids": [
+          "ev_cycle_ledger_passage"
+        ]
+      }
+    },
+    {
+      "id": "R8-D21",
+      "persona": "persona_support",
+      "operation_id": "searchSources",
+      "request": {
+        "query": "Production Ordering checkout legacy session token confirmation invoicing invoice status production Auth API direct requests support rollout: portal rendering error"
+      },
+      "expected": {
+        "evidence_ids": [
+          "ev_portal_queue_passage"
+        ]
+      }
+    },
+    {
+      "id": "R8-D22",
+      "persona": "persona_support",
+      "operation_id": "searchSources",
+      "request": {
+        "query": "Production Ordering checkout legacy session token confirmation invoicing invoice status production Auth API direct requests support rollout: return eligibility"
+      },
+      "expected": {
+        "evidence_ids": [
+          "ev_returns_passage"
+        ]
+      }
+    }
+  ]
+}

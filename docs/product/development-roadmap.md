@@ -194,47 +194,58 @@ before ranking tuning.
 [Edge proposal evaluation](r7-edge-proposal-evaluation.md) ·
 [R8 kickoff](feature-prompts/R8.md)
 
-### R8 development baseline
+### R8 ranking decision
 
-The live lexical baseline found all labeled passages within the first four
-results in all 13 positive P02 development cases. Keep those cases as
-regression checks. The required gain of one complete case at recall@10 needs
-additional frozen development cases with ranking headroom. Candidate
-qualification and the sealed holdout are pending.
-[Baseline and runner](r8-ranking-evaluation.md) · [R9 kickoff](feature-prompts/R9.md)
+**GO for the opt-in lexical candidate.** The candidate improved complete
+recall@10 from 32/35 to 35/35 on frozen development queries. On the reserved
+ranking split both arms scored 7/7. Both splits had zero citation or permission
+failures. Development warmed p95 rose from 26.1 ms to 26.6 ms, inside the
+10% target. The default search configuration remains lexical.
+[Freeze, results and commands](r8-ranking-evaluation.md)
 
-### R9 product pilot
+### R9 release decision
 
-Trace impact now loads scoped open findings on demand, with exact citations
-for both sides of a conflict, a pagination cutoff, and a refresh action.
-It uses OpenAPI `0.1.0` and the existing impact, issues and evidence routes.
-The pilot uses canonical entity IDs and exact evidence IDs. The seeded legacy
-token lifetime conflict uses the subject ID for Production Auth, while the
-impact root is Production Auth API. The brief leaves that conflict out
-pending a verified backend association. Freshness findings without an exact
-impact citation also remain outside the brief. R8 ranking qualification and
-the R9 release decision remain open.
-[R9 kickoff](feature-prompts/R9.md)
+**GO for the read-only cited change brief on the qualified local candidate.**
+The brief shows both seeded Auth policy passages for Engineering when
+tracing Production Auth API. The API normalizes the legacy subject for
+that claim type and environment while preserving the finding ID and exact
+passages. Support receives neither the conflict nor its metadata.
 
-The production build and typecheck passed. `r9_change_brief.py`,
-`p07b_impact.py` and `p08b_findings.py` passed in mock and live Chromium.
-The R9 check exercised keyboard activation and citations at 390 pixels,
-scope exclusions, pagination, a persona switch and live grant revocation.
-A revoked citation returned a masked 404 and the finding disappeared after
-refresh. The browser restored the temporary grant. The live journey also
-imported two synthetic sources with conflicting guidance, replaced one
-through Sources, then verified that the retired citation returned 404
-and the conflict disappeared from a fresh brief. Repeat the live checks
-using the disposable [demo setup](../demo/README.md#start-the-live-demo):
+A freshness finding can match a cited active source version even if its
+review date appears in a different passage. The brief reports that findings
+without a verified link may be missing. Analyze the change again after
+sources change to rebuild the impact evidence from active versions.
+
+OpenAPI remains `0.1.0`. Production build and typecheck passed. Chromium
+passed `r9_change_brief.py`, `p07b_impact.py`, and `p08b_findings.py` in mock
+and live modes. The R9 run covered both exact Auth citations, current
+source-version freshness, narrow layout, keyboard use, pagination, persona
+changes, grant revocation, and replacement. A revoked or replaced
+citation returned a masked 404. The affected backend findings and impact
+suite passed seven tests. The integrated run used both backend worktrees
+with the R8 flag enabled and a fresh seed. Its first run timed out waiting
+for an Auth citation response, before mutating the seed. The rerun passed
+the full journey on that seed.
 
 ```sh
-uv run --isolated --no-project --with playwright==1.65.2 --with 'psycopg[binary]' \
+npm --prefix apps/web run typecheck
+npm --prefix apps/web run build
+uv run --isolated --no-project --with playwright --with 'psycopg[binary]' --with httpx \
   python tests/e2e/r9_change_brief.py live --base http://127.0.0.1:3000
 ```
 
-Run the same script with `mock` against the mock workspace. The live R9
-check requires the seeded workspace's `DATABASE_URL` and both E2E persona
-credentials. Use a fresh seed because the live test imports synthetic sources.
+Run the same script with `mock` against a mock server and substitute
+`p07b_impact.py` or `p08b_findings.py` for the adjacent journeys.
+Use fresh disposable seeds for tests that import or review sources.
+[Live seed instructions](../demo/README.md#start-the-live-demo)
+
+**Milestone 4 is deployed.** Release `m4-8c438e8a` went live on EC2 on
+2026-11-23 with R8 focused lexical search enabled and the R9 cited brief
+available. The production smoke checks covered service health, both persona
+sessions, an exact active citation, and masked restricted evidence.
+The seeded Auth conflict and freshness acceptance results above come from
+the synthetic workspace. No next feature is agreed.
+[Production release and operational checks](milestone-4-production.md)
 
 ## Verification and handoff
 

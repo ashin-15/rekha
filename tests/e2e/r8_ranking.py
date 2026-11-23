@@ -1,4 +1,4 @@
-"""Measure exact supporting-passage retrieval on the P02 development set."""
+"""Compare exact passage retrieval on frozen R8 development or reserved cases."""
 
 import argparse
 import hashlib
@@ -13,6 +13,7 @@ from uuid import uuid4
 import httpx
 from p10_g4 import P02, evidence_index, masked
 
+R8_DEVELOPMENT = P02.parent / "r8/development.json"
 LIMIT = 10
 PERSONAS = ("persona_engineering", "persona_support")
 
@@ -22,7 +23,7 @@ def load_fixture(path):
     return json.loads(content), hashlib.sha256(content).hexdigest()
 
 
-def development_queries(cases):
+def ranking_queries(cases):
     for case in cases:
         request = case["request"]
         expected = case["expected"]
@@ -36,7 +37,7 @@ def development_queries(cases):
             )
             yield case, request["question"], passages
         elif case["operation_id"] == "searchSources":
-            yield case, request["query"], []
+            yield case, request["query"], expected.get("evidence_ids", [])
 
 
 def expected_ids(index, records, spans, persona, gold_ids):
@@ -127,9 +128,16 @@ def search(client, query):
     return response.json()["hits"], elapsed
 
 
-def measure(base, db, repetitions):
+def measure(base, db, repetitions, *, holdout=None):
     manifest, manifest_digest = load_fixture("manifest.json")
-    development, development_digest = load_fixture("gold/development.json")
+    if holdout:
+        split, split_digest = load_fixture(f"gold/{holdout}.json")
+        cases = split["cases"]
+        extra_digest = None
+    else:
+        split, split_digest = load_fixture("gold/development.json")
+        extra, extra_digest = load_fixture(R8_DEVELOPMENT)
+        cases = [*split["cases"], *extra["cases"]]
     records = {row["version_id"]: row for row in manifest["records"]}
     index = evidence_index(db)
     by_hash = {row["content_sha256"]: row for row in records.values()}
@@ -146,7 +154,7 @@ def measure(base, db, repetitions):
     probes = []
     warmed_ms = []
     first_request_ms = None
-    queries = list(development_queries(development["cases"]))
+    queries = list(ranking_queries(cases))
     for persona in PERSONAS:
         credential = os.environ[
             f"AIGNITE_E2E_{persona.removeprefix('persona_').upper()}_CREDENTIAL"
@@ -196,7 +204,9 @@ def measure(base, db, repetitions):
     positive = [case for case in results if case["found_all"] is not None]
     return {
         "manifest_sha256": manifest_digest,
-        "development_sha256": development_digest,
+        "split": holdout or "development",
+        "split_sha256": split_digest,
+        "extra_development_sha256": extra_digest,
         "limit": LIMIT,
         "repetitions": repetitions,
         "positive_cases": len(positive),
@@ -216,7 +226,14 @@ def measure(base, db, repetitions):
 
 
 def compare(baseline, candidate):
-    matched_fields = ("manifest_sha256", "development_sha256", "limit", "repetitions")
+    matched_fields = (
+        "manifest_sha256",
+        "split",
+        "split_sha256",
+        "extra_development_sha256",
+        "limit",
+        "repetitions",
+    )
     if any(baseline[key] != candidate[key] for key in matched_fields):
         raise ValueError(
             "Baseline and candidate must use matching fixtures and sampling"
@@ -260,17 +277,25 @@ def main():
         "--configuration", required=True, help="Ranking and model settings"
     )
     parser.add_argument("--repetitions", type=int, default=5)
+    parser.add_argument("--holdout", choices=("holdout-v2",))
     parser.add_argument("--baseline-report", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.repetitions < 1:
         parser.error("--repetitions must be at least 1")
-    report = measure(args.api_base, os.environ["DATABASE_URL"], args.repetitions)
+    report = measure(
+        args.api_base,
+        os.environ["DATABASE_URL"],
+        args.repetitions,
+        holdout=args.holdout,
+    )
     report.update(revision=args.revision, configuration=args.configuration)
     if args.baseline_report:
         baseline = json.loads(args.baseline_report.read_text(encoding="utf-8"))
         report["comparison"] = compare(baseline, report)
-    args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    descriptor = os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(descriptor, "w", encoding="utf-8") as output:
+        output.write(json.dumps(report, indent=2) + "\n")
     if (
         report["cases_with_permission_failures"]
         or report["cases_with_citation_failures"]

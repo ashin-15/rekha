@@ -24,6 +24,10 @@ for the session. Disconnect or reload to clear it. The Next.js route forwards
 the credential and the allowlisted workspace operations. The API determines
 the effective persona, grants, and source visibility.
 
+The production workspace runs release `m4-8c438e8a` on EC2. See the release
+record for the live configuration and verification results.
+[Milestone 4 production release](../../docs/product/milestone-4-production.md)
+
 ## Google sign-in
 
 Open `/login` to preview Rekha's sign-in page. Set `AIGNITE_GOOGLE_LOGIN=1`
@@ -82,6 +86,14 @@ are too dense to graph. Use **Edit change** to reopen the analysis form.
 In mock mode, the prefilled Auth API example shows a direct and an indirect
 path. Choose one hop to try the cutoff or change the effective time to
 try the no-path example. Live impact analysis requires P06 and P07a.
+
+In the Change Brief, choose **Load open findings** to see currently visible
+conflicts, pending dependencies, and freshness findings connected to the
+analysis. Open both passages for conflicting guidance. Freshness can come
+from a different passage in the same active source version. The brief shows
+when more pages remain or when findings may lack a verified link. Use
+**Refresh findings** to recheck visibility, or **Analyze change** again after
+sources change.
 
 Choose **Findings** to filter documentation findings by type and review
 status. Compare both exact passages, values and effective scopes for a
