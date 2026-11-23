@@ -14,6 +14,7 @@ from p03.db import connect
 from p03.intake import IntakeError
 from p04.evidence import resolve
 from p06.graph import snapshot
+from p08a.claims import canonical_claim_subject
 
 CURSOR_KEY = token_bytes(32)
 PAGE_MAX = 100
@@ -92,9 +93,11 @@ def _conflict_findings(rows: list[dict]) -> list[dict]:
     grouped: dict[tuple[str, str, str], list[dict]] = {}
     for row in rows:
         if row["property"] is not None:
-            grouped.setdefault(
-                (row["subject_entity_id"], row["property"], row["environment"]), []
-            ).append(row)
+            property_name, environment = row["property"], row["environment"]
+            subject = canonical_claim_subject(
+                row["subject_entity_id"], property_name, environment
+            )
+            grouped.setdefault((subject, property_name, environment), []).append(row)
     findings = []
     for (subject, property_name, environment), claims in grouped.items():
         claims.sort(key=lambda row: str(row["evidence_id"]))

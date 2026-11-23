@@ -9,14 +9,15 @@
 
 ### Added
 
-- R9 adds a cited change brief pilot with on-demand, scoped open findings.
-  Mock and live browser checks verified exact citations, permission
-  revocation, pagination, and source replacement. Release qualification
-  remains open.
+- R8 qualifies opt-in focused lexical search. Complete recall@10 improved
+  from 32/35 to 35/35 on frozen development cases. Both arms passed 7/7
+  on the reserved ranking split without citation or permission failures.
 
-- R8 adds a live exact-passage ranking evaluator and lexical baseline. All
-  13 positive development cases recalled every labeled passage. Candidate
-  qualification and reserved holdout evaluation remain open.
+- R9 qualifies the cited change brief with both Auth conflict passages and
+  freshness findings tied to cited active versions. Milestone 4 went live
+  on EC2 as `m4-8c438e8a` with focused ranking enabled. Production smoke
+  checks passed for both personas, exact active citations, and masked
+  restricted evidence.
 
 - R7 adds optional local model proposals for graph relationships. Engineering
   reviews each cited support before it contributes to impact analysis. On six
