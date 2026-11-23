@@ -9,6 +9,11 @@
 
 ### Added
 
+- R6 synchronizes a read-only WebDAV Markdown collection. Independent
+  Engineering and Support accounts govern access to cited passages and
+  dependency paths. Live browser checks verified content replacement,
+  permission-only grant and revocation, restart, and deletion reconciliation.
+
 - Closed Milestone 1 with verified R1 and R2 browser acceptance. Expanded
   Change Brief checks for map and list selection, displayed scope, and zero
   extra workspace requests before selection. Mock and live P07b passed.

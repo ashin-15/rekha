@@ -76,11 +76,17 @@ and starting the API and worker. The runbook covers loading the synthetic
 corpus and launching the live workspace. [Backend setup](docs/backend/README.md) ·
 [Live demo setup](docs/demo/README.md#start-the-live-demo)
 
+**Read-only connector pilot.** The WebDAV connector synchronizes Markdown
+files from one collection. It checks each file with separate Engineering and
+Support credentials to determine who can see its indexed passages. Run the
+connector alongside the worker for periodic reconciliation.
+[Connector setup and limitations](docs/backend/r6-connector-pilot.md)
+
 ## How it works
 
 The Next.js and TypeScript workspace talks to a FastAPI backend under
-OpenAPI `0.1.0`. A Python worker indexes Markdown, text, and structured
-ticket or message exports. PostgreSQL stores versioned passages, access
+OpenAPI `0.1.0`. A Python worker indexes Markdown, text, structured ticket or message
+exports, and Backstage catalog snapshots. PostgreSQL stores versioned passages, access
 grants, documented relationships, and reviews. Each displayed dependency
 can be traced to the source passage that supports it.
 [Architecture](docs/ARCHITECTURE.md) · [OpenAPI contract](packages/contracts/README.md)
