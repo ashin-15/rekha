@@ -219,6 +219,43 @@ immediately. These loopback measurements include process launch, provider
 requests, database work, applicable indexing, and browser observation.
 A scheduled deployment additionally incurs wait time until its next poll.
 
+### R7 reviewed edge proposal browser acceptance
+
+Use two fresh disposable PostgreSQL databases with `pg_trgm` and migration
+010, separate private source directories, and the Engineering and Support
+credentials from Live G1. Build and start the live web app and API as
+above, pointing them at the selected database. The runner starts each
+`p03.worker --once` itself. Use `AIGNITE_SEMANTIC_ENABLED=false` for both
+modes and leave any background workers for these databases stopped.
+
+Run baseline with `AIGNITE_EDGE_PROPOSALS_ENABLED=false`. For the candidate,
+start Ollama with `qwen2.5:3b` available and set the proposal environment in
+the runner shell. Use the same provider revision and options recorded in the
+[backend documentation](../../docs/backend/README.md).
+
+```sh
+# Set mode to baseline first, and candidate on a fresh workspace for the second run.
+R7_MODE=baseline
+export AIGNITE_EDGE_PROPOSALS_ENABLED=false
+# Candidate only:
+# export AIGNITE_EDGE_PROPOSALS_ENABLED=true
+# export AIGNITE_EDGE_PROPOSALS_OLLAMA_URL=http://127.0.0.1:11436
+# export AIGNITE_EDGE_PROPOSALS_MODEL=qwen2.5:3b
+uv run --isolated --no-project --with playwright==1.65.2 --with 'psycopg[binary]==3.3.9' \
+  python tests/e2e/r7_proposals.py "$R7_MODE" --base http://127.0.0.1:3000 \
+  --api-dir "$PWD/services/api" --api-python "$PWD/services/api/.venv/bin/python" \
+  --output "/tmp/r7-$R7_MODE.json"
+```
+
+The runner uses the [frozen development sample](../../fixtures/r7/README.md).
+It reports per-source worker invocation wall time, provider-reported token
+counts, and the grade of each distinct visible proposal. The candidate
+scenario checks the actual Findings review controls and exact citations,
+then exercises acceptance and rejection, duplicate support, grant changes,
+version replacement, and deletion. It writes grading and telemetry before
+checking lifecycle requirements so evidence remains available if that
+scenario fails. The review decisions are scripted from the labels.
+
 ### P04 baseline result
 
 Against backend commit `f7df371`, the browser reimported the Markdown and
