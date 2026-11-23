@@ -23,7 +23,8 @@
   vector, and graph ranking apply the filter to authorized active versions
   before ranking limits. API checks passed with offline MiniLM and pgvector,
   including exact citations and Support grant revocation. The web selector
-  and browser checks are pending.
+  passed mock and live P05 checks for filtering, clearing, exact citations,
+  and Engineering and Support visibility.
 
 - R2 added source search from all three abstention states, with the submitted
   question restored for editing, source origin labels, and exact citations.
