@@ -1,6 +1,6 @@
 # TODO: Bring Glean’s search and evidence patterns to Rekha
 
-- **Status:** R2 landed. R3 web and browser checks passed in the product worktree.
+- **Status:** R2 and R3 landed. R6 passed the live browser checks on the synthetic WebDAV pilot.
 - **First owner:** Ashin, `ashin-product`
 - **Current API contract:** OpenAPI `0.1.0`
 
@@ -23,9 +23,9 @@
 
 ## 3. Pilot one read-only connector
 
-- [ ] Select one upstream source whose content and permissions can both be synchronized. Reuse Rekha’s worker, stable source keys, versioning, and grants.
-- [ ] Verify initial import, content edits, permission-only updates, deletion, duplicate delivery, and restart recovery. Include reconciliation for a missed deletion event.
-- [ ] Measure content and permission sync lag separately. Verify that revoked or deleted material disappears from search, citations, and graph evidence once the change is applied. [Glean connector methods](https://docs.glean.com/connectors/about) · [Glean deletion handling](https://docs.glean.com/connectors/crawling-faq)
+- [x] Select one read-only WebDAV Markdown collection and map its two reader accounts to Rekha grants. Reuse the worker, stable source keys, and immutable versions.
+- [x] Verify initial import, edits, permission-only grant and revocation, duplicate delivery, connector interruption and restart, and offline deletion reconciliation.
+- [x] Measure content and permission sync lag separately. Verify that revoked and deleted sources disappear from search, citations, and graph evidence for the affected session. [R6 browser verification](development-roadmap.md#r6-verification) [Glean connector methods](https://docs.glean.com/connectors/about) · [Glean deletion handling](https://docs.glean.com/connectors/crawling-faq)
 
 ## 4. Evaluate ranking and workflow extensions
 

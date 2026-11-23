@@ -113,6 +113,12 @@ to source access. API relationships identify the canonical peer and open the
 declaration that names it. Related work uses the active source and current
 session grants. The live API requires migration 008.
 
+The live R6 pilot synchronizes Markdown from a read-only WebDAV collection.
+Synced passages appear under **Markdown upload** in Search, with exact
+version citations. Source and graph visibility follow the current provider
+permissions after each successful sync.
+[WebDAV browser acceptance](../../tests/e2e/README.md#r6-webdav-connector-browser-acceptance)
+
 Regenerate the contract declarations from the repository root using the
 approved OpenAPI `0.1.0` contract.
 
