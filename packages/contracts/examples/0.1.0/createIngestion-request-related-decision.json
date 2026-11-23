@@ -1,0 +1,5 @@
+{
+  "format": "markdown",
+  "source_key": "r5_checkout_decision",
+  "file": "Related-Decision: ent_6c77ec8011b051ca98a9b1fffe29ab2a\n\n# Checkout rollout decision\n\nUse a staged rollout.\n"
+}

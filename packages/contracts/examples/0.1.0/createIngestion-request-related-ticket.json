@@ -1,0 +1,4 @@
+{
+  "format": "export_json",
+  "file": "{\"version\": \"1\", \"records\": [{\"kind\": \"ticket\", \"source_key\": \"r5_checkout_rehearsal\", \"title\": \"Checkout rehearsal\", \"text\": \"Related-Ticket: ent_6c77ec8011b051ca98a9b1fffe29ab2a\\nRelated-Ticket: ent_f234787047a35590bcf7c2760e0ca76b\\n\\nAssigned to Commerce Platform. Rehearse the cutover.\"}]}"
+}

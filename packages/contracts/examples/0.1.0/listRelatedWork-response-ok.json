@@ -1,0 +1,30 @@
+{
+  "entity_id": "ent_6c77ec8011b051ca98a9b1fffe29ab2a",
+  "items": [
+    {
+      "type": "consumes_api",
+      "component_entity_id": "ent_6c77ec8011b051ca98a9b1fffe29ab2a",
+      "api_entity_id": "ent_ae43118358ff5ef38d2132d334dd47ee",
+      "evidence_id": "ev_r5_api_consumer"
+    },
+    {
+      "type": "decision_context",
+      "document_id": "doc_r5_decision",
+      "title": "r5_checkout_decision",
+      "evidence_id": "ev_r5_decision"
+    },
+    {
+      "type": "provides_api",
+      "component_entity_id": "ent_6c77ec8011b051ca98a9b1fffe29ab2a",
+      "api_entity_id": "ent_f04714ef5c46591389de04ae66386ec9",
+      "evidence_id": "ev_r5_api_provider"
+    },
+    {
+      "type": "ticket_context",
+      "document_id": "doc_r5_ticket",
+      "title": "Checkout rehearsal",
+      "evidence_id": "ev_r5_ticket"
+    }
+  ],
+  "next_cursor": null
+}

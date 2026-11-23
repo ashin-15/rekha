@@ -9,6 +9,11 @@
 
 ### Added
 
+- R5 defined the related-work API contract for cited tickets, decisions, and
+  catalog API relationships. All 61 contract examples passed, and a live R4
+  check confirmed that the R5 fixtures added zero dependency paths. Backend
+  and web implementation are pending.
+
 - R4 added versioned import of a synthetic Backstage catalog snapshot, with
   scoped entity identities, exact dependency and owner citations, and
   document grants. All nine catalog scenarios passed against PostgreSQL

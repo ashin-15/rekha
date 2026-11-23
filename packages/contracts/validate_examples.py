@@ -3,6 +3,7 @@
 import json
 from hashlib import sha256
 from pathlib import Path
+from uuid import NAMESPACE_URL, uuid5
 
 import yaml
 from jsonschema import Draft202012Validator
@@ -278,6 +279,146 @@ def check_catalog(spec, payloads, evidence_index):
     )
 
 
+def check_related_citation(evidence, raw, text, origin):
+    canonical = text.replace("\r\n", "\n").replace("\r", "\n")
+    locator = evidence["locator"]
+    start, end = locator["start_char"], locator["end_char"]
+    source = evidence["source"]
+    require(
+        canonical[start:end] == evidence["quote"]
+        and (locator["start_line"], locator["end_line"])
+        == (canonical.count("\n", 0, start) + 1, canonical.count("\n", 0, end) + 1)
+        and source["origin"] == origin
+        and source["content_sha256"] == sha256(raw.encode("utf-8")).hexdigest(),
+        f"R5 citation {evidence['id']} must locate the exact uploaded source",
+    )
+
+
+def check_related_work(spec, payloads, evidence_index):
+    page = payloads["listRelatedWork-response-ok"]
+    items = page["items"]
+    root = page["entity_id"]
+    require(
+        [item["type"] for item in items]
+        == ["consumes_api", "decision_context", "provides_api", "ticket_context"]
+        and page["next_cursor"] is None
+        and len({item["evidence_id"] for item in items}) == len(items),
+        "R5 example must have all four types in order with distinct citations",
+    )
+    rows = {item["type"]: item for item in items}
+    check_related_documents(spec, payloads, evidence_index, rows, root)
+    check_related_catalog(spec, payloads, evidence_index, rows, root)
+
+
+def check_related_documents(spec, payloads, evidence_index, rows, root):
+    ticket_request = payloads["createIngestion-request-related-ticket"]
+    decision_request = payloads["createIngestion-request-related-decision"]
+    require(
+        ticket_request["format"] == "export_json"
+        and decision_request["format"] == "markdown",
+        "R5 document examples must use ticket export and Markdown intake",
+    )
+    export = json.loads(ticket_request["file"])
+    validate_payload(spec, {"$ref": "#/components/schemas/ExportFile"}, export)
+    (ticket,) = export["records"]
+    require(ticket["kind"] == "ticket", "R5 ticket evidence must come from a ticket")
+    ticket_raw = json.dumps(
+        ticket, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    )
+    decision = decision_request["file"]
+    for kind, declaration, raw, content, origin, title in (
+        (
+            "ticket_context",
+            "Related-Ticket",
+            ticket_raw,
+            ticket["text"],
+            "ticket_import",
+            ticket["title"],
+        ),
+        (
+            "decision_context",
+            "Related-Decision",
+            decision,
+            decision,
+            "markdown_upload",
+            decision_request["source_key"],
+        ),
+    ):
+        row = rows[kind]
+        evidence = evidence_index[row["evidence_id"]]
+        check_related_citation(evidence, raw, content, origin)
+        require(
+            evidence["quote"] == f"{declaration}: {root}"
+            and content.splitlines()[0] == evidence["quote"]
+            and evidence["locator"]["start_char"] == 0
+            and "field_path" not in evidence["locator"]
+            and row["title"] == evidence["source"]["title"] == title
+            and row["document_id"] == evidence["source"]["document_id"],
+            f"R5 {kind} citation must prove the displayed association",
+        )
+
+
+def check_related_catalog(spec, payloads, evidence_index, rows, root):
+    catalog_request = payloads["createIngestion-request-related-catalog"]
+    require(catalog_request["format"] == "backstage_yaml", "Expected an R5 catalog")
+    raw = catalog_request["file"]
+    canonical = raw.replace("\r\n", "\n").replace("\r", "\n")
+    header, *descriptors = yaml.safe_load_all(canonical)
+    validate_payload(
+        spec, {"$ref": "#/components/schemas/CatalogSnapshotHeader"}, header
+    )
+    entities = {}
+    for descriptor in descriptors:
+        metadata = descriptor["metadata"]
+        identity = (
+            descriptor["kind"].lower(),
+            metadata.get("namespace", "default"),
+            metadata["name"],
+        )
+        key = ["aignite:backstage", header["catalog"], *identity, header["environment"]]
+        entities[identity] = (
+            "ent_" + uuid5(NAMESPACE_URL, json.dumps(key, separators=(",", ":"))).hex
+        )
+    require(
+        root == entities["component", "commerce", "checkout"]
+        and payloads["listRelatedWork-response-empty"]
+        == {
+            "entity_id": entities["component", "sandbox-tools", "identity"],
+            "items": [],
+            "next_cursor": None,
+        },
+        "R5 examples must use the canonical root and the unrelated namespace decoy",
+    )
+
+    documents = list(yaml.compose_all(canonical, Loader=yaml.SafeLoader))
+    fields = {key.value: value for key, value in documents[1].value}
+    component_spec = {key.value: value for key, value in fields["spec"].value}
+    api_sources = []
+    for kind, field, target, reference in (
+        ("consumes_api", "consumesApis", "payments", "commerce/payments"),
+        ("provides_api", "providesApis", "refunds", "api:refunds"),
+    ):
+        row = rows[kind]
+        evidence = evidence_index[row["evidence_id"]]
+        check_related_citation(evidence, raw, canonical, "catalog_import")
+        api_sources.append(evidence["source"])
+        locator = evidence["locator"]
+        node = component_spec[field].value[0]
+        require(
+            isinstance(node, yaml.ScalarNode)
+            and node.value == reference
+            and locator["field_path"] == f"/1/spec/{field}/0"
+            and (locator["start_char"], locator["end_char"])
+            == (node.start_mark.index, node.end_mark.index)
+            and row["component_entity_id"] == root
+            and row["api_entity_id"] == entities["api", "commerce", target],
+            f"R5 {kind} must cite the exact field and link the canonical endpoints",
+        )
+    require(
+        api_sources[0] == api_sources[1], "R5 API links must share a catalog version"
+    )
+
+
 def check_review(payloads, evidence_index):
     issue = payloads["listIssues-response-ok"]["items"][0]
     left, right = issue["claims"]
@@ -328,6 +469,7 @@ def main():
     check_ingestion(spec, payloads, example_dir)
     check_graph_and_impact(payloads, evidence_index)
     check_catalog(spec, payloads, evidence_index)
+    check_related_work(spec, payloads, evidence_index)
     check_review(payloads, evidence_index)
     print(f"OpenAPI {version}: {len(payloads) + 1} example payloads passed.")
 

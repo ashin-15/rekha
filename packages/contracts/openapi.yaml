@@ -30,6 +30,12 @@ paths:
                 externalValue: ./examples/0.1.0/createIngestion-request-export.json
               catalog:
                 externalValue: ./examples/0.1.0/createIngestion-request-catalog.json
+              related-ticket:
+                externalValue: ./examples/0.1.0/createIngestion-request-related-ticket.json
+              related-decision:
+                externalValue: ./examples/0.1.0/createIngestion-request-related-decision.json
+              related-catalog:
+                externalValue: ./examples/0.1.0/createIngestion-request-related-catalog.json
       responses:
         '202':
           description: Accepted for background processing.
@@ -255,6 +261,47 @@ paths:
           $ref: '#/components/responses/InternalError'
         '503':
           $ref: '#/components/responses/Unavailable'
+  /v1/entities/{id}/related-work:
+    get:
+      operationId: listRelatedWork
+      summary: List visible related work for a canonical entity
+      description: >-
+        Return typed associations supported by exact citations from active source versions.
+        The requested entity, any other referenced entity, and the supporting source must
+        be visible to the caller. Apply visibility before sorting and paging.
+        A visible entity with no visible associations returns an empty page.
+        The cursor is opaque and bound to the current session, requested entity, and
+        current visible association set. An invalid or stale cursor returns 422.
+        A null next cursor ends the list. Associations are contextual and never enter
+        operational dependency traversal.
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/PageLimit'
+      responses:
+        '200':
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RelatedWorkPage'
+              examples:
+                ok:
+                  externalValue: ./examples/0.1.0/listRelatedWork-response-ok.json
+                empty:
+                  externalValue: ./examples/0.1.0/listRelatedWork-response-empty.json
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
   /v1/impact-analyses:
     post:
       operationId: analyzeImpact
@@ -415,6 +462,14 @@ paths:
                   externalValue: ./examples/0.1.0/getEvidence-response-catalog-dependency.json
                 catalog-owner:
                   externalValue: ./examples/0.1.0/getEvidence-response-catalog-owner.json
+                related-ticket:
+                  externalValue: ./examples/0.1.0/getEvidence-response-related-ticket.json
+                related-decision:
+                  externalValue: ./examples/0.1.0/getEvidence-response-related-decision.json
+                related-api-consumer:
+                  externalValue: ./examples/0.1.0/getEvidence-response-related-api-consumer.json
+                related-api-provider:
+                  externalValue: ./examples/0.1.0/getEvidence-response-related-api-provider.json
                 invoicing:
                   externalValue: ./examples/0.1.0/getEvidence-response-invoicing.json
                 support:
@@ -961,11 +1016,11 @@ components:
           minimum: 1
         field_path:
           type: string
-          pattern: '^/[1-9][0-9]*/spec/(owner|dependsOn/(0|[1-9][0-9]*))$'
+          pattern: '^/[1-9][0-9]*/spec/(owner|(dependsOn|consumesApis|providesApis)/(0|[1-9][0-9]*))$'
           description: >-
-            Present for catalog assertion citations. The first segment is the
+            Present for catalog field citations. The first segment is the
             zero-based YAML document index, counting the snapshot header as document zero.
-            A dependsOn citation includes the zero-based sequence item index.
+            A sequence field citation includes the zero-based item index.
             The quote is the exact scalar lexeme at these bounds in the
             newline-normalized source version.
     Evidence:
@@ -1163,6 +1218,74 @@ components:
             - 'null'
           minLength: 1
           maxLength: 1024
+    RelatedWorkPage:
+      type: object
+      additionalProperties: false
+      required:
+        - entity_id
+        - items
+        - next_cursor
+      properties:
+        entity_id:
+          $ref: '#/components/schemas/Id'
+        items:
+          type: array
+          maxItems: 100
+          items:
+            oneOf:
+              - $ref: '#/components/schemas/RelatedDocument'
+              - $ref: '#/components/schemas/RelatedApi'
+        next_cursor:
+          type:
+            - string
+            - 'null'
+          minLength: 1
+          maxLength: 1024
+    RelatedDocument:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - document_id
+        - title
+        - evidence_id
+      properties:
+        type:
+          type: string
+          enum:
+            - ticket_context
+            - decision_context
+        document_id:
+          $ref: '#/components/schemas/Id'
+        title:
+          type: string
+          minLength: 1
+        evidence_id:
+          $ref: '#/components/schemas/Id'
+          description: Exact declaration linking the source document to the requested entity.
+    RelatedApi:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - component_entity_id
+        - api_entity_id
+        - evidence_id
+      properties:
+        type:
+          type: string
+          enum:
+            - consumes_api
+            - provides_api
+        component_entity_id:
+          $ref: '#/components/schemas/Id'
+          description: Canonical ID of the Component that declares the relationship.
+        api_entity_id:
+          $ref: '#/components/schemas/Id'
+          description: Canonical ID of the API referenced by the Component.
+        evidence_id:
+          $ref: '#/components/schemas/Id'
+          description: Exact catalog scalar and field path proving this association.
     ReviewStatus:
       type: string
       enum:

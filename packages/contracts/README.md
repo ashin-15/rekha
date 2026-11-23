@@ -112,6 +112,66 @@ origin value and web labels may require an update. Run the pilot through the
 API and worker on disposable data. Coordinate consumer support before
 exposing imported catalog data through existing web deployments.
 
+## R5 related work
+
+Call `GET /v1/entities/{id}/related-work` with a canonical ID from the existing
+entity routes. The [populated page](examples/0.1.0/listRelatedWork-response-ok.json)
+contains four association types. The
+[empty page](examples/0.1.0/listRelatedWork-response-empty.json) represents a
+visible entity with no visible associations. Inaccessible and unknown entity
+IDs use the standard `404`.
+
+- **Tickets and decisions.** Start the decoded `text` of a `ticket` export
+  record with one or more consecutive `Related-Ticket: <entity_id>` lines.
+  Start a Markdown decision file with consecutive
+  `Related-Decision: <entity_id>` lines. The first declaration starts at
+  character zero of the newline-normalized text. Each declaration is one
+  case-sensitive line with one space before the opaque ID and no trailing
+  space. The block ends at the first nonmatching line. Match existing
+  canonical IDs exactly. An unresolved ID contributes no row, and parsing
+  continues through the rest of the block. Names, aliases, assignments,
+  and mentions in the body contribute no association. The
+  [ticket](examples/0.1.0/createIngestion-request-related-ticket.json) and
+  [decision](examples/0.1.0/createIngestion-request-related-decision.json)
+  use the existing ingestion formats. Each row uses the active source
+  title and document ID and cites the whole declaration line, excluding
+  the line ending.
+- **API relationships.** On a Backstage Component, a scalar list entry in
+  `spec.consumesApis` or `spec.providesApis` yields `consumes_api` or
+  `provides_api`. Resolve the target using the R4 snapshot scope and
+  reference syntax, with default kind API and the declaring namespace.
+  Only API targets in the same snapshot qualify. Malformed, ambiguous, or
+  unresolved references yield no association and leave the existing R4
+  intake behavior intact. Return both endpoint IDs from either endpoint's
+  page and preserve the Component-to-API direction. The
+  [catalog upload](examples/0.1.0/createIngestion-request-related-catalog.json)
+  illustrates namespace defaults, an unresolved target, and a quoted
+  reference. Cite the original scalar lexeme and its field path.
+
+Return one row per type and pair of endpoints. When the same active source
+declares the same association more than once, use its earliest exact
+declaration. Require the requested entity, any peer entity, and the exact
+supporting source version to be currently visible in the same workspace.
+Hidden, revoked, superseded, or deleted support contributes no row, title,
+ID, count, or cursor state. Sort visible rows by `type` and then
+`evidence_id` in ascending ASCII order before applying `limit`. Use the
+opaque `next_cursor` to fetch the next page. A change to the visible
+association set invalidates its old cursors with `422`.
+
+Open each row's `evidence_id` through `GET /v1/evidence/{id}`. The evidence
+route checks current visibility again, so a citation invalidated between the
+list and the evidence request returns `404`. Related-work rows stay outside
+graph assertions and impact traversal. A ticket linking two systems, a
+ticket assignment, a shared owner, and a Component's API relationships each
+create zero operational dependency paths. Explicit `dependsOn` and
+`owner` declarations keep their R4 behavior.
+
+R5 adds a single read route to OpenAPI `0.1.0`. The existing evidence
+locator accepts two additional field paths for R5 API citations. Existing
+request and response shapes stay compatible. The examples describe the
+contract. Backend implementation and live API and browser verification
+are pending.
+
 ## Validate a contract change
 
 Run from the repository root.
@@ -129,3 +189,16 @@ and worker. Include initial upload, duplicate and stale replay, unresolved
 references, collisions across identity scopes, conflicting owner rejection,
 replacement and descriptor removal, whole-source deletion, and grant and
 revocation probes through entity, graph, impact, search and evidence routes.
+
+The related-work examples check all four row types, their source upload
+hashes and exact citations, canonical endpoint IDs, and the empty page.
+For backend acceptance, run the catalog, graph, and impact regression suites
+with a disposable PostgreSQL database. In the live R5 journey, list related
+work from the Component and API endpoints and open every citation. Use a
+second caller to exercise hidden support, grant and revocation, and identical
+responses for hidden and unknown roots. Replace and delete the supporting
+sources and verify that removed rows and their old citations disappear.
+Cover scoped ID collisions, unresolved targets, deterministic pagination,
+and stale cursors. Compare impact paths with and without R5 declarations,
+using sources that include ticket assignment, shared ownership, and
+contextual links alongside an explicit dependency that still traverses.
