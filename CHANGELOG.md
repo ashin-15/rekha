@@ -9,6 +9,11 @@
 
 ### Added
 
+- R2 added source search from all three abstention states, with the submitted
+  question restored for editing, source origin labels, and exact citations.
+  Mock and live P05 browser checks passed, including Engineering and Support
+  visibility on the live API.
+
 - R1 added the Change Brief to Trace impact, with affected systems, documented
   owners, exact source passages, and an expandable dependency map. Mock browser
   checks and live Engineering and Support impact checks passed.
