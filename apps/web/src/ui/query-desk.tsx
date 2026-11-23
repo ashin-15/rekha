@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
 import type { CitationTarget } from "./evidence-dialog";
 import type { Evidence, QuestionResult, RequestBody, SearchResult } from "../contract";
@@ -14,6 +14,14 @@ const modes = [
 type Mode = (typeof modes)[number]["id"];
 type Result = { mode: "search"; data: SearchResult } | { mode: "question"; data: QuestionResult };
 
+// Match the source labels in the citation dialog.
+const originLabels: Record<Evidence["source"]["origin"], string> = {
+  markdown_upload: "Markdown upload",
+  text_upload: "Plain text upload",
+  ticket_import: "Ticket export",
+  message_import: "Message export",
+};
+
 function CitationButton({ evidence, open }: { evidence: Evidence; open: (target: CitationTarget, trigger: HTMLButtonElement) => void }) {
   return (
     <button className="citation" type="button" onClick={(event) => open({ id: evidence.id, versionId: evidence.source.version_id }, event.currentTarget)}>
@@ -22,7 +30,11 @@ function CitationButton({ evidence, open }: { evidence: Evidence; open: (target:
   );
 }
 
-function QueryResult({ result, open }: { result: Result; open: (target: CitationTarget, trigger: HTMLButtonElement) => void }) {
+function QueryResult({ result, open, searchPassages }: {
+  result: Result;
+  open: (target: CitationTarget, trigger: HTMLButtonElement) => void;
+  searchPassages: () => void;
+}) {
   if (result.mode === "search") {
     const { hits } = result.data;
     if (!hits.length) return <p className="empty">No matching sources. Try a different search term.</p>;
@@ -33,6 +45,7 @@ function QueryResult({ result, open }: { result: Result; open: (target: Citation
             <span className="rank" aria-label={`Search rank ${rank}`}>{rank}</span>
             <div>
               <h3>{evidence.source.title}</h3>
+              <p className="hit-origin">{originLabels[evidence.source.origin]}</p>
               <p className="passage">{evidence.quote}</p>
               <CitationButton evidence={evidence} open={open} />
             </div>
@@ -48,7 +61,13 @@ function QueryResult({ result, open }: { result: Result; open: (target: Citation
       conflicting_evidence: "Sources disagree",
       scope_required: "More context needed",
     }[answer.reason];
-    return <div className="empty"><strong>{title}</strong><p>{answer.message}</p><p>Try a more specific question or search the source passages.</p></div>;
+    return (
+      <div className="empty abstention">
+        <h3>{title}</h3>
+        <p>{answer.message}</p>
+        <button className="secondary" type="button" onClick={searchPassages}>Search source passages</button>
+      </div>
+    );
   }
   const evidence = new Map(answer.evidence.map((item) => [item.id, item]));
   return (
@@ -77,8 +96,17 @@ export function QueryDesk({ credential, open }: { credential?: string; open: (ta
   const [result, setResult] = useState<Result>();
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState<string>();
+  const queryInput = useRef<HTMLInputElement>(null);
+  const focusSearchInput = useRef(false);
   const { start: startRequest, cancel: cancelRequest } = useLatestRequest();
   const searching = mode === "search";
+
+  useLayoutEffect(() => {
+    if (searching && focusSearchInput.current) {
+      focusSearchInput.current = false;
+      queryInput.current?.focus();
+    }
+  }, [searching]);
 
   function changeMode(next: Mode) {
     if (next === mode) return;
@@ -88,6 +116,12 @@ export function QueryDesk({ credential, open }: { credential?: string; open: (ta
     setFailure(undefined);
     setResult(undefined);
     setLastQuery("");
+  }
+
+  function searchPassages() {
+    focusSearchInput.current = true;
+    setInput(lastQuery);
+    changeMode("search");
   }
 
   function moveTab(event: KeyboardEvent<HTMLDivElement>) {
@@ -148,7 +182,7 @@ export function QueryDesk({ credential, open }: { credential?: string; open: (ta
           <div className="query-entry">
             <div className="query-input" data-search={searching}>
               {searching && <WorkbenchIcon name="search" />}
-              <input id="query" type="text" value={input} onChange={(event) => setInput(event.target.value)}
+              <input ref={queryInput} id="query" type="text" value={input} onChange={(event) => setInput(event.target.value)}
                 maxLength={1000} autoComplete="off"
                 placeholder={searching ? "For example, ordering checkout" : "What does Ordering need before checkout?"} />
             </div>
@@ -170,7 +204,7 @@ export function QueryDesk({ credential, open }: { credential?: string; open: (ta
             {result && <span className="sr-only">{`Result for ${lastQuery} is ready.`}</span>}
           </div>
           {failure && <p className="error" role="alert">{failure}</p>}
-          <div aria-busy={pending}>{result && <QueryResult result={result} open={open} />}</div>
+          <div aria-busy={pending}>{result && <QueryResult result={result} open={open} searchPassages={searchPassages} />}</div>
         </section>
       </div>
     </div>

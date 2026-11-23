@@ -15,6 +15,17 @@ EXAMPLES = ROOT / "packages" / "contracts" / "examples" / "0.1.0"
 ORDERING = ROOT / "fixtures" / "p02a" / "02-ordering.md"
 EXPORT = ROOT / "fixtures" / "p02" / "sources" / "team-export.json"
 P02 = ROOT / "fixtures" / "p02"
+ABSTENTION_TITLES = {
+    "insufficient_evidence": "Insufficient evidence",
+    "conflicting_evidence": "Sources disagree",
+    "scope_required": "More context needed",
+}
+ORIGIN_LABELS = {
+    "markdown_upload": "Markdown upload",
+    "text_upload": "Plain text upload",
+    "ticket_import": "Ticket export",
+    "message_import": "Message export",
+}
 
 
 def json_file(path):
@@ -92,6 +103,108 @@ def close_citation(page, dialog, button):
     expect(button).to_be_focused()
 
 
+def search_from_abstention(page, answer, submitted, edited=None):
+    queries = []
+
+    def record_search(request):
+        if request.url.endswith("/api/workspace/search"):
+            queries.append(request.post_data_json["query"])
+
+    page.on("request", record_search)
+    try:
+        action = answer.get_by_role("button", name="Search source passages", exact=True)
+        action.press("Space")
+        expect(page.get_by_role("tab", name="Search", exact=True)).to_have_attribute(
+            "aria-selected", "true"
+        )
+        field = page.get_by_label("Search terms")
+        expect(field).to_be_focused()
+        expect(field).to_have_value(submitted)
+        results = page.get_by_role("region", name="Search results")
+        expect(results.get_by_role("status")).to_have_text(
+            "Enter a term to find matching passages."
+        )
+        if edited is not None:
+            field.fill(edited)
+        assert not queries, "Opening the Search tab submitted a search."
+        with page.expect_response(
+            lambda response: response.url.endswith("/api/workspace/search")
+        ) as observed:
+            page.keyboard.press("Enter")
+        assert observed.value.ok
+        assert queries == [edited if edited is not None else submitted]
+        hits = observed.value.json()["hits"]
+        expect(results.get_by_role("listitem")).to_have_count(len(hits))
+        for row, hit in zip(results.get_by_role("listitem").all(), hits, strict=True):
+            source = hit["evidence"]["source"]
+            expect(row.get_by_role("heading")).to_have_text(source["title"])
+            expect(
+                row.get_by_text(ORIGIN_LABELS[source["origin"]], exact=True)
+            ).to_be_visible()
+        if not hits:
+            expect(
+                results.get_by_text("No matching sources.", exact=False)
+            ).to_be_visible()
+        return results, hits
+    finally:
+        page.remove_listener("request", record_search)
+
+
+def check_search_hit(page, results, hits, index):
+    evidence = hits[index]["evidence"]
+    button = (
+        results.get_by_role("listitem")
+        .nth(index)
+        .get_by_role("button", name="Open citation", exact=False)
+    )
+    with page.expect_request(
+        lambda request: "/api/workspace/evidence/" in request.url
+    ) as observed:
+        dialog = open_citation(page, button)
+    assert observed.value.url.endswith("/" + quote(evidence["id"], safe=""))
+    expect(
+        dialog.get_by_text(evidence["source"]["version_id"], exact=True)
+    ).to_be_visible()
+    expect(dialog.locator("blockquote")).to_have_text(evidence["quote"])
+    close_citation(page, dialog, button)
+
+
+def check_mock_passage_search(page):
+    abstained = json_file(EXAMPLES / "answerQuestion-response-abstained.json")
+    submitted = json_file(EXAMPLES / "answerQuestion-request-unsupported.json")[
+        "question"
+    ]
+    pending = []
+    for reason, title in ABSTENTION_TITLES.items():
+        page.route(
+            "**/api/workspace/questions", lambda route: pending.append(route), times=1
+        )
+        answer = question(page, f"  {submitted}  ")
+        expect(answer.get_by_role("status")).to_contain_text(
+            "Finding supporting evidence"
+        )
+        assert pending, "The intercepted question request did not arrive."
+        request = pending.pop()
+        assert request.request.post_data_json == {"question": submitted}
+        page.get_by_label("Your question").fill("Edited while the answer was pending")
+        if reason == "insufficient_evidence":
+            request.continue_()
+        else:
+            request.fulfill(json={**abstained, "reason": reason})
+        expect(answer.get_by_role("heading", name=title, exact=True)).to_be_visible()
+        edited = (
+            json_file(EXAMPLES / "searchSources-request-ok.json")["query"]
+            if reason == "conflicting_evidence"
+            else "unrepresented-kangaroo"
+        )
+        results, hits = search_from_abstention(page, answer, submitted, edited)
+        if reason == "conflicting_evidence":
+            assert hits
+            check_search_hit(page, results, hits, 0)
+        else:
+            assert not hits
+
+
 def check_mock(page, screenshot):
     expect(page.get_by_text("Mock workspace", exact=True)).to_be_visible()
     expect(
@@ -121,7 +234,9 @@ def check_mock(page, screenshot):
     expect(upload_panel.get_by_role("alert")).to_contain_text("exceeds the 2 MiB limit")
 
     drop_files(page, ORDERING)
-    expect(page.get_by_label("Source file")).to_have_value(r"C:\fakepath\02-ordering.md")
+    expect(page.get_by_label("Source file")).to_have_value(
+        r"C:\fakepath\02-ordering.md"
+    )
     source_key = page.get_by_label("Source key")
     expect(source_key).to_have_value("02-ordering")
     expect(page.get_by_role("region", name="Latest import")).to_have_count(0)
@@ -144,12 +259,14 @@ def check_mock(page, screenshot):
         expect(status).to_contain_text("Import complete")
         expect(status).to_contain_text(f"{ready} of {ready} sources ready")
 
-    page.get_by_label("Source file").set_input_files([
-        {"name": "same.md", "mimeType": "text/markdown", "buffer": b"# First"},
-        {"name": "same.txt", "mimeType": "text/plain", "buffer": b"Second"},
-        {"name": "broken.json", "mimeType": "application/json", "buffer": b"{"},
-        {"name": "valid.md", "mimeType": "text/markdown", "buffer": b"# Valid"},
-    ])
+    page.get_by_label("Source file").set_input_files(
+        [
+            {"name": "same.md", "mimeType": "text/markdown", "buffer": b"# First"},
+            {"name": "same.txt", "mimeType": "text/plain", "buffer": b"Second"},
+            {"name": "broken.json", "mimeType": "application/json", "buffer": b"{"},
+            {"name": "valid.md", "mimeType": "text/markdown", "buffer": b"# Valid"},
+        ]
+    )
     page.get_by_role("button", name="Import sources", exact=True).click()
     for filename in ("same.md", "same.txt"):
         row = page.get_by_role("region", name=f"Import {filename}")
@@ -274,6 +391,7 @@ def check_mock(page, screenshot):
     ).to_have_count(0)
 
     page.set_viewport_size({"width": 390, "height": 844})
+    check_mock_passage_search(page)
     assert page.locator("body").evaluate(
         "(body) => body.scrollWidth === window.innerWidth"
     )
@@ -336,6 +454,66 @@ def check_masked_citation(page, credential, restricted_id):
     )
 
 
+def check_live_passage_search(
+    page, cases, credentials, restricted_hash, active_persona
+):
+    if active_persona != "persona_engineering":
+        page.get_by_role("button", name="Disconnect").click()
+        connect(page, credentials["persona_engineering"])
+    for case_id in ("P02-A01", "P02-A03", "P02-A04"):
+        case = cases[case_id]
+        submitted = case["request"]["question"]
+        answer = question(page, submitted)
+        title = ABSTENTION_TITLES[case["expected"]["reason"]]
+        expect(answer.get_by_role("heading", name=title, exact=True)).to_be_visible()
+        results, hits = search_from_abstention(page, answer, submitted)
+        if case_id == "P02-A03":
+            assert hits, (
+                "Expected passages for the conflicting token-lifetime question."
+            )
+            check_search_hit(page, results, hits, 0)
+
+    submitted = cases["P02-P02"]["request"]["question"]
+    restricted_query = "unmatched settlements"
+    with page.expect_response(
+        lambda response: response.url.endswith("/api/workspace/search")
+    ) as engineering:
+        results = search(page, restricted_query)
+    assert engineering.value.ok
+    hits = engineering.value.json()["hits"]
+    index = next(
+        i
+        for i, hit in enumerate(hits)
+        if hit["evidence"]["source"]["content_sha256"] == restricted_hash
+    )
+    restricted_title = hits[index]["evidence"]["source"]["title"]
+    check_search_hit(page, results, hits, index)
+
+    page.get_by_role("button", name="Disconnect").click()
+    connect(page, credentials["persona_support"])
+    expect(
+        page.get_by_role("heading", name=restricted_title, exact=True)
+    ).to_have_count(0)
+    answer = question(page, submitted)
+    expect(
+        answer.get_by_role("heading", name="Insufficient evidence", exact=True)
+    ).to_be_visible()
+    results, hits = search_from_abstention(page, answer, submitted, restricted_query)
+    assert not hits, "Support saw results for a restricted search."
+    expect(results.get_by_text(restricted_title, exact=True)).to_have_count(0)
+
+    answer = question(page, submitted)
+    expect(
+        answer.get_by_role("heading", name="Insufficient evidence", exact=True)
+    ).to_be_visible()
+    results, hits = search_from_abstention(page, answer, submitted, "ordering checkout")
+    assert hits, "Support should find passages it can access."
+    check_search_hit(page, results, hits, 0)
+    print(
+        "R2 live browser passed: all abstentions, exact citations and persona visibility."
+    )
+
+
 def check_live(page):
     expect(page.get_by_text("Live API", exact=True)).to_be_visible()
     expect(page.get_by_text("Mock workspace", exact=True)).to_have_count(0)
@@ -389,15 +567,10 @@ def check_live(page):
         expect(answer.get_by_role("status")).to_contain_text(
             "is ready.", timeout=60_000
         )
-        reasons = {
-            "insufficient_evidence": "Insufficient evidence",
-            "conflicting_evidence": "Sources disagree",
-            "scope_required": "More context needed",
-        }
         abstention = next(
             (
                 reason
-                for reason, label in reasons.items()
+                for reason, label in ABSTENTION_TITLES.items()
                 if answer.get_by_text(label, exact=True).is_visible()
             ),
             None,
@@ -457,6 +630,7 @@ def check_live(page):
     )
     print("Grade factual support and permission coverage separately.")
     assert not failures, "\n".join(failures)
+    check_live_passage_search(page, cases, credentials, restricted_hash, active_persona)
 
 
 def main():

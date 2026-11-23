@@ -1,18 +1,17 @@
 # TODO: Bring Glean’s search and evidence patterns to Rekha
 
-- **Status:** Planned
+- **Status:** R2 implemented. Source filtering and later work are planned.
 - **First owner:** Ashin, `ashin-product`
 - **Current API contract:** OpenAPI `0.1.0`
 
 ## 1. Connect abstained answers to source search
 
-- [ ] Add a **Search source passages** button to all three abstention states in the Query desk: insufficient evidence, conflicting evidence, and more context needed.
-- [ ] On activation, switch to Search, restore the exact submitted question as editable text, and focus the search input. Run the search when the user submits it.
-- [ ] Show the source origin beside each search passage using the labels already used in the evidence dialog. Open citations through the existing evidence ID and version ID.
-- [ ] Reuse the existing search, question, and evidence endpoints. Keep product changes within `apps/web/**`, `tests/e2e/**`, and `docs/product/**`.
-- [ ] Run the required upstream check before editing. Run `npm --prefix apps/web run typecheck` and `npm --prefix apps/web run build` before handoff.
-- [ ] Extend the mock and live `p05_workspace.py` journeys. Verify keyboard activation and focus, restoration of the submitted question after input edits, empty search results, exact-version citation opening and focus return, and permission-safe results after switching to Support. Use the disposable P02 seed and development cases. [Browser acceptance guide](../../tests/e2e/README.md)
-- [ ] Record verification outcomes and prepare the next-feature kickoff in `docs/product/feature-prompts/` for the backend handoff.
+- [x] Add **Search source passages** to insufficient evidence, conflicting evidence, and scope-required answers.
+- [x] Restore the exact submitted question as editable text, focus Search, and wait for explicit submission.
+- [x] Label each search hit with the source origin and open the exact evidence ID and version through the existing citation flow.
+- [x] Reuse the OpenAPI `0.1.0` search, question, and evidence endpoints.
+- [x] Verify typecheck, production build, and mock and live P05 journeys with the disposable P02 seed. [Verification record](development-roadmap.md#r2-verification)
+- [x] Prepare the shared contract handoff for source filtering. [R3 kickoff](feature-prompts/R3.md)
 
 ## 2. Add server-side source filtering
 

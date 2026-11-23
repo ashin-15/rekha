@@ -31,6 +31,13 @@ pending search, grounded answers and abstention, exact-version citations,
 permission-safe errors, keyboard focus, and the narrow layout. Add
 `--screenshot /tmp/p05-citation.png` to capture citation and mobile views.
 
+The R2 checks use a 390-pixel viewport. They hold the answer request open
+while the user edits the question, then verify that **Search source passages**
+restores the submitted text and focuses Search. The mock supplies insufficient
+evidence. The browser runner supplies conflicting evidence and scope required
+responses. It checks explicit submission, source origin, exact citation and
+focus return, and empty search results.
+
 Run the Rekha workbench check against the same production-mode mock server.
 It covers desk navigation during indexing, the Change Brief evidence pane,
 keyboard graph selection, drawer focus return, and the layout at 390, 768,
@@ -79,6 +86,10 @@ each displayed search and answer citation, and checks abstention and cited
 source versions against the gold hashes. It compares the errors Support
 receives for a known restricted citation and an unknown citation. Grade
 claim wording and complete the broader permission suite separately.
+The R2 checks also use the P02 development corpus to exercise all three
+abstentions through the API. Engineering opens a seeded Ledger citation.
+After switching to Support, the same search has no hits, and an Ordering
+search through the abstention action opens a granted passage.
 For the scaffold only, use `scaffold` with the same live-mode web setup to
 verify its safe missing-search state.
 

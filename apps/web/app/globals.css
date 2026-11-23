@@ -111,6 +111,8 @@ input[type="file"]::file-selector-button { border: 0; padding: .45rem; color: va
 .results-header span { font-family: var(--font-mono); font-size: 12.5px; color: var(--text-secondary); }
 .empty { margin-block: 1rem 0; color: var(--text-secondary); }
 .empty p { margin: .25rem 0 0; }
+.abstention h3 { font-size: 1rem; color: var(--text-primary); }
+.abstention .secondary { margin-block-start: .8rem; }
 .results-list { list-style: none; padding: 0; margin: .8rem 0 0; }
 .hit, .answer-claim { border-top: 1px solid var(--border-subtle); padding: 1rem 0 .75rem; }
 .hit {
@@ -125,6 +127,7 @@ input[type="file"]::file-selector-button { border: 0; padding: .45rem; color: va
 }
 .hit + .hit { margin-top: .65rem; }
 .hit h3 { font-size: 16px; overflow-wrap: anywhere; }
+.hit-origin { margin: .2rem 0 0; font-size: .8125rem; color: var(--text-secondary); }
 .rank { font-variant-numeric: tabular-nums; font-size: 12.5px; color: var(--chip-text); background: var(--surface-muted); align-self: start; padding: .25rem; text-align: center; border-radius: var(--radius-ui); }
 .passage, .answer-claim p { max-width: 72ch; margin: .5rem 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .citation { display: inline-flex; align-items: center; gap: .35rem; max-width: 100%; color: var(--chip-text); background: var(--chip-bg); border: 1px solid var(--chip-border); border-radius: var(--radius-pill); font: 550 12.5px/1.4 var(--font-mono); padding: .35rem .75rem; min-height: 44px; text-align: start; }

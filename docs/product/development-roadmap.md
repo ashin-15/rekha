@@ -19,19 +19,41 @@ comparison and rerun affected checks on each new candidate.
 | Task | Lane | Scope and exit criteria |
 | --- | --- | --- |
 | R1 **Affected systems summary** | `ashin-product` | **Verified on the Change Brief candidate.** Use the existing impact response to show one row per affected entity, excluding the changed root and owner-only entities. Show the shortest hop distance, count distinct returned path prefixes, and link visible owners and dependencies to their evidence. List and map selection reveal the existing paths and can be cleared. Keep the proposed change, environment, effective time, and cutoff visible. Verify converging paths, both direct and indirect routes to one entity, missing owners, empty and truncated results, and permission-safe summaries for both personas. The summary adds zero API requests. Selecting a system requests its exact passage through the existing evidence route. |
-| R2 **Search from an abstained answer** | `ashin-product` | Add the search action for insufficient evidence, conflicting evidence, and scope required. Move focus to the search input with the exact submitted question restored as editable text. Search on explicit submission. Show source origin and open the exact cited version. Verify keyboard activation, focus return, empty results, and results after a persona switch. |
+| R2 **Search from an abstained answer** | `ashin-product` | **Verified on the R2 candidate.** All three abstentions offer an action that restores the submitted question and focuses Search. The search waits for explicit submission. Results show the source origin and open the exact cited version. [Verification](#r2-verification) |
 
 R1 uses the selected Change Brief design for Trace impact. The production build,
 typecheck, Chromium mock workbench and theme checks, and P07b mock and live
 journeys passed. Live validation covered three development impact cases, eight
 hop citations, and reduced Support visibility on the seeded Auth scenario.
-See the [R2 kickoff](feature-prompts/R2.md) for the next product task.
 
-Ship this milestone after both browser journeys pass against the production
-web build, in mock mode and against the real API with a disposable synthetic
-seed. Both tasks fit the current contract.
+Both browser journeys passed on their respective candidates with OpenAPI
+`0.1.0`.
 [Impact checklist](competitor-inspired-impact-todo.md#1-summarize-affected-systems-from-the-existing-impact-response) ·
 [Search checklist](glean-inspired-search-todo.md#1-connect-abstained-answers-to-source-search)
+
+### R2 verification
+
+The R2 worktree was based on `48f31fd`, which includes R1. The package
+typecheck, production build, and both Chromium P05 journeys passed.
+
+```sh
+npm --prefix apps/web run build
+npm --prefix apps/web run typecheck
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/p05_workspace.py mock --base http://127.0.0.1:3315
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/p05_workspace.py live --base http://127.0.0.1:3316
+```
+
+The production-mode mock verified keyboard activation at 390 pixels, the
+submitted question after edits during a pending answer, explicit search
+submission, and focus return after an exact citation. The mock runner
+supplied two of the three abstention responses. The live extractive API
+returned all three reasons on the P02 development corpus. The run used
+PostgreSQL 18.7 with 56 seeded source versions and 38 Support grants.
+Engineering opened the restricted Ledger passage. Support got an empty
+result for that search and opened an allowed Ordering passage. The existing
+G1 browser regression also passed 10 of 10 question cases, opening 10
+search and 11 answer citations. This run covered Chromium and synthetic
+development cases. [Browser setup](../../tests/e2e/README.md)
 
 ## Milestone 2 - Search and import structured evidence
 
@@ -43,6 +65,7 @@ seed. Both tasks fit the current contract.
 
 For each contract change, Ashin approves the exact shared paths, compatibility
 plan, and examples before backend and web work proceed in their own lanes.
+[R3 contract kickoff](feature-prompts/R3.md) ·
 [Source filter checklist](glean-inspired-search-todo.md#2-add-server-side-source-filtering) ·
 [Catalog and related-work checklist](competitor-inspired-impact-todo.md#2-import-declared-dependencies-and-link-related-work)
 
