@@ -108,9 +108,8 @@ a Group, and an API.
 The pilot adds an intake format, a search filter and response origin value,
 and an optional locator field to OpenAPI `0.1.0`. Existing request forms
 and evidence shapes remain accepted. Strict consumers may reject the new
-origin value and web labels may require an update. Run the pilot through the
-API and worker on disposable data. Coordinate consumer support before
-exposing imported catalog data through existing web deployments.
+origin value. The Rekha workspace supports catalog upload, origin filtering,
+and field citations. [R4 browser acceptance](../../tests/e2e/README.md#r4-catalog-browser-acceptance)
 
 ## R5 related work
 
@@ -168,9 +167,10 @@ create zero operational dependency paths. Explicit `dependsOn` and
 
 R5 adds a single read route to OpenAPI `0.1.0`. The existing evidence
 locator accepts two additional field paths for R5 API citations. Existing
-request and response shapes stay compatible. The examples describe the
-contract. Backend implementation and live API and browser verification
-are pending.
+request and response shapes stay compatible. Migration 008 and the API implement this route.
+The workspace lists related work on demand. Mock and live browser checks
+opened all four citation types. The live journey also verified revocation,
+replacement and deletion. [R5 browser acceptance](../../tests/e2e/README.md#r5-related-work-browser-acceptance)
 
 ## Validate a contract change
 

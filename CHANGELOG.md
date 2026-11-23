@@ -17,7 +17,9 @@
   relationships. Migration 008 backfills active sources. HTTP acceptance
   verified exact citations, scoped visibility, pagination, lifecycle, and
   that associations add zero dependency paths. All 61 contract examples
-  passed. Web implementation is pending.
+  passed. The web workspace now opens all four citation types. Mock and live
+  browser checks passed, including live grant revocation, stale pagination,
+  replacement, and deletion. This closes Milestone 2.
 
 - R4 added versioned import of a synthetic Backstage catalog snapshot, with
   scoped entity identities, exact dependency and owner citations, and
