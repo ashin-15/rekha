@@ -1,0 +1,22 @@
+{
+  "id": "ev_catalog_owner",
+  "chunk_id": "chunk_catalog_owner",
+  "source": {
+    "document_id": "doc_catalog_commerce_production",
+    "version_id": "ver_catalog_commerce_production_1",
+    "title": "Synthetic commerce catalog",
+    "origin": "catalog_import",
+    "source_url": null,
+    "source_updated_at": null,
+    "ingested_at": "2026-11-23T10:00:00Z",
+    "content_sha256": "2dd63f75e9d3762f921070aa3f5b0a99123825cb049047b9bda539a985755c65"
+  },
+  "locator": {
+    "start_line": 13,
+    "end_line": 13,
+    "start_char": 223,
+    "end_char": 237,
+    "field_path": "/1/spec/owner"
+  },
+  "quote": "group:platform"
+}

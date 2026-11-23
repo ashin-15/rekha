@@ -10,9 +10,13 @@ paths:
     post:
       operationId: createIngestion
       summary: Queue a source ingestion
-      description: Accept one Markdown/text document or one JSON export file. A valid export envelope
-        can contain rejected records. Return immediate rejections and process the accepted records as
-        a durable job. Identical retries for the same source identity and content reuse the existing version.
+      description: >-
+        Accept one Markdown/text document, JSON export, or synthetic Backstage YAML catalog snapshot.
+        A valid export envelope can contain rejected records. Return immediate rejections and process
+        accepted sources as a durable job. A catalog upload is one source backed by one version and
+        one document grant. Reject an invalid catalog snapshot as a whole before queueing.
+        Identical retries for the same source identity and content reuse the existing version.
+        A successful catalog replacement activates the complete new snapshot atomically.
       requestBody:
         required: true
         content:
@@ -24,6 +28,8 @@ paths:
                 externalValue: ./examples/0.1.0/createIngestion-request-markdown.json
               export:
                 externalValue: ./examples/0.1.0/createIngestion-request-export.json
+              catalog:
+                externalValue: ./examples/0.1.0/createIngestion-request-catalog.json
       responses:
         '202':
           description: Accepted for background processing.
@@ -278,6 +284,8 @@ paths:
                   externalValue: ./examples/0.1.0/analyzeImpact-response-ok.json
                 empty:
                   externalValue: ./examples/0.1.0/analyzeImpact-response-empty.json
+                catalog:
+                  externalValue: ./examples/0.1.0/analyzeImpact-response-catalog.json
         '400':
           $ref: '#/components/responses/InvalidRequest'
         '401':
@@ -403,6 +411,10 @@ paths:
               examples:
                 ordering:
                   externalValue: ./examples/0.1.0/getEvidence-response-ordering.json
+                catalog-dependency:
+                  externalValue: ./examples/0.1.0/getEvidence-response-catalog-dependency.json
+                catalog-owner:
+                  externalValue: ./examples/0.1.0/getEvidence-response-catalog-owner.json
                 invoicing:
                   externalValue: ./examples/0.1.0/getEvidence-response-invoicing.json
                 support:
@@ -679,6 +691,7 @@ components:
         - markdown
         - text
         - export_json
+        - backstage_yaml
     IngestionRequest:
       type: object
       additionalProperties: false
@@ -691,15 +704,23 @@ components:
         file:
           type: string
           format: binary
-          description: A UTF-8 file of at most 2 MiB.
+          description: >-
+            A UTF-8 file of at most 2 MiB. For backstage_yaml, the first YAML document
+            is a CatalogSnapshotHeader followed by zero to 50 Backstage descriptors.
+            The remaining documents form the complete snapshot for the declared catalog
+            and environment. Invalid YAML returns 400. Invalid snapshot structure or
+            duplicate canonical identities return 422.
         source_key:
           $ref: '#/components/schemas/Id'
-          description: Required for Markdown and text. Omit for exports, whose records carry stable source
-            keys.
+          description: >-
+            Required for Markdown and text. Omit for exports, whose records carry stable
+            source keys, and catalog snapshots, whose identity comes from the header.
       if:
         properties:
           format:
-            const: export_json
+            enum:
+              - export_json
+              - backstage_yaml
       then:
         not:
           required:
@@ -707,6 +728,23 @@ components:
       else:
         required:
           - source_key
+    CatalogSnapshotHeader:
+      type: object
+      additionalProperties: false
+      required:
+        - version
+        - catalog
+        - environment
+      properties:
+        version:
+          type: string
+          const: '1'
+        catalog:
+          type: string
+          pattern: '^[a-z0-9][a-z0-9_-]{0,63}$'
+          description: Stable catalog instance key within the current workspace.
+        environment:
+          $ref: '#/components/schemas/Environment'
     ExportRecord:
       type: object
       additionalProperties: false
@@ -866,6 +904,7 @@ components:
         - text_upload
         - ticket_import
         - message_import
+        - catalog_import
     Source:
       type: object
       additionalProperties: false
@@ -920,6 +959,15 @@ components:
         end_char:
           type: integer
           minimum: 1
+        field_path:
+          type: string
+          pattern: '^/[1-9][0-9]*/spec/(owner|dependsOn/(0|[1-9][0-9]*))$'
+          description: >-
+            Present for catalog assertion citations. The first segment is the
+            zero-based YAML document index, counting the snapshot header as document zero.
+            A dependsOn citation includes the zero-based sequence item index.
+            The quote is the exact scalar lexeme at these bounds in the
+            newline-normalized source version.
     Evidence:
       type: object
       additionalProperties: false

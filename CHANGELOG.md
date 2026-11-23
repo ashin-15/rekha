@@ -9,6 +9,11 @@
 
 ### Added
 
+- R4 added versioned import of a synthetic Backstage catalog snapshot, with
+  scoped entity identities, exact dependency and owner citations, and
+  document grants. All nine catalog scenarios passed against PostgreSQL
+  with a live API and worker. Web consumer support is pending.
+
 - R3 added an optional source-origin filter to the search API. Lexical,
   vector, and graph ranking apply the filter to authorized active versions
   before ranking limits. API checks passed with offline MiniLM and pgvector,

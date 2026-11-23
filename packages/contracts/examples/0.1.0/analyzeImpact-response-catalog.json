@@ -1,0 +1,73 @@
+{
+  "root_entity_id": "ent_catalog_commerce_identity",
+  "environment": "production",
+  "as_of": "2026-11-23T10:00:00Z",
+  "entities": [
+    {
+      "id": "ent_catalog_commerce_identity",
+      "name": "component:commerce/identity",
+      "kind": "system",
+      "environment": "production",
+      "aliases": []
+    },
+    {
+      "id": "ent_catalog_commerce_checkout",
+      "name": "component:commerce/checkout",
+      "kind": "system",
+      "environment": "production",
+      "aliases": []
+    },
+    {
+      "id": "ent_catalog_commerce_platform",
+      "name": "group:commerce/platform",
+      "kind": "team",
+      "environment": "production",
+      "aliases": []
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge_catalog_checkout_identity",
+      "from_entity_id": "ent_catalog_commerce_checkout",
+      "relation": "depends_on",
+      "to_entity_id": "ent_catalog_commerce_identity",
+      "scope": {
+        "environment": "production",
+        "effective_from": null,
+        "effective_to": null
+      },
+      "review_status": "accepted",
+      "evidence_ids": [
+        "ev_catalog_dependency"
+      ]
+    }
+  ],
+  "paths": [
+    {
+      "entity_ids": [
+        "ent_catalog_commerce_identity",
+        "ent_catalog_commerce_checkout"
+      ],
+      "edge_ids": [
+        "edge_catalog_checkout_identity"
+      ]
+    }
+  ],
+  "owners": [
+    {
+      "entity_id": "ent_catalog_commerce_checkout",
+      "owner_entity_id": "ent_catalog_commerce_platform",
+      "evidence_ids": [
+        "ev_catalog_owner"
+      ]
+    }
+  ],
+  "limits": {
+    "max_depth": 3,
+    "max_nodes": 100,
+    "max_paths": 10,
+    "truncated": false,
+    "cutoff_reasons": []
+  },
+  "caveat": "Documented dependencies identify possible impact from available evidence."
+}

@@ -161,11 +161,15 @@ def check_graph_and_impact(payloads, evidence_index):
     impact = payloads["analyzeImpact-response-ok"]
     for field in ("root_entity_id", "environment", "as_of"):
         require(request[field] == impact[field], f"Impact scope mismatch on {field}")
+    check_impact(impact, evidence_index)
+
+
+def check_impact(impact, evidence_index):
     entities = {item["id"]: item for item in impact["entities"]}
     edges = {item["id"]: item for item in impact["edges"]}
     require(
         all(
-            item["environment"] in (None, request["environment"])
+            item["environment"] in (None, impact["environment"])
             for item in entities.values()
         ),
         "Impact includes entities outside the request environment",
@@ -173,7 +177,7 @@ def check_graph_and_impact(payloads, evidence_index):
     for path in impact["paths"]:
         nodes = path["entity_ids"]
         require(
-            nodes[0] == request["root_entity_id"] and set(nodes) <= entities.keys(),
+            nodes[0] == impact["root_entity_id"] and set(nodes) <= entities.keys(),
             "Impact path must begin at the changed entity and use listed entities",
         )
         for target, dependent, edge_id in zip(
@@ -187,7 +191,7 @@ def check_graph_and_impact(payloads, evidence_index):
                 "Path must traverse incoming dependencies",
             )
             require(
-                edge["scope"]["environment"] == request["environment"]
+                edge["scope"]["environment"] == impact["environment"]
                 and set(edge["evidence_ids"]) <= evidence_index.keys(),
                 "Impact hop uses out-of-scope or unresolved evidence",
             )
@@ -198,6 +202,80 @@ def check_graph_and_impact(payloads, evidence_index):
             and set(owner["evidence_ids"]) <= evidence_index.keys(),
             "Impact owner lacks a team or evidence",
         )
+
+
+def check_catalog(spec, payloads, evidence_index):
+    request = payloads["createIngestion-request-catalog"]
+    require(request["format"] == "backstage_yaml", "Expected a catalog upload")
+    raw = request["file"]
+    canonical = raw.replace("\r\n", "\n").replace("\r", "\n")
+    header, *descriptors = yaml.safe_load_all(canonical)
+    validate_payload(
+        spec, {"$ref": "#/components/schemas/CatalogSnapshotHeader"}, header
+    )
+    require(0 < len(descriptors) <= 50, "Expected a populated example snapshot")
+    documents = list(yaml.compose_all(canonical, Loader=yaml.SafeLoader))
+    upload_hash = sha256(raw.encode("utf-8")).hexdigest()
+    citations = {}
+    for field, label, expected_path, reference in (
+        ("dependsOn", "dependency", "/1/spec/dependsOn/0", "component:identity"),
+        ("owner", "owner", "/1/spec/owner", "group:platform"),
+    ):
+        evidence = payloads[f"getEvidence-response-catalog-{label}"]
+        citations[field] = evidence
+        source = evidence["source"]
+        locator = evidence["locator"]
+        require(
+            locator["field_path"] == expected_path
+            and source["origin"] == "catalog_import"
+            and source["content_sha256"] == upload_hash,
+            f"Catalog {field} evidence must locate the field in the uploaded source",
+        )
+        _, document, *segments = locator["field_path"].split("/")
+        node = documents[int(document)]
+        for segment in segments:
+            if isinstance(node, yaml.SequenceNode):
+                node = node.value[int(segment)]
+            else:
+                node = {key.value: value for key, value in node.value}[segment]
+        start, end = node.start_mark, node.end_mark
+        require(
+            isinstance(node, yaml.ScalarNode)
+            and node.value == reference
+            and (locator["start_char"], locator["end_char"]) == (start.index, end.index)
+            and (locator["start_line"], locator["end_line"])
+            == (start.line + 1, end.line + 1)
+            and evidence["quote"] == canonical[start.index : end.index],
+            f"Catalog {field} citation must quote the exact YAML scalar",
+        )
+    require(
+        citations["dependsOn"]["source"] == citations["owner"]["source"],
+        "Catalog assertions must cite the same source version",
+    )
+
+    impact = payloads["analyzeImpact-response-catalog"]
+    check_impact(impact, evidence_index)
+    require(
+        impact["environment"] == header["environment"]
+        and len(impact["paths"]) == len(impact["edges"]) == len(impact["owners"]) == 1,
+        "Catalog impact must include only the resolved dependency and owner",
+    )
+    edge = impact["edges"][0]
+    owner = impact["owners"][0]
+    require(
+        edge["review_status"] == "accepted"
+        and edge["evidence_ids"] == [citations["dependsOn"]["id"]]
+        and owner["entity_id"] == edge["from_entity_id"]
+        and owner["evidence_ids"] == [citations["owner"]["id"]],
+        "Catalog impact must cite the asserted dependency and its dependent's owner",
+    )
+    names = {entity["id"]: entity["name"] for entity in impact["entities"]}
+    require(
+        names[edge["from_entity_id"]] == "component:commerce/checkout"
+        and names[edge["to_entity_id"]] == "component:commerce/identity"
+        and names[owner["owner_entity_id"]] == "group:commerce/platform",
+        "Catalog impact must resolve references in the declaring namespace",
+    )
 
 
 def check_review(payloads, evidence_index):
@@ -249,6 +327,7 @@ def main():
     evidence_index = check_evidence(payloads)
     check_ingestion(spec, payloads, example_dir)
     check_graph_and_impact(payloads, evidence_index)
+    check_catalog(spec, payloads, evidence_index)
     check_review(payloads, evidence_index)
     print(f"OpenAPI {version}: {len(payloads) + 1} example payloads passed.")
 
