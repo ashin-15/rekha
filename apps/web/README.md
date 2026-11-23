@@ -106,14 +106,18 @@ field path. Live import uses API migration 007 and the indexing worker.
 Mock intake accepts the shared synthetic example and shows fixed sample
 results. [Catalog format and examples](../../packages/contracts/README.md#r4-synthetic-backstage-catalog-snapshot)
 
+In **Trace impact**, select a changed entity and open **Related work** to see
+its cited tickets, decisions, and directed API relationships. Use **More
+related work** for the next page and **Refresh related work** after changes
+to source access. API relationships identify the canonical peer and open the
+declaration that names it. Related work uses the active source and current
+session grants. The live API requires migration 008.
+
 Regenerate the contract declarations from the repository root using the
-approved contract revision for the web task. The R4 catalog consumer uses
-the contract from `d2097ef`.
+approved OpenAPI `0.1.0` contract.
 
 ```sh
-r4_contract_dir=$(mktemp -d)
-git archive d2097ef packages/contracts | tar -x -C "$r4_contract_dir"
-npm exec --yes --package openapi-typescript@7.10.1 -- openapi-typescript "$r4_contract_dir/packages/contracts/openapi.yaml" --output apps/web/src/generated/contract.d.ts
+npm exec --yes --package openapi-typescript@7.10.1 -- openapi-typescript packages/contracts/openapi.yaml --output apps/web/src/generated/contract.d.ts
 npm --prefix apps/web run build
 npm --prefix apps/web run typecheck
 ```

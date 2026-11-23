@@ -142,6 +142,28 @@ grant, after grant, and after revocation, replaces the snapshot through the
 replacement through the citation drawer. Use a fresh disposable snapshot
 for the live journey.
 
+### R5 related-work browser acceptance
+
+Use the same mock and live production build. The live API needs migration
+008 and a separate worker. Run R5 in a fresh disposable workspace with
+`DATABASE_URL` and both test credentials exported as above.
+
+```sh
+uv run --isolated --no-project --with playwright==1.65.2 \
+  python tests/e2e/r5_related_work.py mock --base http://127.0.0.1:3105
+uv run --isolated --no-project --with playwright==1.65.2 --with 'psycopg[binary]==3.3.9' \
+  python tests/e2e/r5_related_work.py live --base http://127.0.0.1:3000
+```
+
+Both modes verify on-demand loading, keyboard pagination and focus,
+empty results, four exact declaration citations and reverse API direction.
+The live runner imports the synthetic catalog, ticket and decision examples
+through Sources. It verifies permissions and masked roots, stale-cursor
+recovery, active citation invalidation, and removal of replaced or deleted
+context. An API relationship yields no operational path, and the explicit
+catalog dependency still traverses from Identity to Checkout. Add
+`--screenshot /tmp/rekha-related-work.png` to capture the related-work panel.
+
 ### P04 baseline result
 
 Against backend commit `f7df371`, the browser reimported the Markdown and

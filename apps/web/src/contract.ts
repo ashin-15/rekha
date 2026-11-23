@@ -10,6 +10,7 @@ export type SourceFailure = Schema["SourceFailure"];
 export type SearchResult = Schema["SearchResult"];
 export type QuestionResult = Schema["QuestionResult"];
 export type EntityPage = Schema["EntityPage"];
+export type RelatedWorkPage = Schema["RelatedWorkPage"];
 export type ImpactAnalysis = Schema["ImpactAnalysis"];
 export type Issue = Schema["Issue"];
 export type IssuePage = Schema["IssuePage"];

@@ -27,8 +27,14 @@ import catalogIntake from "../../../../packages/contracts/examples/0.1.0/createI
 import catalogImpact from "../../../../packages/contracts/examples/0.1.0/analyzeImpact-response-catalog.json";
 import catalogDependency from "../../../../packages/contracts/examples/0.1.0/getEvidence-response-catalog-dependency.json";
 import catalogOwner from "../../../../packages/contracts/examples/0.1.0/getEvidence-response-catalog-owner.json";
+import relatedCatalog from "../../../../packages/contracts/examples/0.1.0/createIngestion-request-related-catalog.json";
+import relatedExample from "../../../../packages/contracts/examples/0.1.0/listRelatedWork-response-ok.json";
+import relatedApiConsumer from "../../../../packages/contracts/examples/0.1.0/getEvidence-response-related-api-consumer.json";
+import relatedApiProvider from "../../../../packages/contracts/examples/0.1.0/getEvidence-response-related-api-provider.json";
+import relatedTicket from "../../../../packages/contracts/examples/0.1.0/getEvidence-response-related-ticket.json";
+import relatedDecision from "../../../../packages/contracts/examples/0.1.0/getEvidence-response-related-decision.json";
 import { ID_PATTERN, MAX_UPLOAD_BYTES, uploadFormat } from "../contract";
-import type { Job, RequestBody } from "../contract";
+import type { EntityPage, Job, RelatedWorkPage, RequestBody } from "../contract";
 import { errorResponse, noStore } from "./workspace";
 
 function json(data: unknown, status = 200) {
@@ -38,11 +44,49 @@ function json(data: unknown, status = 200) {
 const evidenceExamples = new Map([
   orderingEvidence, invoicingEvidence, supportEvidence, orderingOwner, invoicingOwner, supportOwner,
   conflictA, conflictB, freshnessEvidence, catalogDependency, catalogOwner,
+  relatedApiConsumer, relatedApiProvider, relatedTicket, relatedDecision,
 ].map((item) => [item.id, item]));
 
 const searchOrigins: ReadonlySet<unknown> = new Set<NonNullable<RequestBody<"searchSources">["origin"]>>([
   "markdown_upload", "text_upload", "ticket_import", "message_import", "catalog_import",
 ]);
+
+const relatedPage = relatedExample as RelatedWorkPage;
+const relatedEntities: EntityPage["items"] = [
+  { id: relatedPage.entity_id, name: "component:commerce/checkout", kind: "system", environment: "production", aliases: [] },
+  ...relatedPage.items.flatMap((item) => "api_entity_id" in item ? [{
+    id: item.api_entity_id,
+    name: item.type === "consumes_api" ? "api:commerce/payments" : "api:commerce/refunds",
+    kind: "system" as const,
+    environment: "production" as const,
+    aliases: [],
+  }] : []),
+];
+const mockEntities = [...entityExample.items, ...catalogImpact.entities, ...relatedEntities];
+
+function mockRelatedWork(request: Request, entityId: string) {
+  if (!mockEntities.some(({ id }) => id === entityId)) {
+    return errorResponse(404, "The requested resource was not found.");
+  }
+  const items = entityId === relatedPage.entity_id ? relatedPage.items
+    : relatedPage.items.filter((item) => "api_entity_id" in item && item.api_entity_id === entityId);
+  const { searchParams } = new URL(request.url);
+  const limit = Number(searchParams.get("limit") ?? "20");
+  const cursor = searchParams.get("cursor");
+  const [offsetValue, ...scope] = cursor?.split(".") ?? [];
+  const offset = cursor === null ? 0 : Number(offsetValue);
+  const cursorScope = [entityId, limit].join(".");
+  if (!Number.isInteger(limit) || limit < 1 || limit > 100
+    || (cursor !== null && (!Number.isInteger(offset) || offset < 1 || offset >= items.length || scope.join(".") !== cursorScope))) {
+    return errorResponse(422, "Check the related-work request.");
+  }
+  const end = offset + limit;
+  return json({
+    entity_id: entityId,
+    items: items.slice(offset, end),
+    next_cursor: end < items.length ? `${end}.${cursorScope}` : null,
+  });
+}
 
 function mockImpact(data: Partial<RequestBody<"analyzeImpact">> | null) {
   const { root_entity_id: root, change, environment, as_of: asOf, max_depth: maxDepth = 3 } = data ?? {};
@@ -55,6 +99,13 @@ function mockImpact(data: Partial<RequestBody<"analyzeImpact">> | null) {
   }
   if (root === catalogImpact.root_entity_id && environment === catalogImpact.environment) {
     return json({ ...catalogImpact, as_of: asOf, limits: { ...catalogImpact.limits, max_depth: maxDepth } });
+  }
+  const relatedEntity = relatedEntities.find(({ id }) => id === root);
+  if (relatedEntity?.environment === environment) {
+    return json({
+      ...emptyImpact, root_entity_id: root, environment, as_of: asOf, entities: [relatedEntity],
+      limits: { ...emptyImpact.limits, max_depth: maxDepth },
+    });
   }
   if (root !== impactExample.root_entity_id || environment !== impactExample.environment) {
     return errorResponse(404, "The requested resource was not found.");
@@ -121,7 +172,8 @@ async function mockIntake(request: Request) {
   const format = uploadFormat(file.name);
   if (!format || data.get("format") !== format) return errorResponse(415, "Unsupported file format.");
   if (format === "backstage_yaml") {
-    if (data.has("source_key") || (await file.text()).replace(/\r\n?/g, "\n") !== catalogIntake.file) {
+    const text = (await file.text()).replace(/\r\n?/g, "\n");
+    if (data.has("source_key") || (text !== catalogIntake.file && text !== relatedCatalog.file)) {
       return errorResponse(422, "Use the synthetic Backstage catalog example in mock mode.");
     }
     return json({ ...acceptedUpload, job_id: mockJobId("plain", 1) }, 202);
@@ -226,7 +278,7 @@ async function mockFindings(request: Request, id?: string) {
   });
 }
 
-export async function mockWorkspace(request: Request, [name, id]: string[]) {
+export async function mockWorkspace(request: Request, [name, id, action]: string[]) {
   if (name === "issues") return mockFindings(request, id);
   if (name === "ingestions") return mockIntake(request);
   if (name === "jobs" && id) return mockJob(id);
@@ -235,9 +287,10 @@ export async function mockWorkspace(request: Request, [name, id]: string[]) {
     return item ? json(item) : errorResponse(404, "The requested resource was not found.");
   }
   if (name === "entities") {
+    if (action === "related-work") return mockRelatedWork(request, id);
     const { searchParams } = new URL(request.url);
     const query = searchParams.get("query")?.trim().toLowerCase() ?? "";
-    const items = [...entityExample.items, ...catalogImpact.entities].filter(({ name, aliases }) =>
+    const items = mockEntities.filter(({ name, aliases }) =>
       [name, ...aliases].some((label) => label.toLowerCase().includes(query)),
     );
     return json({ items, next_cursor: null });
