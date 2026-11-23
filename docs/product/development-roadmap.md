@@ -107,8 +107,16 @@ for the same search and opened a granted Ordering citation under that
 filter. The G1 regression passed all ten question cases. [Commands and
 scenarios](../../tests/e2e/README.md)
 
-R4 catalog support in the web workspace is a separate product task.
-[R4 web kickoff](feature-prompts/R4.md)
+### R4 verification
+
+The API and worker catalog pilot landed in `d2097ef`. All nine R4 backend
+scenarios passed on PostgreSQL 18.7. The product consumer supports upload,
+source-origin filtering, and exact catalog field citations under OpenAPI
+`0.1.0`. The production build and typecheck passed, and mock and live
+Chromium accepted the shared catalog fixture at 390 pixels. Live acceptance
+covered grants, revocation, whole-snapshot replacement, and deletion. P05
+passed in both modes, including all ten live G1 development cases.
+[Browser verification](../../tests/e2e/README.md#r4-catalog-browser-acceptance)
 
 R5's OpenAPI contract landed on local main in `c3621a3`. Review that contract
 before opening backend implementation. [R5 contract guide](../../packages/contracts/README.md#r5-related-work)

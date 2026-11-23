@@ -7,7 +7,7 @@ const failureMessages: Readonly<Record<number, string>> = {
   404: "The requested item is unavailable.",
   409: "The item changed. Refresh and try again.",
   413: "The file exceeds the 2 MiB limit.",
-  415: "Choose a Markdown, plain text, or JSON export file.",
+  415: "Choose Markdown, plain text, a JSON export, or a Backstage YAML snapshot.",
   422: "Check the file or request fields and try again.",
   429: "Too many requests. Try again in a moment.",
 };

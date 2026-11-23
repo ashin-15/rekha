@@ -31,7 +31,13 @@ const formats: Readonly<Record<string, IngestionFormat>> = {
   markdown: "markdown",
   txt: "text",
   json: "export_json",
+  yaml: "backstage_yaml",
+  yml: "backstage_yaml",
 };
+
+export function requiresSourceKey(format: IngestionFormat | undefined) {
+  return format === "markdown" || format === "text";
+}
 
 export function uploadFormat(name: string): IngestionFormat | undefined {
   const dot = name.lastIndexOf(".");

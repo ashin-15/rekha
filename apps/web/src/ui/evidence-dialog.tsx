@@ -23,6 +23,7 @@ const originLabels: Record<Evidence["source"]["origin"], string> = {
   text_upload: "Plain text upload",
   ticket_import: "Ticket export",
   message_import: "Message export",
+  catalog_import: "Backstage catalog",
 };
 
 function originalLink(value: string | null): string | undefined {
@@ -108,6 +109,9 @@ export function EvidenceDialog({ id, versionId, credential, close, deleteSource 
           <p className="muted">{originLabels[evidence.source.origin]}</p>
           <blockquote>{evidence.quote}</blockquote>
           <dl className="locator">
+            {evidence.locator.field_path && <>
+              <dt>Field path</dt><dd>{evidence.locator.field_path}</dd>
+            </>}
             <dt>Source version</dt><dd>{evidence.source.version_id}</dd>
             <dt>Lines</dt><dd>{evidence.locator.start_line}–{evidence.locator.end_line}</dd>
             <dt>Character range</dt><dd>{evidence.locator.start_char}–{evidence.locator.end_char} (end exclusive)</dd>

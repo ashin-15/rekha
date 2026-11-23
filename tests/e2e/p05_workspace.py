@@ -25,6 +25,7 @@ ORIGIN_LABELS = {
     "text_upload": "Plain text upload",
     "ticket_import": "Ticket export",
     "message_import": "Message export",
+    "catalog_import": "Backstage catalog",
 }
 
 
@@ -244,7 +245,7 @@ def check_mock_origin_search(page, screenshot):
     if screenshot:
         page.screenshot(path=str(screenshot.with_name(screenshot.stem + "-origin.png")))
 
-    for origin in ("text_upload", "ticket_import", "message_import"):
+    for origin in ("text_upload", "ticket_import", "message_import", "catalog_import"):
         _, empty = submit_origin_search(page, query, origin)
         assert not empty
     _, cleared = submit_origin_search(page, query)
@@ -318,7 +319,7 @@ def check_mock(page, screenshot):
         {"name": "unsupported.pdf", "mimeType": "application/pdf", "buffer": b"%PDF"},
     )
     page.get_by_role("button", name="Import source", exact=True).click()
-    expect(upload_panel.get_by_role("alert")).to_contain_text("Choose a Markdown")
+    expect(upload_panel.get_by_role("alert")).to_contain_text("Choose Markdown")
     select_file(
         page,
         {

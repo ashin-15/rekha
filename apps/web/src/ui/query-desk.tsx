@@ -21,6 +21,7 @@ const originLabels: Record<Evidence["source"]["origin"], string> = {
   text_upload: "Plain text upload",
   ticket_import: "Ticket export",
   message_import: "Message export",
+  catalog_import: "Backstage catalog",
 };
 
 function CitationButton({ evidence, open }: { evidence: Evidence; open: (target: CitationTarget, trigger: HTMLButtonElement) => void }) {
