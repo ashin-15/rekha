@@ -12,7 +12,8 @@ const modes = [
   { id: "question", label: "Ask a question" },
 ] as const;
 type Mode = (typeof modes)[number]["id"];
-type Result = { mode: "search"; data: SearchResult } | { mode: "question"; data: QuestionResult };
+type SearchOrigin = NonNullable<RequestBody<"searchSources">["origin"]>;
+type Result = { mode: "search"; data: SearchResult; origin?: SearchOrigin } | { mode: "question"; data: QuestionResult };
 
 // Match the source labels in the citation dialog.
 const originLabels: Record<Evidence["source"]["origin"], string> = {
@@ -37,7 +38,9 @@ function QueryResult({ result, open, searchPassages }: {
 }) {
   if (result.mode === "search") {
     const { hits } = result.data;
-    if (!hits.length) return <p className="empty">No matching sources. Try a different search term.</p>;
+    if (!hits.length) return <p className="empty">No matching sources. {result.origin
+      ? "Try a different search term or select All origins."
+      : "Try a different search term."}</p>;
     return (
       <ol className="results-list">
         {hits.map(({ evidence, rank }) => (
@@ -92,6 +95,7 @@ function QueryResult({ result, open, searchPassages }: {
 export function QueryDesk({ credential, open }: { credential?: string; open: (target: CitationTarget, trigger: HTMLButtonElement) => void }) {
   const [mode, setMode] = useState<Mode>("search");
   const [input, setInput] = useState("");
+  const [origin, setOrigin] = useState<SearchOrigin | "">("");
   const [lastQuery, setLastQuery] = useState("");
   const [result, setResult] = useState<Result>();
   const [pending, setPending] = useState(false);
@@ -121,6 +125,7 @@ export function QueryDesk({ credential, open }: { credential?: string; open: (ta
   function searchPassages() {
     focusSearchInput.current = true;
     setInput(lastQuery);
+    setOrigin("");
     changeMode("search");
   }
 
@@ -151,7 +156,8 @@ export function QueryDesk({ credential, open }: { credential?: string; open: (ta
       let received: Result;
       if (mode === "search") {
         const body: RequestBody<"searchSources"> = { query: text, limit: 10 };
-        received = { mode, data: await workspaceRequest<SearchResult>("search", credential, signal, body) };
+        if (origin) body.origin = origin;
+        received = { mode, origin: body.origin, data: await workspaceRequest<SearchResult>("search", credential, signal, body) };
       } else {
         const body: RequestBody<"answerQuestion"> = { question: text };
         received = { mode: "question", data: await workspaceRequest<QuestionResult>("questions", credential, signal, body) };
@@ -177,15 +183,27 @@ export function QueryDesk({ credential, open }: { credential?: string; open: (ta
         </div>
       </div>
       <div role="tabpanel" aria-labelledby={`query-tab-${mode}`}>
-        <form onSubmit={submit} className="query-form">
-          <label htmlFor="query">{searching ? "Search terms" : "Your question"}</label>
+        <form onSubmit={submit} className="query-form" role={searching ? "search" : undefined}>
           <div className="query-entry">
-            <div className="query-input" data-search={searching}>
-              {searching && <WorkbenchIcon name="search" />}
-              <input ref={queryInput} id="query" type="text" value={input} onChange={(event) => setInput(event.target.value)}
-                maxLength={1000} autoComplete="off"
-                placeholder={searching ? "For example, ordering checkout" : "What does Ordering need before checkout?"} />
+            <div className="query-field">
+              <label htmlFor="query">{searching ? "Search terms" : "Your question"}</label>
+              <div className="query-input" data-search={searching}>
+                {searching && <WorkbenchIcon name="search" />}
+                <input ref={queryInput} id="query" name={searching ? "query" : "question"} type="text" value={input}
+                  onChange={(event) => setInput(event.target.value)} maxLength={1000} autoComplete="off"
+                  placeholder={searching ? "For example, ordering checkout" : "What does Ordering need before checkout?"} />
+              </div>
             </div>
+            {searching && (
+              <div className="query-origin">
+                <label htmlFor="query-origin">Source origin</label>
+                <select id="query-origin" name="origin" value={origin}
+                  onChange={(event) => setOrigin(event.target.value as SearchOrigin | "")}>
+                  <option value="">All origins</option>
+                  {Object.entries(originLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </select>
+              </div>
+            )}
             <button type="submit" className="primary" disabled={pending}>
               {searching ? "Search sources" : "Get answer"}
             </button>
@@ -194,7 +212,10 @@ export function QueryDesk({ credential, open }: { credential?: string; open: (ta
         <section className="result-area" aria-labelledby="results-heading">
           <div className="results-header">
             <h2 id="results-heading">{searching ? "Search results" : "Answer"}</h2>
-            {result?.mode === "search" && <span>{result.data.hits.length} {result.data.hits.length === 1 ? "match" : "matches"}</span>}
+            {result?.mode === "search" && <span>
+              {result.origin && `${originLabels[result.origin]} · `}
+              {result.data.hits.length} {result.data.hits.length === 1 ? "match" : "matches"}
+            </span>}
           </div>
           <div role="status" aria-live="polite">
             {pending && <p className="empty">{searching ? "Searching sources…" : "Finding supporting evidence…"}</p>}

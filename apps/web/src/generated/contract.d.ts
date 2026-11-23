@@ -55,7 +55,7 @@ export interface paths {
         put?: never;
         /**
          * Search active authorized source versions
-         * @description Rank only evidence visible to the current session. A valid search with no visible matches returns an empty list.
+         * @description Rank only evidence from active source versions visible to the current session. When origin is supplied, restrict those candidates to the selected origin before ranking or applying candidate and result limits. A valid search with no visible matches returns an empty list.
          */
         post: operations["searchSources"];
         delete?: never;
@@ -311,12 +311,13 @@ export interface components {
             created_at: components["schemas"]["Timestamp"];
             updated_at: components["schemas"]["Timestamp"];
         };
+        /** @enum {string} */
+        SourceOrigin: "markdown_upload" | "text_upload" | "ticket_import" | "message_import";
         Source: {
             document_id: components["schemas"]["Id"];
             version_id: components["schemas"]["Id"];
             title: string;
-            /** @enum {string} */
-            origin: "markdown_upload" | "text_upload" | "ticket_import" | "message_import";
+            origin: components["schemas"]["SourceOrigin"];
             source_url: components["schemas"]["SourceUrl"];
             source_updated_at: components["schemas"]["Timestamp"] | null;
             ingested_at: components["schemas"]["Timestamp"];
@@ -339,6 +340,8 @@ export interface components {
             query: string;
             /** @default 10 */
             limit: number;
+            /** @description Single source origin to search. Omit this field to search across all origins. */
+            origin?: components["schemas"]["SourceOrigin"];
         };
         SearchHit: {
             rank: number;

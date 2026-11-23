@@ -17,10 +17,16 @@ uv run --isolated --no-project --with playwright==1.65.2 playwright install chro
 
 ## Mock workspace
 
+Start the production-mode mock server from the repository root.
+
 ```sh
-AIGNITE_MODE=mock python3 .agents/skills/webapp-testing/scripts/with_server.py \
-  --server 'cd apps/web && exec node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3105' \
-  --port 3105 -- uv run --isolated --no-project --with playwright==1.65.2 \
+(cd apps/web && AIGNITE_MODE=mock node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3105)
+```
+
+Run the browser journey in a second terminal.
+
+```sh
+uv run --isolated --no-project --with playwright==1.65.2 \
   python tests/e2e/p05_workspace.py mock
 ```
 
@@ -37,6 +43,13 @@ restores the submitted text and focuses Search. The mock supplies insufficient
 evidence. The browser runner supplies conflicting evidence and scope required
 responses. It checks explicit submission, source origin, exact citation and
 focus return, and empty search results.
+
+The R3 mock journey uses a keyboard to select Markdown upload at 390 pixels,
+checks that an explicit submission sends the selected origin, and opens the
+exact citation. It checks empty results for the other three origins,
+restoration of results when the field is omitted, invalid filter responses,
+and the absence of the selector in Ask a question. The screenshot option
+also captures the filtered Search view.
 
 Run the Rekha workbench check against the same production-mode mock server.
 It covers desk navigation during indexing, the Change Brief evidence pane,
@@ -60,8 +73,10 @@ uv run --isolated --no-project --with playwright==1.65.2 \
 
 ## Live G1
 
-Use a running P04 API and worker with migrations applied to an empty,
-disposable PostgreSQL database. Use the same `DATABASE_URL` as the API.
+Use an API with the R3 search filter and a running worker with migrations
+applied to an empty, disposable PostgreSQL database. Use the same
+`DATABASE_URL` as the API. Follow the [backend setup](../../docs/backend/README.md)
+to start both processes.
 Set `AIGNITE_E2E_ENGINEERING_CREDENTIAL` and
 `AIGNITE_E2E_SUPPORT_CREDENTIAL` to the credentials provisioned by that
 API. From the repository root, seed P02 through the real intake route
@@ -73,7 +88,14 @@ uv run --isolated --no-project --with 'httpx>=0.28,<1' --with 'psycopg[binary]>=
 ```
 
 Start the web application in live mode with `AIGNITE_API_BASE_URL` pointed
-at that API. Run the browser journey against the web origin.
+at that API.
+
+```sh
+(cd apps/web && AIGNITE_MODE=live AIGNITE_API_BASE_URL=http://127.0.0.1:8000 \
+  node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3000)
+```
+
+Run the browser journey against the web origin in a second terminal.
 
 ```sh
 uv run --isolated --no-project --with playwright==1.65.2 \
@@ -90,6 +112,11 @@ The R2 checks also use the P02 development corpus to exercise all three
 abstentions through the API. Engineering opens a seeded Ledger citation.
 After switching to Support, the same search has no hits, and an Ordering
 search through the abstention action opens a granted passage.
+The R3 checks filter the same Ledger search to Markdown under both personas.
+Engineering opens the exact citation and clears the filter. Support sees
+an empty result without the restricted title, receives the same citation
+error for restricted and unknown IDs, and opens an allowed Ordering
+citation under the same Markdown filter.
 For the scaffold only, use `scaffold` with the same live-mode web setup to
 verify its safe missing-search state.
 
