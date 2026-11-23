@@ -31,6 +31,7 @@ from p04.evidence import ranked_ids, resolve
 from p04.model_questions import LocalModel, answer_with_model
 from p04.questions import answer
 from p06.graph import list_entities, neighborhood
+from p06.related_work import list_related_work
 from p07a.impact import analyze
 from p08a.issues import list_issues, review_issue
 
@@ -298,6 +299,18 @@ def entities(
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> dict:
     return list_entities(Settings.from_env(), principal, query, limit, cursor)
+
+
+@app.get("/v1/entities/{id}/related-work", operation_id="listRelatedWork")
+def entity_related_work(
+    id: str,
+    principal: Annotated[Principal, Depends(graph_session)],
+    cursor: Annotated[str | None, Query(min_length=1, max_length=1024)] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+) -> dict:
+    if not SOURCE_KEY.fullmatch(id):
+        raise IntakeError(422)
+    return list_related_work(Settings.from_env(), principal, id, limit, cursor)
 
 
 @app.get("/v1/entities/{id}/graph", operation_id="getEntityGraph")

@@ -109,6 +109,24 @@ by the citation's `source.document_id`. The
 [live backend suite](../../services/api/tests/README.md#catalog-snapshot-pilot)
 covers these operations and grants with an API and worker.
 
+## Related work
+
+R5 adds `GET /v1/entities/{id}/related-work` under OpenAPI `0.1.0`. Stop the
+workers, apply migration 008, then start the updated API and workers. The
+migration indexes declarations in active catalog snapshots, Markdown, and
+ticket exports. The worker indexes new source versions before activating them.
+
+Use a canonical ID from `GET /v1/entities`. Open the returned `evidence_id`
+through `GET /v1/evidence/{id}`. A visible entity can have an empty page.
+Hidden and unknown roots return the same `404`. Use `next_cursor` with the
+same page size until it is null. If the visible association set changes,
+request a fresh first page after `422`.
+
+See the [declaration syntax and examples](../../packages/contracts/README.md#r5-related-work)
+and the [HTTP acceptance commands](../../services/api/tests/README.md#related-work).
+The supporting source, requested entity, and any peer entity all require
+current visibility. These associations are separate from impact traversal.
+
 ## Search by source origin
 
 Send an optional `origin` to `POST /v1/search`. The accepted values are

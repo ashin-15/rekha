@@ -79,6 +79,25 @@ separate worker process, exact Unicode and CRLF citations, duplicate delivery
 and stale replay, unresolved references, identity collisions, conflicting
 owners, atomic replacement, tombstoning and cleanup, and grant and revocation.
 
+## Related work
+
+From `services/api`, use the same disposable PostgreSQL setup as for the
+catalog suite.
+
+```sh
+uv run --locked python -m pytest -q tests/test_related_work.py tests/test_catalog.py tests/test_graph.py tests/test_impact.py
+```
+
+The R5 tests upload the approved synthetic examples through Uvicorn and
+process jobs with a separate worker. They open exact declaration spans for
+all four association types, verify both API endpoints retain the declared
+direction, and cover duplicates, unresolved references, pagination, masked
+roots, grants, revocation, replacement, and deletion. They also verify that
+the explicit catalog dependency remains traversable and that related work
+adds zero paths. An upgrade test applies migration 008 to data indexed without
+related-work support and checks that a second migration run preserves the
+rows and existing graph.
+
 ## Existing regression coverage
 
 - Retrieval checks cover full-text and typo-tolerant search, exact Unicode
