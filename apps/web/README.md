@@ -113,6 +113,13 @@ to source access. API relationships identify the canonical peer and open the
 declaration that names it. Related work uses the active source and current
 session grants. The live API requires migration 008.
 
+In the R9 pilot, run **Trace impact** and choose **Load open findings**.
+The brief shows open findings that match the analyzed entities and scope.
+Open either side of a conflict in the citation drawer. If a page is partial,
+use **Next findings page** to inspect more results. **Refresh findings**
+starts again with the latest visible findings. After a change to the
+underlying sources, rerun **Analyze change** to refresh the impact paths.
+
 The live R6 pilot synchronizes Markdown from a read-only WebDAV collection.
 Synced passages appear under **Markdown upload** in Search, with exact
 version citations. Source and graph visibility follow the current provider

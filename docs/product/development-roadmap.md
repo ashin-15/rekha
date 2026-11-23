@@ -203,6 +203,39 @@ additional frozen development cases with ranking headroom. Candidate
 qualification and the sealed holdout are pending.
 [Baseline and runner](r8-ranking-evaluation.md) · [R9 kickoff](feature-prompts/R9.md)
 
+### R9 product pilot
+
+Trace impact now loads scoped open findings on demand, with exact citations
+for both sides of a conflict, a pagination cutoff, and a refresh action.
+It uses OpenAPI `0.1.0` and the existing impact, issues and evidence routes.
+The pilot uses canonical entity IDs and exact evidence IDs. The seeded legacy
+token lifetime conflict uses the subject ID for Production Auth, while the
+impact root is Production Auth API. The brief leaves that conflict out
+pending a verified backend association. Freshness findings without an exact
+impact citation also remain outside the brief. R8 ranking qualification and
+the R9 release decision remain open.
+[R9 kickoff](feature-prompts/R9.md)
+
+The production build and typecheck passed. `r9_change_brief.py`,
+`p07b_impact.py` and `p08b_findings.py` passed in mock and live Chromium.
+The R9 check exercised keyboard activation and citations at 390 pixels,
+scope exclusions, pagination, a persona switch and live grant revocation.
+A revoked citation returned a masked 404 and the finding disappeared after
+refresh. The browser restored the temporary grant. The live journey also
+imported two synthetic sources with conflicting guidance, replaced one
+through Sources, then verified that the retired citation returned 404
+and the conflict disappeared from a fresh brief. Repeat the live checks
+using the disposable [demo setup](../demo/README.md#start-the-live-demo):
+
+```sh
+uv run --isolated --no-project --with playwright==1.65.2 --with 'psycopg[binary]' \
+  python tests/e2e/r9_change_brief.py live --base http://127.0.0.1:3000
+```
+
+Run the same script with `mock` against the mock workspace. The live R9
+check requires the seeded workspace's `DATABASE_URL` and both E2E persona
+credentials. Use a fresh seed because the live test imports synthetic sources.
+
 ## Verification and handoff
 
 - For R1 and R2, run `npm --prefix apps/web run typecheck` and

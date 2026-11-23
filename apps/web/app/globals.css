@@ -473,6 +473,11 @@ blockquote { margin: 1rem 0; border: 1px solid var(--border-subtle); padding: .7
 .brief-link:hover, .brief-map summary:hover { text-decoration: underline; }
 .brief-scope { border-block-start: 1px solid var(--brief-rule); padding-block: 1rem; }
 .brief-scope p { margin-block: .4rem 0; }
+.brief-findings-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .75rem; }
+.brief-findings p[role="status"]:empty { margin-block: 0; }
+.brief-finding { border-block-start: 1px solid var(--border-subtle); padding-block: 1rem; }
+.brief-findings h4 { margin: 0; }
+.brief-findings .claim-citations { margin-block-start: .65rem; }
 .brief-map { margin-block: .8rem 1.2rem; }
 .brief-map summary { width: fit-content; padding-block: .6rem; }
 .related-work { border-block-start: 1px solid var(--brief-rule); }

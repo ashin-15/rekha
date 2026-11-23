@@ -11,6 +11,7 @@ import { errorMessage, useLatestRequest, workspaceRequest } from "./api";
 import { loadEvidence } from "./evidence-dialog";
 import type { CitationTarget } from "./evidence-dialog";
 import { ImpactGraph } from "./impact-graph";
+import { CitedChangeBrief } from "./cited-change-brief";
 import { RelatedWork } from "./related-work";
 
 type ImpactRequest = RequestBody<"analyzeImpact">;
@@ -215,6 +216,7 @@ function ImpactResults({ result, credential, open, edit, titleRef }: {
           </p>
         )}
       </section>
+      <CitedChangeBrief analysis={data} affectedIds={systems.map(({ id }) => id)} credential={credential} open={open} />
       {data.paths.length > 0 && (
         <>
           <div className="path-list-header">
