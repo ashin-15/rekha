@@ -32,7 +32,7 @@ def test_revoked_edges_consume_budget_without_database(monkeypatch):
         entities={"alpha": {"id": "alpha", "name": "Alpha", "aliases": []}},
     )
 
-    def resolve(settings, principal, ids):
+    def resolve(settings, principal, ids, *, origin_kind=None):
         if ids:
             checks.append(ids)
         return []
@@ -49,7 +49,7 @@ def test_revoked_edges_consume_budget_without_database(monkeypatch):
             return SimpleNamespace(fetchall=list)
 
     monkeypatch.setattr(evidence, "resolve", resolve)
-    monkeypatch.setattr(graph_context, "snapshot", lambda *args: view)
+    monkeypatch.setattr(graph_context, "snapshot", lambda *args, **kwargs: view)
     monkeypatch.setattr(graph_context, "connect", lambda settings: Connection())
     monkeypatch.setattr(graph_context, "MAX_EXPANDED_EDGES", 1)
     assert graph_context.graph_ids(None, SUPPORTER, "Alpha", [], 10) == []
@@ -67,8 +67,8 @@ def test_revoked_edge_still_consumes_expansion_budget(vector_service, monkeypatc
 
     original = graph_context.snapshot
 
-    def revoke_first_edge(*args):
-        view = original(*args)
+    def revoke_first_edge(*args, **kwargs):
+        view = original(*args, **kwargs)
         first = min(
             view.edges.values(), key=lambda edge: (edge["relation"], edge["id"])
         )
@@ -88,8 +88,8 @@ def test_revoked_edge_still_consumes_expansion_budget(vector_service, monkeypatc
     monkeypatch.setattr(graph_context, "MAX_EXPANDED_EDGES", 1)
     graph_votes = []
 
-    def capture_graph_votes(*args):
-        result = graph_context.graph_ids(*args)
+    def capture_graph_votes(*args, **kwargs):
+        result = graph_context.graph_ids(*args, **kwargs)
         graph_votes.extend(result)
         return result
 
@@ -190,8 +190,8 @@ def test_revoked_edges_cannot_supply_traversal_hops(vector_service, monkeypatch)
     grant_support(settings, "second")
     original = graph_context.snapshot
 
-    def revoke(*args):
-        view = original(*args)
+    def revoke(*args, **kwargs):
+        view = original(*args, **kwargs)
         with connect(settings) as conn:
             conn.execute("DELETE FROM document_grants WHERE principal_id = 'support'")
         return view
@@ -213,7 +213,7 @@ def test_cycles_limits_and_graph_failure_preserve_search(vector_service, monkeyp
     assert len(passages(settings, ENGINEER, "Alpha")) == 1
     assert backfill.index_batch(settings)[0] == 3
 
-    def unavailable(*args):
+    def unavailable(*args, **kwargs):
         raise psycopg.OperationalError("Synthetic graph outage")
 
     monkeypatch.setattr(evidence, "graph_ids", unavailable)

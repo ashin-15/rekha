@@ -17,15 +17,16 @@ from p03.db import connect, migrate
 from p04 import questions
 
 
-def ingest(client, text, key):
-    accept(upload(client, "markdown", text.encode(), key))
+def ingest(client, text, key, source_format="markdown"):
+    accept(upload(client, source_format, text.encode(), key))
     run_worker()
 
 
-def search(client, query, headers=ENGINEERING, limit=10):
-    response = client.post(
-        "/v1/search", json={"query": query, "limit": limit}, headers=headers
-    )
+def search(client, query, headers=ENGINEERING, limit=10, *, origin=None):
+    payload = {"query": query, "limit": limit}
+    if origin is not None:
+        payload["origin"] = origin
+    response = client.post("/v1/search", json=payload, headers=headers)
     assert response.status_code == 200, response.text
     data = response.json()
     validate("SearchResult", data)

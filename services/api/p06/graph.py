@@ -10,6 +10,7 @@ from uuid import NAMESPACE_URL, uuid5
 from p03.config import Principal, Settings
 from p03.db import connect
 from p03.intake import IntakeError
+from p03.source_origin import SOURCE_KIND_SQL
 
 MAX_NODES = 100
 MAX_EDGES = 200
@@ -17,12 +18,16 @@ CURSOR_KEY = token_bytes(32)
 
 # All evidence and aliases enter the snapshot through the same grant and
 # active-version check. Nothing derived from a hidden row reaches traversal.
-VISIBLE_GRAPH = """
+VISIBLE_GRAPH = f"""
 WITH granted AS MATERIALIZED (
     SELECT d.id, d.active_version_id FROM document_grants g
     JOIN documents d ON d.id = g.document_id
     WHERE g.principal_id = %(principal)s AND d.workspace = %(workspace)s
       AND d.deleted_at IS NULL
+      AND (%(origin_kind)s::text IS NULL OR EXISTS (
+          SELECT 1 FROM source_versions v WHERE v.id = d.active_version_id
+            AND ({SOURCE_KIND_SQL}) = %(origin_kind)s
+      ))
 ),
 visible AS MATERIALIZED (
     SELECT c.id FROM granted g JOIN evidence_chunks c ON c.version_id = g.active_version_id
@@ -70,6 +75,7 @@ def snapshot(
     as_of: datetime | None = None,
     *,
     include_grants: bool = False,
+    origin_kind: str | None = None,
 ) -> Snapshot:
     with connect(settings) as conn:
         rows = conn.execute(
@@ -80,6 +86,7 @@ def snapshot(
                 "as_of": as_of or datetime.now(UTC),
                 "include_grants": include_grants,
                 "historical": as_of is not None,
+                "origin_kind": origin_kind,
             },
         ).fetchall()
 

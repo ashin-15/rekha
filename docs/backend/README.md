@@ -72,6 +72,35 @@ curl -fsS "http://127.0.0.1:8000/v1/jobs/${AIGNITE_SMOKE_JOB_ID}" \
   -H "Authorization: Bearer ${AIGNITE_ENGINEERING_CREDENTIAL}"
 ```
 
+## Search by source origin
+
+Send an optional `origin` to `POST /v1/search`. The accepted values are
+`markdown_upload`, `text_upload`, `ticket_import`, and `message_import`.
+Omit the field to search across all origins. Explicit null and any value
+outside the enum return the standard `422` response.
+
+```sh
+curl -fsS http://127.0.0.1:8000/v1/search \
+  -H "Authorization: Bearer ${AIGNITE_ENGINEERING_CREDENTIAL}" \
+  -H 'Content-Type: application/json' \
+  --data '{"query":"ordering checkout","limit":10,"origin":"markdown_upload"}'
+```
+
+The search starts from authorized, active source versions of the selected
+origin. Full-text, trigram, and vector scoring and graph expansion all use
+that scope before applying their limits. Search rechecks the origin, active
+version, and grant before returning evidence. Citations retain their exact
+version IDs. Deploy the API update before clients send the field.
+
+For the R3 HTTP conformance checks, run from `services/api` with
+`AIGNITE_TEST_DATABASE_URL` set to a disposable PostgreSQL instance. Provision
+`pg_trgm` and `vector` in `public` to cover all ranking paths. The vector and
+graph tests use deterministic embeddings with the real database extension.
+
+```sh
+uv run --locked python -m pytest -q tests/test_search_origin.py tests/test_hybrid.py tests/test_graph_context.py
+```
+
 ## P10 model answering
 
 The [P10 experiment guide](p10-model-comparison.md) covers the opt-in local

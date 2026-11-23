@@ -88,7 +88,9 @@ def test_grant_revocation_after_vector_ranking_hides_citation(
         return ids
 
     monkeypatch.setattr(retrieval, "semantic_ids", revoke)
-    assert search(client, "vehicle maintenance", SUPPORT) == []
+    assert (
+        search(client, "vehicle maintenance", SUPPORT, origin="markdown_upload") == []
+    )
 
 
 def test_stale_vectors_are_hidden_on_replacement_and_deletion(
