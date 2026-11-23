@@ -34,24 +34,26 @@ visible AS MATERIALIZED (
 )
 SELECT v.id, a.from_entity, a.relation, a.to_entity, a.environment,
        a.effective_from, a.effective_to, a.review_status, NULL AS entity_id, NULL AS alias,
+       a.model_proposal,
        (a.effective_from IS NULL OR a.effective_from <= %(as_of)s)
        AND (a.effective_to IS NULL OR a.effective_to > %(as_of)s) AS effective
 FROM visible v
 JOIN graph_assertions a ON a.chunk_id = v.id
 WHERE a.review_status <> 'rejected'
+  AND (NOT a.model_proposal OR a.review_status = 'accepted' OR %(review)s)
   AND (%(historical)s OR (
         (a.effective_from IS NULL OR a.effective_from <= %(as_of)s)
         AND (a.effective_to IS NULL OR a.effective_to > %(as_of)s)
   ))
 UNION ALL
-SELECT v.id, NULL, NULL, NULL, NULL, NULL, NULL, NULL, a.entity_id, a.alias, NULL
+SELECT v.id, NULL, NULL, NULL, NULL, NULL, NULL, NULL, a.entity_id, a.alias, false, NULL
 FROM visible v
 JOIN graph_aliases a ON a.chunk_id = v.id
 UNION ALL
-SELECT g.active_version_id, e.entity, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
+SELECT g.active_version_id, e.entity, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, false, NULL
 FROM granted g JOIN catalog_entities e ON e.version_id = g.active_version_id
 UNION ALL
-SELECT id, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL FROM granted
+SELECT id, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, false, NULL FROM granted
 WHERE %(include_grants)s
 ORDER BY id
 """
@@ -70,6 +72,7 @@ class Snapshot:
     entities: dict[str, dict]
     edges: dict[str, dict]
     grants: list[str]
+    proposals: list[tuple[dict, dict, dict]]
 
 
 def snapshot(
@@ -79,12 +82,14 @@ def snapshot(
     *,
     include_grants: bool = False,
     origin_kind: str | None = None,
+    review: bool = False,
 ) -> Snapshot:
     with connect(settings) as conn:
         rows = conn.execute(
             VISIBLE_GRAPH,
             {
                 "principal": principal.id,
+                "review": review,
                 "workspace": principal.workspace,
                 "as_of": as_of or datetime.now(UTC),
                 "include_grants": include_grants,
@@ -96,6 +101,7 @@ def snapshot(
     grants = []
     entities = {}
     edges = {}
+    proposals = []
     aliases = defaultdict(set)
     for row in rows:
         if row["entity_id"] is not None:
@@ -108,8 +114,9 @@ def snapshot(
         if target is None:
             entities.setdefault(source["id"], source)
             continue
-        for entity in source, target:
-            entities.setdefault(entity["id"], entity)
+        if not row["model_proposal"] or row["review_status"] == "accepted":
+            for entity in source, target:
+                entities.setdefault(entity["id"], entity)
         if not row["effective"]:
             continue
         scope = {
@@ -119,18 +126,21 @@ def snapshot(
         }
         identity = json.dumps([source["id"], row["relation"], target["id"], scope])
         edge_id = f"edge_{uuid5(NAMESPACE_URL, identity).hex}"
-        edge = edges.setdefault(
-            edge_id,
-            {
-                "id": edge_id,
-                "from_entity_id": source["id"],
-                "to_entity_id": target["id"],
-                "relation": row["relation"],
-                "scope": scope,
-                "review_status": "open",
-                "evidence_ids": [],
-            },
-        )
+        candidate = {
+            "id": edge_id,
+            "from_entity_id": source["id"],
+            "to_entity_id": target["id"],
+            "relation": row["relation"],
+            "scope": scope,
+            "review_status": "open",
+            "evidence_ids": [],
+        }
+        if row["model_proposal"] and review:
+            if row["review_status"] == "open":
+                candidate["evidence_ids"] = [f"ev_{row['id'].hex}"]
+                proposals.append((candidate, source, target))
+            continue
+        edge = edges.setdefault(edge_id, candidate)
         status = row["review_status"]
         if status == "accepted" and edge["review_status"] == "open":
             edge["review_status"] = "accepted"
@@ -140,7 +150,7 @@ def snapshot(
 
     for entity_id, entity in entities.items():
         entity["aliases"] = sorted(aliases[entity_id])
-    return Snapshot(entities, dict(sorted(edges.items())), grants)
+    return Snapshot(entities, dict(sorted(edges.items())), grants, proposals)
 
 
 def list_entities(

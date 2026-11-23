@@ -43,5 +43,9 @@ takes a transaction-scoped advisory lock.
   This fences late ingestion jobs and permits a provider to revert to
   previously indexed content while preserving citation provenance.
 
+- Migration 010 marks model assertions and adds one durable proposal job
+  per source version. Existing deterministic assertions retain their review
+  status and graph behavior. Physical source cleanup cascades to jobs.
+
 Stop workers before upgrading. Apply the migration, then start the updated API
 and workers together. The worker handles ingestion and deletion jobs.
