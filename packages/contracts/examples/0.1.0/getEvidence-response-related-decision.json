@@ -1,0 +1,21 @@
+{
+  "id": "ev_r5_decision",
+  "chunk_id": "chunk_r5_decision",
+  "source": {
+    "document_id": "doc_r5_decision",
+    "version_id": "ver_r5_decision_1",
+    "title": "r5_checkout_decision",
+    "origin": "markdown_upload",
+    "source_url": null,
+    "source_updated_at": null,
+    "ingested_at": "2026-11-23T10:00:00Z",
+    "content_sha256": "47a20a52d860a71a66ea58dfb2c522d3956b0f29b4390cc9fadca769bce92a69"
+  },
+  "locator": {
+    "start_line": 1,
+    "end_line": 1,
+    "start_char": 0,
+    "end_char": 54
+  },
+  "quote": "Related-Decision: ent_6c77ec8011b051ca98a9b1fffe29ab2a"
+}

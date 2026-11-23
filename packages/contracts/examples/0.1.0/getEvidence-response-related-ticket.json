@@ -1,0 +1,21 @@
+{
+  "id": "ev_r5_ticket",
+  "chunk_id": "chunk_r5_ticket",
+  "source": {
+    "document_id": "doc_r5_ticket",
+    "version_id": "ver_r5_ticket_1",
+    "title": "Checkout rehearsal",
+    "origin": "ticket_import",
+    "source_url": null,
+    "source_updated_at": null,
+    "ingested_at": "2026-11-23T10:00:00Z",
+    "content_sha256": "330f184643787e03b6ee78f1c1f1f887bd64430ec3a381c7813707b6cca6953f"
+  },
+  "locator": {
+    "start_line": 1,
+    "end_line": 1,
+    "start_char": 0,
+    "end_char": 52
+  },
+  "quote": "Related-Ticket: ent_6c77ec8011b051ca98a9b1fffe29ab2a"
+}

@@ -1,0 +1,22 @@
+{
+  "id": "ev_r5_api_provider",
+  "chunk_id": "chunk_r5_api_provider",
+  "source": {
+    "document_id": "doc_r5_catalog",
+    "version_id": "ver_r5_catalog_1",
+    "title": "synthetic-r5 (production)",
+    "origin": "catalog_import",
+    "source_url": null,
+    "source_updated_at": null,
+    "ingested_at": "2026-11-23T10:00:00Z",
+    "content_sha256": "ed18ad9275a733b7e8aa9f3e7e22c06be7db5314057171335256b022ab6a8bbd"
+  },
+  "locator": {
+    "start_line": 21,
+    "end_line": 21,
+    "start_char": 388,
+    "end_char": 401,
+    "field_path": "/1/spec/providesApis/0"
+  },
+  "quote": "'api:refunds'"
+}
