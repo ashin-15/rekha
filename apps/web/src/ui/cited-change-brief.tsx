@@ -1,0 +1,140 @@
+"use client";
+
+import { useRef, useState } from "react";
+import type { ImpactAnalysis, Issue, IssuePage } from "../contract";
+import { errorMessage, useLatestRequest, workspaceRequest } from "./api";
+import type { CitationTarget } from "./evidence-dialog";
+
+type OpenCitation = (target: CitationTarget, trigger: HTMLButtonElement) => void;
+type Scope = ImpactAnalysis["edges"][number]["scope"];
+
+function inScope(scope: Scope, analysis: ImpactAnalysis) {
+  const asOf = Date.parse(analysis.as_of);
+  return scope.environment === analysis.environment
+    && (scope.effective_from === null || Date.parse(scope.effective_from) <= asOf)
+    && (scope.effective_to === null || asOf < Date.parse(scope.effective_to));
+}
+
+function scopedFindings(page: IssuePage, analysis: ImpactAnalysis, affectedIds: string[]) {
+  const entityIds = new Set([analysis.root_entity_id, ...affectedIds]);
+  const pathEdgeIds = new Set(analysis.paths.flatMap(({ edge_ids }) => edge_ids));
+  const evidenceIds = new Set([
+    ...analysis.edges.filter(({ id }) => pathEdgeIds.has(id)).flatMap(({ evidence_ids }) => evidence_ids),
+    ...analysis.owners.filter(({ entity_id }) => entityIds.has(entity_id)).flatMap(({ evidence_ids }) => evidence_ids),
+  ]);
+  return page.items.filter((issue) => {
+    if (issue.review_status !== "open") return false;
+    switch (issue.kind) {
+      case "conflict":
+        return issue.claims.every(({ subject_entity_id, scope }) =>
+          entityIds.has(subject_entity_id) && inScope(scope, analysis));
+      case "edge_review":
+        return (entityIds.has(issue.edge.from_entity_id) || entityIds.has(issue.edge.to_entity_id))
+          && inScope(issue.edge.scope, analysis);
+      case "freshness":
+        return issue.evidence_ids.some((id) => evidenceIds.has(id));
+    }
+  });
+}
+
+const headings: Record<Issue["kind"], string> = {
+  conflict: "Conflicting guidance",
+  freshness: "Source freshness",
+  edge_review: "Dependency awaiting review",
+};
+
+function findingCitations(issue: Issue) {
+  if (issue.kind === "conflict") {
+    return issue.claims.map(({ evidence_id, value }) => ({
+      id: evidence_id,
+      label: `Open passage for ${value}`,
+    }));
+  }
+  const ids = issue.kind === "freshness" ? issue.evidence_ids : issue.edge.evidence_ids;
+  return ids.map((id, index) => ({
+    id,
+    label: ids.length === 1 ? "Open finding passage" : `Open finding passage ${index + 1}`,
+  }));
+}
+
+type FindingsState =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "error"; message: string }
+  | { status: "ready"; findings: Issue[]; cursor: string | null; page: number };
+
+export function CitedChangeBrief({ analysis, affectedIds, credential, open }: {
+  analysis: ImpactAnalysis;
+  affectedIds: string[];
+  credential?: string;
+  open: OpenCitation;
+}) {
+  const [state, setState] = useState<FindingsState>({ status: "idle" });
+  const { start } = useLatestRequest();
+  const loadButton = useRef<HTMLButtonElement>(null);
+
+  async function load(cursor?: string, page = 1) {
+    if (state.status === "loading") return;
+    setState({ status: "loading" });
+    const signal = start();
+    const params = new URLSearchParams({ status: "open", limit: "20" });
+    if (cursor) params.set("cursor", cursor);
+    try {
+      const result = await workspaceRequest<IssuePage>(`issues?${params}`, credential, signal);
+      if (!signal.aborted) {
+        setState({
+          status: "ready",
+          findings: scopedFindings(result, analysis, affectedIds),
+          cursor: result.next_cursor,
+          page,
+        });
+      }
+    } catch (error) {
+      if (!signal.aborted) setState({ status: "error", message: errorMessage(error) });
+    }
+  }
+
+  const ready = state.status === "ready" ? state : undefined;
+  const loading = state.status === "loading";
+  return (
+    <section className="brief-scope brief-findings" aria-labelledby="brief-findings-heading">
+      <h3 id="brief-findings-heading">Open findings for this change</h3>
+      <p className="hint">Matches the analyzed systems and change scope. Freshness findings require a matching impact citation.</p>
+      <div className="brief-findings-actions">
+        <button ref={loadButton} type="button" className="secondary" aria-disabled={loading} onClick={() => void load()}>
+          {ready ? "Refresh findings" : "Load open findings"}
+        </button>
+        {ready?.cursor && (
+          <button type="button" className="secondary" onClick={() => {
+            loadButton.current?.focus();
+            if (ready.cursor) void load(ready.cursor, ready.page + 1);
+          }}>Next findings page</button>
+        )}
+      </div>
+      {loading && <p className="hint">Loading findings…</p>}
+      <p role="status" className="hint">
+        {ready && (ready.findings.length
+          ? `Findings page ${ready.page} loaded.`
+          : `No matching open findings on page ${ready.page}.`)}
+      </p>
+      {state.status === "error" && <p className="error" role="alert">{state.message}</p>}
+      {ready?.cursor && <p className="impact-cutoff">Coverage is partial. More open findings are available.</p>}
+      {ready && ready.findings.length > 0 && (
+        <ul className="results-list">
+          {ready.findings.map((issue) => (
+            <li className="brief-finding" key={issue.id}>
+              <h4>{headings[issue.kind]}</h4>
+              <p>{issue.message}</p>
+              <div className="claim-citations">
+                {findingCitations(issue).map(({ id, label }, index) => (
+                  <button className="citation" type="button" key={`${id}-${index}`}
+                    onClick={(event) => open({ id }, event.currentTarget)}>{label}</button>
+                ))}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
