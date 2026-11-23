@@ -9,6 +9,10 @@
 
 ### Added
 
+- R8 adds a live exact-passage ranking evaluator and lexical baseline. All
+  13 positive development cases recalled every labeled passage. Candidate
+  qualification and reserved holdout evaluation remain open.
+
 - R7 adds optional local model proposals for graph relationships. Engineering
   reviews each cited support before it contributes to impact analysis. On six
   synthetic documents the model proposed two valid supports for one new
