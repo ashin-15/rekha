@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { DragEvent, FormEvent } from "react";
-import { ID_PATTERN, MAX_UPLOAD_BYTES, uploadFormat } from "../contract";
+import { ID_PATTERN, MAX_UPLOAD_BYTES, requiresSourceKey, uploadFormat } from "../contract";
 import type { Ingestion, IngestionFormat, Job, SourceFailure } from "../contract";
 import { WorkbenchIcon } from "./workbench-icon";
 import { errorMessage, useLatestRequest, workspaceRequest } from "./api";
@@ -132,10 +132,10 @@ type Batch = {
 };
 
 function prepareUpload({ file, key, format }: SelectedFile) {
-  if (!format) return { error: "Choose a Markdown, plain text, or JSON export file." };
+  if (!format) return { error: "Choose Markdown, plain text, a JSON export, or a Backstage YAML snapshot." };
   if (file.size === 0) return { error: "Choose a file with content." };
   if (file.size > MAX_UPLOAD_BYTES) return { error: "The file exceeds the 2 MiB limit." };
-  if (format !== "export_json" && !ID_PATTERN.test(key)) {
+  if (requiresSourceKey(format) && !ID_PATTERN.test(key)) {
     return { error: "Use 1 to 128 letters, digits, hyphens, or underscores for the source key." };
   }
   return { file, format, key };
@@ -178,7 +178,7 @@ export function Intake({ credential, onIndexed }: {
     event.preventDefault();
     if (pending) return;
     if (selected.length === 0) {
-      setIssue("Choose a Markdown, plain text, or JSON export file.");
+      setIssue("Choose Markdown, plain text, a JSON export, or a Backstage YAML snapshot.");
       return;
     }
 
@@ -189,12 +189,12 @@ export function Intake({ credential, onIndexed }: {
     }
     const keyCounts = new Map<string, number>();
     for (const candidate of candidates) {
-      if (candidate.format && candidate.format !== "export_json") {
+      if (candidate.format && requiresSourceKey(candidate.format)) {
         keyCounts.set(candidate.key, (keyCounts.get(candidate.key) ?? 0) + 1);
       }
     }
     const uploads = candidates.map((candidate) => {
-      if (candidate.format && candidate.format !== "export_json" && (keyCounts.get(candidate.key) ?? 0) > 1) {
+      if (candidate.format && requiresSourceKey(candidate.format) && (keyCounts.get(candidate.key) ?? 0) > 1) {
         return { error: "Use a unique source key in this batch." };
       }
       return candidate;
@@ -217,7 +217,7 @@ export function Intake({ credential, onIndexed }: {
         const data = new FormData();
         data.append("format", upload.format);
         data.append("file", upload.file);
-        if (upload.format !== "export_json") data.append("source_key", upload.key);
+        if (requiresSourceKey(upload.format)) data.append("source_key", upload.key);
 
         let status: UploadStatus;
         try {
@@ -259,17 +259,17 @@ export function Intake({ credential, onIndexed }: {
       >
         <h2 id="import-heading">Import a source</h2>
         <p className="muted" id="source-file-hint">
-          Drop Markdown, plain text, or version-1 JSON export files here, or choose them. Up to 2 MiB per file.
+          Choose or drop Markdown, plain text, version-1 JSON exports, or Backstage YAML snapshots. Up to 2 MiB per file.
         </p>
         <form aria-labelledby="import-heading" onSubmit={submit}>
           <label htmlFor="source-file">Source file</label>
-          <input id="source-file" type="file" accept=".md,.markdown,.txt,.json" multiple disabled={pending}
+          <input id="source-file" type="file" accept=".md,.markdown,.txt,.json,.yaml,.yml" multiple disabled={pending}
             ref={fileInput} aria-describedby="source-file-hint"
             onChange={(event) => selectFiles(event.currentTarget.files)}
           />
           {selected.map(({ file, format, key }, index) => {
             const keyId = multiple ? `source-key-${index}` : "source-key";
-            const needsKey = format && format !== "export_json";
+            const needsKey = requiresSourceKey(format);
             if (!multiple && !needsKey) return null;
             return (
               <div className="form-field" key={index}>
@@ -292,8 +292,11 @@ export function Intake({ credential, onIndexed }: {
               </div>
             );
           })}
-          {selected.some(({ format }) => format && format !== "export_json") && (
+          {selected.some(({ format }) => requiresSourceKey(format)) && (
             <p id="key-tip" className="hint">Reuse a source key when replacing the same source.</p>
+          )}
+          {selected.some(({ format }) => format === "backstage_yaml") && (
+            <p className="hint">A catalog snapshot replaces the previous snapshot for the catalog and environment named in its header.</p>
           )}
           <button type="submit" className="secondary" disabled={pending}>
             {pending ? "Uploading…" : multiple ? "Import sources" : "Import source"}

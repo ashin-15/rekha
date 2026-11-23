@@ -46,7 +46,7 @@ focus return, and empty search results.
 
 The R3 mock journey uses a keyboard to select Markdown upload at 390 pixels,
 checks that an explicit submission sends the selected origin, and opens the
-exact citation. It checks empty results for the other three origins,
+exact citation. It checks empty results for the other four origins,
 restoration of results when the field is omitted, invalid filter responses,
 and the absence of the selector in Ask a question. The screenshot option
 also captures the filtered Search view.
@@ -119,6 +119,28 @@ error for restricted and unknown IDs, and opens an allowed Ordering
 citation under the same Markdown filter.
 For the scaffold only, use `scaffold` with the same live-mode web setup to
 verify its safe missing-search state.
+
+### R4 catalog browser acceptance
+
+Use the mock and live web servers above with a build that includes the R4
+consumer. In live mode, use a disposable database with migration 007 applied
+and a running worker. Export the test credentials and `DATABASE_URL` for
+the live runner, which updates grants for the synthetic snapshot.
+
+```sh
+uv run --isolated --no-project --with playwright==1.65.2 \
+  python tests/e2e/r4_catalog.py mock --base http://127.0.0.1:3105
+uv run --isolated --no-project --with playwright==1.65.2 --with 'psycopg[binary]==3.3.9' \
+  python tests/e2e/r4_catalog.py live --base http://127.0.0.1:3000
+```
+
+Both modes import the synthetic YAML example, filter to Backstage sources,
+and open the original dependency and ownership scalars with their exact
+field paths and version IDs. The live runner also checks Support before
+grant, after grant, and after revocation, replaces the snapshot through the
+`.yml` upload path, checks that old citations return `404`, then deletes the
+replacement through the citation drawer. Use a fresh disposable snapshot
+for the live journey.
 
 ### P04 baseline result
 

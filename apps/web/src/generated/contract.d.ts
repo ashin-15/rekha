@@ -15,7 +15,7 @@ export interface paths {
         put?: never;
         /**
          * Queue a source ingestion
-         * @description Accept one Markdown/text document or one JSON export file. A valid export envelope can contain rejected records. Return immediate rejections and process the accepted records as a durable job. Identical retries for the same source identity and content reuse the existing version.
+         * @description Accept one Markdown/text document, JSON export, or synthetic Backstage YAML catalog snapshot. A valid export envelope can contain rejected records. Return immediate rejections and process accepted sources as a durable job. A catalog upload is one source backed by one version and one document grant. Reject an invalid catalog snapshot as a whole before queueing. Identical retries for the same source identity and content reuse the existing version. A successful catalog replacement activates the complete new snapshot atomically.
          */
         post: operations["createIngestion"];
         delete?: never;
@@ -250,16 +250,23 @@ export interface components {
             details: components["schemas"]["ErrorDetail"][];
         };
         /** @enum {string} */
-        IngestionFormat: "markdown" | "text" | "export_json";
+        IngestionFormat: "markdown" | "text" | "export_json" | "backstage_yaml";
         IngestionRequest: {
             format: components["schemas"]["IngestionFormat"];
             /**
              * Format: binary
-             * @description A UTF-8 file of at most 2 MiB.
+             * @description A UTF-8 file of at most 2 MiB. For backstage_yaml, the first YAML document is a CatalogSnapshotHeader followed by zero to 50 Backstage descriptors. The remaining documents form the complete snapshot for the declared catalog and environment. Invalid YAML returns 400. Invalid snapshot structure or duplicate canonical identities return 422.
              */
             file: string;
-            /** @description Required for Markdown and text. Omit for exports, whose records carry stable source keys. */
+            /** @description Required for Markdown and text. Omit for exports, whose records carry stable source keys, and catalog snapshots, whose identity comes from the header. */
             source_key?: components["schemas"]["Id"];
+        };
+        CatalogSnapshotHeader: {
+            /** @constant */
+            version: "1";
+            /** @description Stable catalog instance key within the current workspace. */
+            catalog: string;
+            environment: components["schemas"]["Environment"];
         };
         ExportRecord: {
             source_key: components["schemas"]["Id"];
@@ -312,7 +319,7 @@ export interface components {
             updated_at: components["schemas"]["Timestamp"];
         };
         /** @enum {string} */
-        SourceOrigin: "markdown_upload" | "text_upload" | "ticket_import" | "message_import";
+        SourceOrigin: "markdown_upload" | "text_upload" | "ticket_import" | "message_import" | "catalog_import";
         Source: {
             document_id: components["schemas"]["Id"];
             version_id: components["schemas"]["Id"];
@@ -328,6 +335,8 @@ export interface components {
             end_line: number;
             start_char: number;
             end_char: number;
+            /** @description Present for catalog assertion citations. The first segment is the zero-based YAML document index, counting the snapshot header as document zero. A dependsOn citation includes the zero-based sequence item index. The quote is the exact scalar lexeme at these bounds in the newline-normalized source version. */
+            field_path?: string;
         };
         Evidence: {
             id: components["schemas"]["Id"];

@@ -23,6 +23,10 @@ import answered from "../../../../packages/contracts/examples/0.1.0/answerQuesti
 import abstained from "../../../../packages/contracts/examples/0.1.0/answerQuestion-response-abstained.json";
 import impactExample from "../../../../packages/contracts/examples/0.1.0/analyzeImpact-response-ok.json";
 import emptyImpact from "../../../../packages/contracts/examples/0.1.0/analyzeImpact-response-empty.json";
+import catalogIntake from "../../../../packages/contracts/examples/0.1.0/createIngestion-request-catalog.json";
+import catalogImpact from "../../../../packages/contracts/examples/0.1.0/analyzeImpact-response-catalog.json";
+import catalogDependency from "../../../../packages/contracts/examples/0.1.0/getEvidence-response-catalog-dependency.json";
+import catalogOwner from "../../../../packages/contracts/examples/0.1.0/getEvidence-response-catalog-owner.json";
 import { ID_PATTERN, MAX_UPLOAD_BYTES, uploadFormat } from "../contract";
 import type { Job, RequestBody } from "../contract";
 import { errorResponse, noStore } from "./workspace";
@@ -33,11 +37,11 @@ function json(data: unknown, status = 200) {
 
 const evidenceExamples = new Map([
   orderingEvidence, invoicingEvidence, supportEvidence, orderingOwner, invoicingOwner, supportOwner,
-  conflictA, conflictB, freshnessEvidence,
+  conflictA, conflictB, freshnessEvidence, catalogDependency, catalogOwner,
 ].map((item) => [item.id, item]));
 
 const searchOrigins: ReadonlySet<unknown> = new Set<NonNullable<RequestBody<"searchSources">["origin"]>>([
-  "markdown_upload", "text_upload", "ticket_import", "message_import",
+  "markdown_upload", "text_upload", "ticket_import", "message_import", "catalog_import",
 ]);
 
 function mockImpact(data: Partial<RequestBody<"analyzeImpact">> | null) {
@@ -48,6 +52,9 @@ function mockImpact(data: Partial<RequestBody<"analyzeImpact">> | null) {
     || typeof asOf !== "string" || !asOf.endsWith("Z") || !Number.isFinite(Date.parse(asOf))
     || !Number.isInteger(maxDepth) || maxDepth < 1 || maxDepth > 3) {
     return errorResponse(422, "Check the impact request fields.");
+  }
+  if (root === catalogImpact.root_entity_id && environment === catalogImpact.environment) {
+    return json({ ...catalogImpact, as_of: asOf, limits: { ...catalogImpact.limits, max_depth: maxDepth } });
   }
   if (root !== impactExample.root_entity_id || environment !== impactExample.environment) {
     return errorResponse(404, "The requested resource was not found.");
@@ -113,6 +120,12 @@ async function mockIntake(request: Request) {
   if (file.size > MAX_UPLOAD_BYTES) return errorResponse(413, "The file exceeds 2 MiB.");
   const format = uploadFormat(file.name);
   if (!format || data.get("format") !== format) return errorResponse(415, "Unsupported file format.");
+  if (format === "backstage_yaml") {
+    if (data.has("source_key") || (await file.text()).replace(/\r\n?/g, "\n") !== catalogIntake.file) {
+      return errorResponse(422, "Use the synthetic Backstage catalog example in mock mode.");
+    }
+    return json({ ...acceptedUpload, job_id: mockJobId("plain", 1) }, 202);
+  }
   if (format !== "export_json") {
     const key = data.get("source_key");
     if (typeof key !== "string" || !ID_PATTERN.test(key) || file.size === 0)
@@ -224,7 +237,7 @@ export async function mockWorkspace(request: Request, [name, id]: string[]) {
   if (name === "entities") {
     const { searchParams } = new URL(request.url);
     const query = searchParams.get("query")?.trim().toLowerCase() ?? "";
-    const items = entityExample.items.filter(({ name, aliases }) =>
+    const items = [...entityExample.items, ...catalogImpact.entities].filter(({ name, aliases }) =>
       [name, ...aliases].some((label) => label.toLowerCase().includes(query)),
     );
     return json({ items, next_cursor: null });
@@ -240,6 +253,9 @@ export async function mockWorkspace(request: Request, [name, id]: string[]) {
     if ((origin !== undefined && !searchOrigins.has(origin))
       || !Number.isInteger(limit) || limit < 1 || limit > 20) {
       return errorResponse(422, "Check the file or request fields.");
+    }
+    if ((origin === undefined || origin === "catalog_import") && /commerce\/checkout|component:identity/i.test(query)) {
+      return json({ hits: [catalogDependency, catalogOwner].slice(0, limit).map((evidence, index) => ({ rank: index + 1, evidence })) });
     }
     if (!/\b(ordering|checkout|legacy|session|token)\b/i.test(query)) return json(emptySearch);
     const hits = searchResult.hits
