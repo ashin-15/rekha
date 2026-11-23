@@ -30,6 +30,9 @@ takes a transaction-scoped advisory lock.
   the migration command afterward; previously applied migrations stay intact.
   This migration provisions storage only; embedding generation and retrieval
   are separate implementation tasks.
+- Migration 007 adds the catalog source format, an optional YAML field path
+  on evidence chunks, and versioned catalog entities. Deleting the source
+  version removes its catalog entities during worker cleanup.
 
 Stop workers before upgrading. Apply the migration, then start the updated API
 and workers together. The worker handles ingestion and deletion jobs.

@@ -20,7 +20,7 @@ LOGGER = logging.getLogger(__name__)
 # Restrict rows before either scoring function sees source text. The resolve
 # query uses the same predicate in a fresh transaction.
 VISIBLE_CHUNKS = f"""
-SELECT c.id, c.start_char, c.end_char, c.start_line, c.end_line, c.search_terms,
+SELECT c.id, c.start_char, c.end_char, c.start_line, c.end_line, c.search_terms, c.field_path,
        v.id AS version_id, v.indexed_at, v.title, v.source_updated_at, v.source_url,
        v.content_hash, ({SOURCE_KIND_SQL}) AS source_kind,
        d.id AS document_id, d.family, d.source_key, c.searchable,
@@ -174,6 +174,14 @@ class Passage:
 
     def evidence(self) -> dict:
         row = self.row
+        locator = {
+            "start_char": row["start_char"],
+            "end_char": row["end_char"],
+            "start_line": row["start_line"],
+            "end_line": row["end_line"],
+        }
+        if row["field_path"] is not None:
+            locator["field_path"] = row["field_path"]
         return {
             "id": f"ev_{self.id.hex}",
             "chunk_id": str(self.id),
@@ -187,12 +195,7 @@ class Passage:
                 "ingested_at": _timestamp(row["indexed_at"]),
                 "content_sha256": row["content_hash"],
             },
-            "locator": {
-                "start_char": row["start_char"],
-                "end_char": row["end_char"],
-                "start_line": row["start_line"],
-                "end_line": row["end_line"],
-            },
+            "locator": locator,
             "quote": self.quote,
         }
 
