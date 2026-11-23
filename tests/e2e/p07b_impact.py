@@ -126,7 +126,9 @@ def check_unavailable_citation(page, button, status):
 def check_affected_systems(page, results, data):
     table = results.get_by_role("table")
     expect(table.get_by_role("row")).to_have_count(4)
-    expect(table.get_by_text("Production Auth API", exact=True)).to_have_count(0)
+    expect(table.get_by_role("rowheader")).to_have_text(
+        ["Invoicing", "Ordering", "Support Console"]
+    )
     ordering = table.get_by_role("button", name="Ordering", exact=True)
     evidence = results.get_by_role("complementary", name="Selected system evidence")
     exact = evidence.get_by_role("button", name="Open exact passage")
@@ -146,6 +148,32 @@ def check_affected_systems(page, results, data):
         .get_by_role("row")
         .filter(has_text="Support Console")
     ).to_contain_text("2 hops")
+
+    results.get_by_text("View dependency map", exact=True).click()
+    graph = results.get_by_role("figure").filter(has_text="Dependency graph")
+    ordering_node = graph.get_by_role("button", name="Direct · Hop 1 Ordering")
+    expect(ordering_node).to_have_attribute("aria-pressed", "true")
+    highlighted = results.locator(".impact-path[data-highlighted=true]")
+    expect(highlighted).to_have_count(1)
+    expect(highlighted).to_contain_text("Direct path to Ordering")
+    ordering_node.press("Enter")
+    expect(ordering).to_have_attribute("aria-pressed", "false")
+    expect(highlighted).to_have_count(0)
+    expect(evidence.locator("blockquote")).to_have_count(0)
+
+    support_button = table.get_by_role("button", name="Support Console", exact=True)
+    support_node = graph.get_by_role("button", name="Indirect · Hop 2 Support Console")
+    with page.expect_response(EVIDENCE + "ev_support_dependency") as response:
+        support_node.press("Enter")
+    assert response.value.ok
+    expect(support_button).to_have_attribute("aria-pressed", "true")
+    expect(highlighted).to_have_count(1)
+    expect(highlighted).to_contain_text("Indirect path to Support Console")
+    expect(evidence.locator("blockquote")).to_have_text(response.value.json()["quote"])
+    support_button.click()
+    expect(support_node).to_have_attribute("aria-pressed", "false")
+    expect(highlighted).to_have_count(0)
+    expect(evidence.locator("blockquote")).to_have_count(0)
 
     root, ordering_id = data["paths"][0]["entity_ids"]
     support_id = data["paths"][1]["entity_ids"][-1]
@@ -212,6 +240,13 @@ def check_affected_systems(page, results, data):
 
 def check_mock(page, results, screenshot):
     expect(page.get_by_text("Mock workspace", exact=True)).to_be_visible()
+    workspace_requests = []
+
+    def record_request(request):
+        if "/api/workspace/" in request.url:
+            workspace_requests.append(request.url.split("/api/workspace/", 1)[1])
+
+    page.on("request", record_request)
     pending = []
     page.route(IMPACT, lambda route: pending.append(route), times=1)
     with page.expect_response(IMPACT) as response:
@@ -222,8 +257,13 @@ def check_mock(page, results, screenshot):
         assert pending
         pending[0].continue_()
     data = response.value.json()
+    request = json_file(EXAMPLES / "analyzeImpact-request-ok.json")
     expected = json_file(EXAMPLES / "analyzeImpact-response-ok.json")
     assert data["paths"] == expected["paths"]
+    check_change_scope(results, request, data)
+    expect(results.get_by_role("table").get_by_role("row")).to_have_count(4)
+    page.remove_listener("request", record_request)
+    assert workspace_requests == ["impact-analyses"], workspace_requests
     assert check_paths(page, results, data) == 3
     expect(
         results.get_by_role("table").get_by_text("Billing Support", exact=True)
@@ -300,6 +340,17 @@ def entity_key(entity):
     scope = entity["environment"]
     name = entity["name"].casefold().removeprefix(f"{scope} ")
     return (name, scope, entity["kind"])
+
+
+def check_change_scope(results, request, analysis):
+    expect(
+        results.get_by_role("heading", name=request["change"], exact=True)
+    ).to_be_visible()
+    expect(results.get_by_text(analysis["environment"], exact=True)).to_be_visible()
+    stamp = results.locator("time")
+    expect(stamp).to_be_visible()
+    expect(stamp).to_have_attribute("datetime", analysis["as_of"])
+    expect(results.get_by_text(analysis["caveat"], exact=True)).to_be_visible()
 
 
 def check_summary(page, results, analysis):
@@ -399,6 +450,7 @@ def check_live(page, results):
         assert analysis["limits"]["cutoff_reasons"] == expected["cutoff_reasons"], (
             case_id
         )
+        check_change_scope(results, request, analysis)
         opened += check_paths(page, results, analysis)
         check_summary(page, results, analysis)
         if case_id == "P02-I01":

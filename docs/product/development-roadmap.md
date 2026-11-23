@@ -16,6 +16,9 @@ comparison and rerun affected checks on each new candidate.
 
 ## Milestone 1 - Make the existing workbench easier to use
 
+**Closed.** R1 and R2 both passed mock and live Chromium acceptance against
+the same production web build from `c3621a3` and OpenAPI `0.1.0`.
+
 | Task | Lane | Scope and exit criteria |
 | --- | --- | --- |
 | R1 **Affected systems summary** | `ashin-product` | **Verified on the Change Brief candidate.** Use the existing impact response to show one row per affected entity, excluding the changed root and owner-only entities. Show the shortest hop distance, count distinct returned path prefixes, and link visible owners and dependencies to their evidence. List and map selection reveal the existing paths and can be cleared. Keep the proposed change, environment, effective time, and cutoff visible. Verify converging paths, both direct and indirect routes to one entity, missing owners, empty and truncated results, and permission-safe summaries for both personas. The summary adds zero API requests. Selecting a system requests its exact passage through the existing evidence route. |
@@ -26,8 +29,30 @@ typecheck, Chromium mock workbench and theme checks, and P07b mock and live
 journeys passed. Live validation covered three development impact cases, eight
 hop citations, and reduced Support visibility on the seeded Auth scenario.
 
-Both browser journeys passed on their respective candidates with OpenAPI
-`0.1.0`.
+### Milestone 1 closeout
+
+- `npm --prefix apps/web run build` and `npm --prefix apps/web run typecheck`
+  passed. The shared OpenAPI validator passed all 61 examples.
+- `p07b_impact.py mock` verified the affected-system summary, converging
+  paths, shortest hops, missing owners, empty and truncated results, and
+  synchronized map and list selection and clearing. The summary issued no
+  additional workspace requests before selection. `p07b_impact.py live`
+  passed all three development cases, opened eight exact hop citations, and
+  verified the restricted Support summary and visible evidence.
+- `p05_workspace.py mock` and `p05_workspace.py live` passed. The live run
+  covered all three abstention reasons and verified exact citations and
+  Engineering and Support visibility. The G1 regression matched 10 of 10
+  development questions and opened 10 search and 11 answer citations.
+- `rekha_workbench.py` passed at 390, 768, and 1440 pixels in mock mode.
+  `rekha_theme.py` passed the keyboard, contrast, and theme behavior checks.
+
+Both modes used `next start` from the same build. The live runs used the
+extractive API and a separate indexing worker with disposable PostgreSQL
+18.7, seeded through the API with 56 synthetic source versions and 38
+Support grants. The expanded R1 assertions reran against the same build.
+[Browser commands](../../tests/e2e/README.md) ·
+[R3 product handoff](feature-prompts/R3.md)
+
 [Impact checklist](competitor-inspired-impact-todo.md#1-summarize-affected-systems-from-the-existing-impact-response) ·
 [Search checklist](glean-inspired-search-todo.md#1-connect-abstained-answers-to-source-search)
 
@@ -59,13 +84,13 @@ development cases. [Browser setup](../../tests/e2e/README.md)
 
 | Task | Lane | Scope and exit criteria |
 | --- | --- | --- |
-| R3 **Filter search by source origin** | `ashin-integration` → `backend-api` → `ashin-product` | Approve an additive filter for `POST /v1/search`, then implement it in the API before exposing it in the UI. Filter authorized active candidates before ranking limits. Verify that a relevant result outside the unfiltered top ten can surface, omission preserves existing behavior, and a restricted or revoked source contributes zero hits or metadata. |
+| R3 **Filter search by source origin** | `ashin-integration` → `backend-api` → `ashin-product` | The additive `POST /v1/search` contract and permission-scoped API filter are merged. The web selector, mocks, and browser acceptance passed. [R3 verification](#r3-verification) |
 | R4 **Import a synthetic catalog snapshot** | `ashin-integration` → `backend-api` | Pilot one Backstage descriptor bundle through versioned intake. Map explicit `spec.dependsOn` to directed dependency edges and `spec.owner` to ownership. Preserve the source version and field location. Resolve identity by catalog, kind, namespace, name, and Rekha environment. Verify duplicate delivery, unresolved references, same-name entities, conflicting owners, replacement, deletion, and grants. |
 | R5 **Show related work** | `ashin-integration` → `backend-api` → `ashin-product` | After R4 establishes canonical IDs, link visible tickets, decisions, and API relationships to systems as typed context. Verify that shared ownership, ticket assignment, and contextual links create zero operational dependency paths. Open the active citation for each displayed association. |
 
 For each contract change, Ashin approves the exact shared paths, compatibility
 plan, and examples before backend and web work proceed in their own lanes.
-[R3 contract kickoff](feature-prompts/R3.md) ·
+[R3 product kickoff](feature-prompts/R3.md) ·
 [Source filter checklist](glean-inspired-search-todo.md#2-add-server-side-source-filtering) ·
 [Catalog and related-work checklist](competitor-inspired-impact-todo.md#2-import-declared-dependencies-and-link-related-work)
 
