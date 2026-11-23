@@ -11,6 +11,7 @@ import { errorMessage, useLatestRequest, workspaceRequest } from "./api";
 import { loadEvidence } from "./evidence-dialog";
 import type { CitationTarget } from "./evidence-dialog";
 import { ImpactGraph } from "./impact-graph";
+import { RelatedWork } from "./related-work";
 
 type ImpactRequest = RequestBody<"analyzeImpact">;
 type Entity = EntityPage["items"][number];
@@ -438,6 +439,7 @@ export function ImpactDesk({ credential, mock, open }: { credential?: string; mo
         {failure && <p className="error" role="alert">{failure}</p>}
         <div aria-busy={pending}>{result && <ImpactResults result={result} credential={credential} open={open} edit={edit} titleRef={titleRef} />}</div>
       </section>
+      {entity && <RelatedWork key={entity.id} entity={entity} credential={credential} openCitation={open} />}
     </>
   );
 }

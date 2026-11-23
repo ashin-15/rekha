@@ -475,6 +475,12 @@ blockquote { margin: 1rem 0; border: 1px solid var(--border-subtle); padding: .7
 .brief-scope p { margin-block: .4rem 0; }
 .brief-map { margin-block: .8rem 1.2rem; }
 .brief-map summary { width: fit-content; padding-block: .6rem; }
+.related-work { border-block-start: 1px solid var(--brief-rule); }
+.related-work .results-list { margin-block: .5rem; }
+.related-work .hit { display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; }
+.related-work .hit :is(h3, p) { margin: 0; }
+.related-work code { overflow-wrap: anywhere; }
+.related-work .claim-citations { align-items: center; }
 .brief-map-small { display: none; }
 @media (width >= 1024px) {
   .workbench[data-desk="impact"] { grid-template-columns: 216px minmax(0, 1fr); }

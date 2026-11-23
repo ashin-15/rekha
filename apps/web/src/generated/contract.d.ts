@@ -124,6 +124,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/entities/{id}/related-work": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List visible related work for a canonical entity
+         * @description Return typed associations supported by exact citations from active source versions. The requested entity, any other referenced entity, and the supporting source must be visible to the caller. Apply visibility before sorting and paging. A visible entity with no visible associations returns an empty page. The cursor is opaque and bound to the current session, requested entity, and current visible association set. An invalid or stale cursor returns 422. A null next cursor ends the list. Associations are contextual and never enter operational dependency traversal.
+         */
+        get: operations["listRelatedWork"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/impact-analyses": {
         parameters: {
             query?: never;
@@ -335,7 +355,7 @@ export interface components {
             end_line: number;
             start_char: number;
             end_char: number;
-            /** @description Present for catalog assertion citations. The first segment is the zero-based YAML document index, counting the snapshot header as document zero. A dependsOn citation includes the zero-based sequence item index. The quote is the exact scalar lexeme at these bounds in the newline-normalized source version. */
+            /** @description Present for catalog field citations. The first segment is the zero-based YAML document index, counting the snapshot header as document zero. A sequence field citation includes the zero-based item index. The quote is the exact scalar lexeme at these bounds in the newline-normalized source version. */
             field_path?: string;
         };
         Evidence: {
@@ -393,6 +413,29 @@ export interface components {
         EntityPage: {
             items: components["schemas"]["Entity"][];
             next_cursor: string | null;
+        };
+        RelatedWorkPage: {
+            entity_id: components["schemas"]["Id"];
+            items: (components["schemas"]["RelatedDocument"] | components["schemas"]["RelatedApi"])[];
+            next_cursor: string | null;
+        };
+        RelatedDocument: {
+            /** @enum {string} */
+            type: "ticket_context" | "decision_context";
+            document_id: components["schemas"]["Id"];
+            title: string;
+            /** @description Exact declaration linking the source document to the requested entity. */
+            evidence_id: components["schemas"]["Id"];
+        };
+        RelatedApi: {
+            /** @enum {string} */
+            type: "consumes_api" | "provides_api";
+            /** @description Canonical ID of the Component that declares the relationship. */
+            component_entity_id: components["schemas"]["Id"];
+            /** @description Canonical ID of the API referenced by the Component. */
+            api_entity_id: components["schemas"]["Id"];
+            /** @description Exact catalog scalar and field path proving this association. */
+            evidence_id: components["schemas"]["Id"];
         };
         /** @enum {string} */
         ReviewStatus: "open" | "accepted" | "rejected";
@@ -805,6 +848,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Graph"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    listRelatedWork: {
+        parameters: {
+            query?: {
+                /** @description Opaque next_cursor from the prior response. */
+                cursor?: components["parameters"]["Cursor"];
+                /** @description Maximum visible items to return. */
+                limit?: components["parameters"]["PageLimit"];
+            };
+            header?: never;
+            path: {
+                id: components["parameters"]["ResourceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RelatedWorkPage"];
                 };
             };
             401: components["responses"]["Unauthenticated"];
