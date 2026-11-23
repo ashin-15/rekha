@@ -285,3 +285,13 @@ cursors are opaque and bound to the session, filters, and visible issue set.
 
 The [backend test guide](../../services/api/tests/README.md) covers the HTTP,
 worker, access-control and source-lifecycle paths.
+
+## Opt-in focused lexical search
+
+Set `AIGNITE_EXPERIMENT_SEARCH_FOCUS=1` on the API to prioritize the topic
+after a colon and space in a context-prefixed search. A query without that
+separator uses the existing ranking. Results still draw from the full query,
+and the API checks access to the active version before ranking and citation
+resolution. The flag affects `POST /v1/search`. Answer ranking uses its
+existing configuration. Keep semantic retrieval disabled when reproducing
+the qualified lexical configuration.

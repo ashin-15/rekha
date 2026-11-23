@@ -1,5 +1,6 @@
 import json
 import logging
+import os
 from collections.abc import AsyncIterator
 from datetime import datetime
 from typing import Annotated, Literal
@@ -244,7 +245,13 @@ async def search(request: Request) -> dict:
     params = await read_json(request, SearchRequest)
     origin_kind = KIND_BY_ORIGIN[params.origin] if params.origin is not None else None
     ids = await run_in_threadpool(
-        ranked_ids, settings, principal, params.query, 40, origin_kind=origin_kind
+        ranked_ids,
+        settings,
+        principal,
+        params.query,
+        40,
+        origin_kind=origin_kind,
+        focus_search=os.getenv("AIGNITE_EXPERIMENT_SEARCH_FOCUS") == "1",
     )
     passages = await run_in_threadpool(
         resolve, settings, principal, ids, origin_kind=origin_kind
