@@ -190,7 +190,7 @@ def _superseded_findings(settings: Settings, principal: Principal) -> list[dict]
 
 
 def _edge_findings(settings: Settings, principal: Principal) -> list[dict]:
-    graph = snapshot(settings, principal)
+    graph = snapshot(settings, principal, review=True)
     findings = []
     for edge in graph.edges.values():
         if edge["review_status"] != "open" or not edge["evidence_ids"]:
@@ -199,6 +199,21 @@ def _edge_findings(settings: Settings, principal: Principal) -> list[dict]:
             "edge_review",
             edge["id"],
             "Verify this proposed relationship before using it for impact analysis.",
+        )
+        issue["edge"] = edge
+        findings.append(issue)
+    for edge, source, target in graph.proposals:
+        relation = {
+            "depends_on": "depends on",
+            "owned_by": "is owned by",
+            "maintained_by": "is maintained by",
+            "documents": "documents",
+            "part_of": "is part of",
+        }[edge["relation"]]
+        issue = _issue_base(
+            "edge_review",
+            [edge["id"], edge["evidence_ids"]],
+            f"Verify the proposed relationship: {source['name']} {relation} {target['name']}.",
         )
         issue["edge"] = edge
         findings.append(issue)
@@ -479,12 +494,24 @@ def review_issue(
                 if {row["id"] for row in currently_visible} != set(chunk_ids):
                     raise IntakeError(404)
                 if issue["kind"] == "edge_review":
+                    edge = issue["edge"]
+                    scope = edge["scope"]
+                    is_model_proposal = (
+                        issue_id("edge_review", edge["id"]) != issue["id"]
+                    )
                     rows = conn.execute(
                         """
                         UPDATE graph_assertions a
                         SET review_status = %s
                         WHERE a.chunk_id = ANY(%s::uuid[])
                           AND a.review_status = 'open'
+                          AND a.model_proposal = %s
+                          AND a.relation = %s
+                          AND a.from_entity->>'id' = %s
+                          AND a.to_entity->>'id' = %s
+                          AND a.environment = %s
+                          AND a.effective_from IS NOT DISTINCT FROM %s::timestamptz
+                          AND a.effective_to IS NOT DISTINCT FROM %s::timestamptz
                           AND EXISTS (
                               SELECT 1 FROM evidence_chunks c
                               JOIN documents d ON d.active_version_id = c.version_id
@@ -498,11 +525,18 @@ def review_issue(
                         (
                             "accepted" if decision == "accept" else "rejected",
                             chunk_ids,
+                            is_model_proposal,
+                            edge["relation"],
+                            edge["from_entity_id"],
+                            edge["to_entity_id"],
+                            scope["environment"],
+                            scope["effective_from"],
+                            scope["effective_to"],
                             principal.workspace,
                             principal.id,
                         ),
                     ).fetchall()
-                    if not rows:
+                    if {result["chunk_id"] for result in rows} != set(chunk_ids):
                         raise IntakeError(404)
                 row = conn.execute(
                     """

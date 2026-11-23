@@ -134,6 +134,13 @@ account and independently scoped Engineering and Support readers. Apply
 migration 009 and use the same database and private blob store as the worker.
 See [provider setup, polling, and failure behavior](r6-connector-pilot.md).
 
+## Reviewed model edge proposals
+
+R7 adds a disabled-by-default local model worker for eligible synthetic
+Markdown and text. Apply migration 010. The Findings workflow lets reviewers
+open each exact support span and approve it before the proposed edge can
+affect operational traversal. [Setup and worker metrics](r7-edge-proposals.md)
+
 ## Search by source origin
 
 Send an optional `origin` to `POST /v1/search`. The accepted values are

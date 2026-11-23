@@ -51,6 +51,7 @@ def list_related_work(
                 "as_of": datetime.now(UTC),
                 "include_grants": False,
                 "historical": False,
+                "review": False,
                 "origin_kind": None,
             },
         ).fetchall()

@@ -115,6 +115,20 @@ updates, access uncertainty, invalid and off-origin inventory, missed
 deletion, cleanup, and recreation. See the
 [WebDAV operator guide](../../../docs/backend/r6-connector-pilot.md).
 
+## Reviewed model edge proposals
+
+Use a disposable PostgreSQL database and run from `services/api`.
+
+```sh
+uv run --locked python -m pytest -q tests/test_edge_proposals.py
+```
+
+The integration tests run the existing API and ingestion worker, use a
+controlled loopback Ollama response for repeatability, and check citations,
+impact, graph-assisted context, reviewer scope, same-span isolation,
+replacement, revocation, deletion, leases and interrupted calls.
+[Real-model operator guide](../../../docs/backend/r7-edge-proposals.md)
+
 ## Existing regression coverage
 
 - Retrieval checks cover full-text and typo-tolerant search, exact Unicode

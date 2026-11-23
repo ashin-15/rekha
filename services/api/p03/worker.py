@@ -273,6 +273,15 @@ def main() -> None:
     once = parser.parse_args().once
     logging.basicConfig(level=logging.INFO)
     settings = Settings.from_env()
+    from p06.proposal_model import Ollama
+    from p06.proposals import pin_model, process_one
+
+    model = Ollama.from_env()
+    if model is not None:
+        try:
+            pin_model(settings, model.model)
+        except ValueError as error:
+            parser.error(str(error))
     next_embedding_attempt = 0.0
     while True:
         try:
@@ -307,9 +316,17 @@ def main() -> None:
             ) as error:
                 LOGGER.warning("Embedding batch deferred (%s)", type(error).__name__)
                 next_embedding_attempt = time.monotonic() + 30
+        proposal = False
+        if model is not None and (once or lease is None):
+            try:
+                proposal = process_one(settings, model)
+            except psycopg.OperationalError:
+                if once:
+                    raise
+                LOGGER.warning("Proposal database unavailable. Retrying.")
         if once:
             return
-        if lease is None:
+        if lease is None and not proposal:
             time.sleep(1)
 
 
