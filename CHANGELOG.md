@@ -9,6 +9,11 @@
 
 ### Added
 
+- R9 adds a cited change brief pilot with on-demand, scoped open findings.
+  Mock and live browser checks verified exact citations, permission
+  revocation, pagination, and source replacement. Release qualification
+  remains open.
+
 - R8 adds a live exact-passage ranking evaluator and lexical baseline. All
   13 positive development cases recalled every labeled passage. Candidate
   qualification and reserved holdout evaluation remain open.
