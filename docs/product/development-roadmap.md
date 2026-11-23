@@ -69,6 +69,25 @@ plan, and examples before backend and web work proceed in their own lanes.
 [Source filter checklist](glean-inspired-search-todo.md#2-add-server-side-source-filtering) ·
 [Catalog and related-work checklist](competitor-inspired-impact-todo.md#2-import-declared-dependencies-and-link-related-work)
 
+### R3 verification
+
+The R3 contract and API landed on local main. The product worktree adds
+**Source origin** to Search and preserves explicit submission and exact
+citations. Typecheck, production build, and P05 mock and live browser
+journeys passed using Chromium-based Brave. The live API and worker used
+PostgreSQL 18.7 with lexical retrieval, 56 seeded P02 source versions, and
+38 Support grants. Engineering opened the restricted
+Ledger citation under the Markdown filter. Support received an empty page
+for the same search and opened a granted Ordering citation under that
+filter. The G1 regression passed all ten question cases. [Commands and
+scenarios](../../tests/e2e/README.md)
+
+R4 catalog support in the web workspace is a separate product task.
+[R4 web kickoff](feature-prompts/R4.md)
+
+R5's OpenAPI contract landed on local main in `c3621a3`. Review that contract
+before opening backend implementation. [R5 contract guide](../../packages/contracts/README.md#r5-related-work)
+
 ## Milestone 3 - Synchronize one source
 
 **R6 Read-only connector pilot.** Use `backend-api` and open a separate

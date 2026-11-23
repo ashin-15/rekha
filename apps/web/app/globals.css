@@ -89,6 +89,10 @@ code, .locator dd, .rank { font-family: var(--font-mono); font-size: 12.5px; }
 .modes button[aria-selected="true"] { color: var(--chip-text); border-bottom-color: var(--evidence-link); }
 .query-form { padding-block: 1rem 1.45rem; }
 .query-entry { display: flex; gap: .55rem; align-items: stretch; }
+.query-form .query-entry { align-items: end; }
+.query-field { flex: 1; min-width: 0; }
+.query-origin select { width: 100%; min-height: 48px; border: 1px solid var(--border-subtle); border-radius: var(--radius-ui); padding: .62rem .7rem; background: var(--surface-card); color: var(--text-primary); }
+.query-form .primary { flex: none; }
 .query-input { position: relative; flex: 1; min-width: 0; }
 .query-input > svg { position: absolute; inset: 50% auto auto .8rem; transform: translateY(-50%); color: var(--text-secondary); pointer-events: none; }
 .query-input[data-search="true"] input { padding-inline-start: 2.4rem; }
@@ -323,6 +327,7 @@ blockquote { margin: 1rem 0; border: 1px solid var(--border-subtle); padding: .7
   .workbench .shell { padding: 24px 20px calc(76px + env(safe-area-inset-bottom)); }
   .connection-shell { grid-template-columns: minmax(0, 1fr); }
   .query-entry { flex-direction: column; }
+  .query-form .query-entry { align-items: stretch; }
   .query-input { flex: none; }
   .primary { width: 100%; }
   :is(input, select, textarea), input[type="file"], .impact-form :is(input, select, textarea), .impact-lookup select, .findings :is(select, textarea) { font-size: 16px; }

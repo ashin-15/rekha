@@ -36,6 +36,10 @@ const evidenceExamples = new Map([
   conflictA, conflictB, freshnessEvidence,
 ].map((item) => [item.id, item]));
 
+const searchOrigins: ReadonlySet<unknown> = new Set<NonNullable<RequestBody<"searchSources">["origin"]>>([
+  "markdown_upload", "text_upload", "ticket_import", "message_import",
+]);
+
 function mockImpact(data: Partial<RequestBody<"analyzeImpact">> | null) {
   const { root_entity_id: root, change, environment, as_of: asOf, max_depth: maxDepth = 3 } = data ?? {};
   if (typeof root !== "string" || !ID_PATTERN.test(root)
@@ -232,7 +236,17 @@ export async function mockWorkspace(request: Request, [name, id]: string[]) {
     return errorResponse(422, "Enter a query between 1 and 1000 characters.");
   }
   if (name === "search") {
-    return json(/\b(ordering|checkout|legacy|session|token)\b/i.test(query) ? searchResult : emptySearch);
+    const { origin, limit = 10 } = data;
+    if ((origin !== undefined && !searchOrigins.has(origin))
+      || !Number.isInteger(limit) || limit < 1 || limit > 20) {
+      return errorResponse(422, "Check the file or request fields.");
+    }
+    if (!/\b(ordering|checkout|legacy|session|token)\b/i.test(query)) return json(emptySearch);
+    const hits = searchResult.hits
+      .filter(({ evidence }) => origin === undefined || evidence.source.origin === origin)
+      .slice(0, limit)
+      .map((hit, index) => ({ ...hit, rank: index + 1 }));
+    return json({ ...searchResult, hits });
   }
   return json(query.trim().toLowerCase() === answeredRequest.question.toLowerCase() ? answered : {
     ...abstained, message: "The available mock source cannot support an answer to this question.",

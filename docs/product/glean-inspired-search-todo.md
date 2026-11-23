@@ -1,6 +1,6 @@
 # TODO: Bring Glean’s search and evidence patterns to Rekha
 
-- **Status:** R2 implemented. Source filtering and later work are planned.
+- **Status:** R2 landed. R3 web and browser checks passed in the product worktree.
 - **First owner:** Ashin, `ashin-product`
 - **Current API contract:** OpenAPI `0.1.0`
 
@@ -15,11 +15,11 @@
 
 ## 2. Add server-side source filtering
 
-**Proposed owner:** Theertha, `backend-api`, after joint contract approval.
+**Owners:** Theertha for backend, Ashin for web.
 
-- [ ] Agree on an additive source-origin filter for `POST /v1/search` through the shared change procedure. Preserve existing behavior when the filter is omitted.
-- [ ] Apply the filter to authorized, active candidates before ranking limits. Verify that a relevant passage outside the unfiltered top ten can surface and that restricted or revoked sources contribute zero results or metadata.
-- [ ] Update the web client and mock after the contract lands. Validate the shared examples and run the live search journey under both personas. [Ownership and shared changes](../OWNERSHIP.md#shared-change-procedure)
+- [x] Approve an additive source-origin filter for `POST /v1/search` and preserve existing behavior when the filter is omitted.
+- [x] Apply the filter to authorized active candidates before ranking limits. Backend checks cover a relevant passage outside the unfiltered top ten and restricted or revoked sources. [Backend handoff](../backend/feature-prompts/R3.md)
+- [x] Regenerate the R3 client, update the Search selector and mock, validate the shared examples, and run P05 under both personas. [R3 verification](development-roadmap.md#r3-verification)
 
 ## 3. Pilot one read-only connector
 

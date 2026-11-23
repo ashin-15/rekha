@@ -46,6 +46,13 @@ field. Edit it there or submit it as-is. Results show each passage's source
 origin. Open a citation to read the exact passage, version, and locator in
 the evidence drawer. Press Escape to return to the citation.
 
+In **Search**, choose a **Source origin** and select **Search sources** to
+apply it. Choose **All origins** and submit again to clear it. The selector
+offers Markdown upload, Plain text upload, Ticket export, and Message export.
+**Search source passages** opens an unfiltered Search draft for the submitted
+question. In mock mode, try `ordering checkout` with Markdown upload, then
+with Ticket export for an empty result. Live filtering requires the R3 API.
+
 To switch personas, choose **Disconnect** and connect with the other issued
 credential. Disconnecting clears results, citations, and job status from the
 previous session. In **Sources**, drop files onto **Import a source** or select
@@ -90,11 +97,14 @@ The P04 cross-source follow-up passed
 the live browser run with all ten development cases. See the test guide
 for the tested backend revision and earlier baseline results.
 
-Regenerate the contract declarations from the repository root after an
-approved OpenAPI update.
+Regenerate the contract declarations from the repository root using the
+approved contract revision for the web task. For the R3 selector, use the
+R3 contract commit before the separate R4 and R5 consumer updates.
 
 ```sh
-npm exec --yes --package openapi-typescript@7.10.1 -- openapi-typescript packages/contracts/openapi.yaml --output apps/web/src/generated/contract.d.ts
+r3_contract_dir=$(mktemp -d)
+git archive 03c0c80 packages/contracts | tar -x -C "$r3_contract_dir"
+npm exec --yes --package openapi-typescript@7.10.1 -- openapi-typescript "$r3_contract_dir/packages/contracts/openapi.yaml" --output apps/web/src/generated/contract.d.ts
 npm --prefix apps/web run typecheck
 npm --prefix apps/web run build
 ```

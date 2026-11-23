@@ -120,6 +120,7 @@ def search_from_abstention(page, answer, submitted, edited=None):
         field = page.get_by_label("Search terms")
         expect(field).to_be_focused()
         expect(field).to_have_value(submitted)
+        expect(page.get_by_label("Source origin")).to_have_value("")
         results = page.get_by_role("region", name="Search results")
         expect(results.get_by_role("status")).to_have_text(
             "Enter a term to find matching passages."
@@ -167,6 +168,102 @@ def check_search_hit(page, results, hits, index):
     ).to_be_visible()
     expect(dialog.locator("blockquote")).to_have_text(evidence["quote"])
     close_citation(page, dialog, button)
+
+
+def submit_origin_search(page, query, origin="", *, keyboard=False):
+    field = page.get_by_label("Search terms")
+    selector = page.get_by_label("Source origin")
+    field.fill(query)
+    button = page.get_by_role("button", name="Search sources", exact=True)
+    submitted = []
+
+    def record_search(request):
+        if request.url.endswith("/api/workspace/search"):
+            submitted.append(request.post_data_json)
+
+    page.on("request", record_search)
+    try:
+        if keyboard:
+            field.press("Tab")
+            expect(selector).to_be_focused()
+            selector.press("ArrowDown")
+            expect(selector).to_have_value(origin)
+            selector.press("Tab")
+            expect(button).to_be_focused()
+        else:
+            selector.select_option(origin)
+        assert not submitted, "Changing origin must wait for explicit submission."
+        with page.expect_response(
+            lambda response: response.url.endswith("/api/workspace/search")
+        ) as observed:
+            if keyboard:
+                page.keyboard.press("Enter")
+            else:
+                button.click()
+        assert observed.value.ok
+        body = {"query": query, "limit": 10}
+        if origin:
+            body["origin"] = origin
+        assert observed.value.request.post_data_json == body
+        assert submitted == [body]
+    finally:
+        page.remove_listener("request", record_search)
+
+    payload = observed.value.json()
+    hits = payload["hits"]
+    results = page.get_by_role("region", name="Search results")
+    expect(results.get_by_role("status")).to_contain_text("is ready.")
+    expect(results.get_by_role("listitem")).to_have_count(len(hits))
+    for row, hit in zip(results.get_by_role("listitem").all(), hits, strict=True):
+        source = hit["evidence"]["source"]
+        assert not origin or source["origin"] == origin
+        expect(row.get_by_role("heading")).to_have_text(source["title"])
+        expect(
+            row.get_by_text(ORIGIN_LABELS[source["origin"]], exact=True)
+        ).to_be_visible()
+    if not hits:
+        assert payload == json_file(EXAMPLES / "searchSources-response-empty.json")
+        expect(results.get_by_text("No matching sources.", exact=False)).to_be_visible()
+        expect(
+            results.get_by_role("button", name="Open citation", exact=False)
+        ).to_have_count(0)
+    return results, hits
+
+
+def check_mock_origin_search(page, screenshot):
+    selector = page.get_by_label("Source origin")
+    expect(selector).to_have_value("")
+    assert selector.locator("option").all_text_contents() == [
+        "All origins",
+        *ORIGIN_LABELS.values(),
+    ]
+    query = json_file(EXAMPLES / "searchSources-request-ok.json")["query"]
+    results, hits = submit_origin_search(page, query, "markdown_upload", keyboard=True)
+    assert hits
+    check_search_hit(page, results, hits, 0)
+    if screenshot:
+        page.screenshot(path=str(screenshot.with_name(screenshot.stem + "-origin.png")))
+
+    for origin in ("text_upload", "ticket_import", "message_import"):
+        _, empty = submit_origin_search(page, query, origin)
+        assert not empty
+    _, cleared = submit_origin_search(page, query)
+    assert cleared == hits, (
+        "Clearing the origin should restore the unfiltered mock results."
+    )
+
+    for value in (None, "", [], ["markdown_upload"], "unknown_origin"):
+        response = page.request.post(
+            f"{page.url.rstrip('/')}/api/workspace/search",
+            data={"query": query, "origin": value},
+        )
+        assert response.status == 422 and response.json()["code"] == "unprocessable"
+
+    page.get_by_role("tab", name="Ask a question", exact=True).click()
+    expect(selector).to_have_count(0)
+    print(
+        "R3 mock browser passed: keyboard filtering, exact citation, empty results, clearing, and invalid input."
+    )
 
 
 def check_mock_passage_search(page):
@@ -392,6 +489,7 @@ def check_mock(page, screenshot):
 
     page.set_viewport_size({"width": 390, "height": 844})
     check_mock_passage_search(page)
+    check_mock_origin_search(page, screenshot)
     assert page.locator("body").evaluate(
         "(body) => body.scrollWidth === window.innerWidth"
     )
@@ -514,6 +612,50 @@ def check_live_passage_search(
     )
 
 
+def check_live_origin_search(page, credentials, restricted_hash):
+    page.get_by_role("button", name="Disconnect").click()
+    connect(page, credentials["persona_engineering"])
+    page.get_by_role("button", name="Query", exact=True).click()
+    page.get_by_role("tab", name="Search", exact=True).click()
+    page.set_viewport_size({"width": 390, "height": 844})
+    query = "unmatched settlements"
+    results, hits = submit_origin_search(page, query, "markdown_upload", keyboard=True)
+    index = next(
+        i
+        for i, hit in enumerate(hits)
+        if hit["evidence"]["source"]["content_sha256"] == restricted_hash
+    )
+    restricted = hits[index]["evidence"]
+    check_search_hit(page, results, hits, index)
+    _, unfiltered = submit_origin_search(page, query)
+    assert restricted["id"] in {hit["evidence"]["id"] for hit in unfiltered}
+
+    page.get_by_role("button", name="Disconnect").click()
+    support = credentials["persona_support"]
+    connect(page, support)
+    page.get_by_role("button", name="Query", exact=True).click()
+    page.get_by_role("tab", name="Search", exact=True).click()
+    expect(page.get_by_label("Source origin")).to_have_value("")
+    results, hidden = submit_origin_search(page, query, "markdown_upload")
+    assert not hidden
+    expect(
+        results.get_by_text(restricted["source"]["title"], exact=True)
+    ).to_have_count(0)
+    check_masked_citation(page, support, restricted["id"])
+
+    results, allowed = submit_origin_search(
+        page, "ordering checkout", "markdown_upload"
+    )
+    assert allowed, "Support should find granted Markdown passages."
+    check_search_hit(page, results, allowed, 0)
+    assert page.locator("body").evaluate(
+        "(body) => body.scrollWidth === window.innerWidth"
+    )
+    print(
+        "R3 live browser passed: filtered Engineering and Support results, exact citations, restricted metadata and clearing."
+    )
+
+
 def check_live(page):
     expect(page.get_by_text("Live API", exact=True)).to_be_visible()
     expect(page.get_by_text("Mock workspace", exact=True)).to_have_count(0)
@@ -631,6 +773,7 @@ def check_live(page):
     print("Grade factual support and permission coverage separately.")
     assert not failures, "\n".join(failures)
     check_live_passage_search(page, cases, credentials, restricted_hash, active_persona)
+    check_live_origin_search(page, credentials, restricted_hash)
 
 
 def main():
