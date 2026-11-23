@@ -108,6 +108,7 @@ class Snapshot:
     environment: str
     entities: dict[EntityRef, dict]
     assertions: list[CatalogAssertion]
+    related_work: list[CatalogAssertion]
 
     @property
     def source_key(self) -> str:
@@ -187,6 +188,7 @@ def parse(text: str) -> Snapshot:
     newlines = [offset for offset, character in enumerate(text) if character == "\n"]
     entities = {}
     assertions = []
+    related_work = []
     for index, document in enumerate(documents[1:], start=1):
         fields = mapping(document)
         kind = name(fields.get("kind"))
@@ -236,9 +238,35 @@ def parse(text: str) -> Snapshot:
                         )
                     )
 
+        if kind == "component":
+            for field, relation in (
+                ("consumesApis", "consumes_api"),
+                ("providesApis", "provides_api"),
+            ):
+                references = spec.get(field)
+                if not isinstance(references, SequenceNode):
+                    continue
+                for position, node in enumerate(references.value):
+                    try:
+                        target = reference(node, namespace, "api")
+                    except InvalidSnapshot:
+                        continue
+                    if target.kind == "api":
+                        related_work.append(
+                            assertion(
+                                source,
+                                target,
+                                relation,
+                                f"/{index}/spec/{field}/{position}",
+                                node,
+                                newlines,
+                            )
+                        )
+
     return Snapshot(
         catalog,
         environment,
         entities,
         [item for item in assertions if item.target in entities],
+        [item for item in related_work if item.target in entities],
     )

@@ -34,5 +34,10 @@ takes a transaction-scoped advisory lock.
   on evidence chunks, and versioned catalog entities. Deleting the source
   version removes its catalog entities during worker cleanup.
 
+- Migration 008 adds a related-work index backed by exact source spans.
+  It backfills active catalog, Markdown, and exported ticket versions while
+  preserving existing citation IDs when spans match. Physical evidence
+  deletion cascades to the association index.
+
 Stop workers before upgrading. Apply the migration, then start the updated API
 and workers together. The worker handles ingestion and deletion jobs.

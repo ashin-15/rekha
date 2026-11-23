@@ -3,8 +3,11 @@ from pathlib import Path
 import psycopg
 from psycopg.rows import DictRow, dict_row
 
+from p03 import catalog
 from p03.config import Settings
+from p03.source_origin import SOURCE_KIND_SQL
 from p06.index import index_version
+from p06.related_index import index_related
 
 
 def connect(settings: Settings) -> psycopg.Connection[DictRow]:
@@ -51,6 +54,22 @@ def migrate(settings: Settings) -> None:
                                 row["canonical_text"],
                                 include_claims=migration.stem == "004_findings",
                             )
+                if migration.stem == "008_related_work":
+                    with conn.cursor(name="related_work_backfill") as versions:
+                        versions.execute(
+                            f"""
+                            SELECT v.id, v.canonical_text, ({SOURCE_KIND_SQL}) AS source_kind
+                            FROM documents d JOIN source_versions v ON v.id = d.active_version_id
+                            WHERE d.deleted_at IS NULL
+                              AND ({SOURCE_KIND_SQL}) IN ('backstage_yaml', 'markdown', 'ticket')
+                            """
+                        )
+                        for row in versions:
+                            kind, text = row["source_kind"], row["canonical_text"]
+                            snapshot = (
+                                catalog.parse(text) if kind == catalog.FORMAT else None
+                            )
+                            index_related(conn, row["id"], kind, text, snapshot)
                 conn.execute(
                     "INSERT INTO schema_migrations (version) VALUES (%s)",
                     (migration.stem,),

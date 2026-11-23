@@ -12,7 +12,9 @@ from p03 import blobs, catalog
 from p03.config import Settings
 from p03.db import connect
 from p03.intake import canonical_text, valid_text
+from p03.source_origin import SOURCE_KIND_SQL
 from p06.index import index_catalog, index_version
+from p06.related_index import index_related
 
 LEASE_SECONDS = 30
 MAX_ATTEMPTS = 3
@@ -179,6 +181,7 @@ def _save(
                 )
             if snapshot is None:
                 index_version(conn, row["id"], text)
+            index_related(conn, row["id"], row["source_kind"], text, snapshot)
             active = conn.execute(
                 "SELECT ordinal FROM source_versions WHERE id = %s",
                 (document["active_version_id"],),
@@ -208,10 +211,11 @@ def process(settings: Settings, lease: Lease) -> None:
 
     with connect(settings) as conn:
         rows = conn.execute(
-            """
+            f"""
             SELECT v.id, v.document_id, v.ordinal, v.content_hash, v.format,
-                   v.indexed_at, i.input_index
+                   v.indexed_at, i.input_index, ({SOURCE_KIND_SQL}) AS source_kind
             FROM ingestion_items i JOIN source_versions v ON v.id = i.version_id
+            JOIN documents d ON d.id = v.document_id
             WHERE i.job_id = %s AND i.state = 'pending'
             ORDER BY i.input_index
             """,
