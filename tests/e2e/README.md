@@ -164,6 +164,61 @@ context. An API relationship yields no operational path, and the explicit
 catalog dependency still traverses from Identity to Checkout. Add
 `--screenshot /tmp/rekha-related-work.png` to capture the related-work panel.
 
+### R6 WebDAV connector browser acceptance
+
+Use a fresh disposable PostgreSQL database with `pg_trgm`, migration 009,
+private source storage, and both persona credentials from Live G1. Build
+and start the web app in live mode. Start the API on port 8000 with the
+same database, storage, and credentials. The runner starts the ingestion
+worker and connector itself to control the restart and reconciliation checks.
+Use `AIGNITE_SEMANTIC_ENABLED=false` for the lexical pilot measurements.
+
+From the repository root, start the real loopback WsgiDAV fixture in a
+separate terminal. Both temporary directories stay outside the repository.
+
+```sh
+R6_DAV_ROOT=$(mktemp -d)
+R6_DAV_VENV=$(mktemp -d)
+uv venv "$R6_DAV_VENV"
+uv pip install --python "$R6_DAV_VENV/bin/python" 'WsgiDAV==4.4.1' 'cheroot==11.1.2'
+python3 tests/e2e/r6_webdav_fixture.py --root "$R6_DAV_ROOT" init --port 18761
+printf '%s\n' "$R6_DAV_ROOT"
+"$R6_DAV_VENV/bin/python" tests/e2e/r6_webdav_fixture.py --root "$R6_DAV_ROOT" serve
+```
+
+In the runner terminal, set `R6_DAV_ROOT` to the path printed above and
+export the connector credentials from the private fixture file. Use a
+fresh database and fixture for each run.
+
+```sh
+set -a
+. "$R6_DAV_ROOT/connector.env"
+set +a
+(cd services/api && uv sync --locked)
+uv run --isolated --no-project --with playwright==1.65.2 --with 'psycopg[binary]==3.3.9' \
+  python tests/e2e/r6_connector.py --base http://127.0.0.1:3000 \
+  --api-base http://127.0.0.1:8000 --api-dir "$PWD/services/api" \
+  --api-python "$PWD/services/api/.venv/bin/python" --fixture-root "$R6_DAV_ROOT"
+```
+
+The runner opens independent Chromium sessions for Engineering and Support.
+It checks Search with the Markdown filter, exact search and graph-path
+citations, entity lookup, the rendered dependency map, and masked
+retrieval of known citation and graph IDs.
+It edits the source, changes only the Support grant, interrupts the
+connector with a replacement queued and the worker stopped, replays that
+pending change, restarts the worker, and verifies that a fresh poll
+reconciles a provider deletion made while the connector is offline.
+
+The runner reports content and permission lag separately. Content edit
+lag starts when the fixture commits the file edit and ends when Search
+first renders the new passage. Grant and revocation lag start when the
+fixture commits the ACL change and end when Search first renders the
+newly allowed passage or the empty result. Each mutation triggers a poll
+immediately. These loopback measurements include process launch, provider
+requests, database work, applicable indexing, and browser observation.
+A scheduled deployment additionally incurs wait time until its next poll.
+
 ### P04 baseline result
 
 Against backend commit `f7df371`, the browser reimported the Markdown and

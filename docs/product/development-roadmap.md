@@ -134,20 +134,40 @@ source replacement, and deletion. All 61 contract examples passed.
 
 ## Milestone 3 - Synchronize one source
 
-**R6 Read-only connector pilot.** Use `backend-api` and open a separate
-`ashin-integration` task if shared configuration or contract changes are
-needed. Choose one provider that exposes content and access permissions and
-define how its identities map to Rekha grants before import. Reuse the
-worker, stable source keys, versioning, and grants. The provider and pilot
-credentials are open decisions.
-
-Verify initial import, edits, permission-only updates, deletion, duplicate
-delivery, interruption and restart, and reconciliation after a missed
-deletion. Measure content and permission sync lag separately. Once revocation
-or deletion is applied, affected sources must disappear from search,
-citations, and graph evidence for the affected session. Advance beyond the
-pilot only after live permissions and recovery checks pass.
+**R6 Read-only connector pilot.** The pilot polls one authoritative, flat
+Markdown WebDAV collection. The inventory account discovers documents.
+The connector synchronizes grants using the read access of separate provider
+accounts mapped to Rekha Engineering and Support. It reuses versioned
+intake, the ingestion worker, and active evidence checks under OpenAPI
+`0.1.0`. Pilot verification used synthetic content and credentials.
+[Backend operation](../backend/r6-connector-pilot.md) ·
 [Connector checklist](glean-inspired-search-todo.md#3-pilot-one-read-only-connector)
+
+### R6 verification
+
+Backend candidate `d58d049` ran with a fresh PostgreSQL 18.7 workspace and
+migration 009, WsgiDAV 4.4.1 with cheroot 11.1.2, Next.js 16.4.6 in
+production mode, Brave 158.1.100.58, and Playwright 1.65.2. It verified the
+initial import, replacement, Support-only grant changes, duplicate poll,
+interrupted connector restart, and reconciliation of an offline deletion.
+Search, the Markdown source filter, and the dependency map showed only
+current, permitted content and exact citations. The browser tested masked requests for previously known
+citation and graph IDs after revocation and deletion. It also verified
+that a pending replacement was hidden during the worker outage, replay
+kept one pending ingestion, and restart made the replacement searchable.
+
+| Loopback observation | Elapsed |
+| --- | ---: |
+| Start of initial poll to rendered search result | 1,482 ms |
+| Provider content edit to rendered replacement passage | 918 ms |
+| Provider grant to rendered Support passage | 674 ms |
+| Provider revocation to rendered empty Support result | 675 ms |
+
+The runner invoked a poll immediately after each provider mutation. These
+single observations include browser rendering and use lexical retrieval.
+They establish no scheduled-poll latency target. The pilot fixture exercises
+three synthetic files and two mapped persona grants.
+[Browser setup and commands](../../tests/e2e/README.md#r6-webdav-connector-browser-acceptance)
 
 ## Milestone 4 - Qualify model assistance
 
@@ -157,6 +177,7 @@ pilot only after live permissions and recovery checks pass.
 | R8 **Qualify ranking changes** | `backend-api` for candidates and `ashin-product` for evaluation | Compare the current baseline and candidate on matched questions, corpus, and context budgets. Measure retrieval relevance, factual support, abstention, latency, and provider-reported tokens for model-backed calls. Set acceptance targets before tuning and reserve holdout cases for final evaluation. Confirm zero permission regressions and exact citation resolution. |
 | R9 **Cited change brief** | `ashin-product` for the workflow, with scoped backend or integration tasks if needed | After R7 and R8 pass and the source freshness and permission checks are satisfied, pilot a read-only brief for the proposed change. Build it from returned impact paths, visible owners, and open findings. Every factual claim opens its cited evidence. Show missing evidence, disagreement, and truncated coverage in the brief. |
 
+[R7 kickoff](../backend/feature-prompts/R7.md) ·
 [Graph extraction checklist](competitor-inspired-impact-todo.md#3-qualify-model-proposed-graph-edges) ·
 [Ranking and brief checklist](glean-inspired-search-todo.md#4-evaluate-ranking-and-workflow-extensions) ·
 [P10 matched comparison](g5-verification.md#matched-model-comparison)
