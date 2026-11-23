@@ -149,6 +149,12 @@ def check_live(page, brief):
         if "batch lookup cap" in issue["message"]
     )
     show_conflict(brief, restricted)
+    auth = next(
+        issue
+        for issue in engineering["items"]
+        if "legacy token lifetime" in issue["message"]
+    )
+    show_conflict(brief, auth)
 
     page.get_by_role("button", name="Disconnect").click()
     expect(brief).to_have_count(0)
@@ -156,7 +162,10 @@ def check_live(page, brief):
     brief = analyze(page, live=True)
     support = load(brief)
     expect(brief.get_by_text(restricted["message"])).to_have_count(0)
-    assert restricted["id"] not in {issue["id"] for issue in support["items"]}
+    assert {restricted["id"], auth["id"]}.isdisjoint(
+        issue["id"] for issue in support["items"]
+    )
+    expect(brief.get_by_text(auth["message"])).to_have_count(0)
     checkout = next(
         issue
         for issue in support["items"]
@@ -204,7 +213,8 @@ def check_replacement(page, base):
         content = (
             "# Synthetic R9 retry guidance\n\n"
             "Production Pilot Checkout depends on Production Auth API for tokens.\n\n"
-            f"The production Pilot Checkout checkout retry window is {minutes} minutes.\n"
+            f"The production Pilot Checkout checkout retry window is {minutes} minutes.\n\n"
+            "Review this pilot checklist by November 19, 2026 at 10:00 UTC.\n"
         )
         job = import_file(
             page,
@@ -234,6 +244,18 @@ def check_replacement(page, base):
         == {"17 minutes", "23 minutes"}
     )
     show_conflict(brief, conflict)
+    freshness_rows = brief.get_by_role("listitem").filter(
+        has_text="This source is past its explicit review date."
+    )
+    expect(freshness_rows).to_have_count(2)
+    for index in range(2):
+        with page.expect_response(EVIDENCE + "*") as response:
+            freshness_rows.nth(index).get_by_role(
+                "button", name="Open finding passage"
+            ).click()
+        assert response.value.ok
+        assert "Review this pilot checklist" in response.value.json()["quote"]
+        page.keyboard.press("Escape")
     retired = next(
         claim for claim in conflict["claims"] if claim["value"] == "17 minutes"
     )

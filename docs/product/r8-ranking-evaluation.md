@@ -1,16 +1,83 @@
 # R8 ranking evaluation
 
-**Status: development baseline measured. Ranking promotion decision: no-go
-on the current development set.** The lexical baseline recovered every
-labeled passage within the first four results. The preregistered target of
-one additional complete case at rank ten therefore cannot distinguish a
-candidate on this set. Keep P02 development as a regression suite and freeze
-additional development queries with ranking headroom before tuning. Keep
-the reserved holdout separate.
+**Decision: qualified for opt-in lexical search.** The candidate gained
+three complete development cases at recall@10, with no case losses on
+development or the reserved ranking split. OpenAPI remains `0.1.0`.
+
+The qualified flag was enabled on the production EC2 API in release
+`m4-8c438e8a`. The figures below are the frozen synthetic qualification
+results. [Production verification](milestone-4-production.md)
+
+## Frozen comparison
+
+The baseline was `0b90aab`. The candidate puts passages that match the focus
+after a colon and space ahead of matches from the full query. The full query
+still supplies lexical and trigram results. The trial uses API pool 40 and
+returns the first ten results. It changes search only. The answer path,
+semantic retrieval settings, and permissions were identical in both arms.
+Semantic retrieval and generation were disabled, so the measured model call
+count was zero and provider token counts did not apply.
+
+A first set of eight new cases and a second set of eight search questions with
+additional context both saturated the baseline. A baseline-only calibration
+then tested six queries with pasted rollout context. All six were retained,
+including the three the baseline already passed. The final
+[22-case supplement](../../fixtures/r8/development.json) was frozen before
+candidate implementation. Labels point to exact active passages from the P02
+manifest. This measures the context-prefixed query format on one synthetic
+corpus.
+
+- Supplement SHA-256: `1d455650132756ac56417f91898021dd2de44b6a14f4938807901d91d87b9d82`
+- Candidate `services/api/main.py`: `0a87c9164f824aecc522c25ac91b3925e5c0bc8b469daac4af27ef3754aab63c`
+- Candidate `services/api/p04/evidence.py`: `1ef1ed9783bb4c20e42b3ae0ab5522dad18ca75e31dc9d20356fe76a7259e897`
+- Reserved `holdout-v2` SHA-256: `a5a0060fb540cfdc1dc3746750a967c6bdf6b95d9b2e5cc2285e75622d2ea342`
+
+Both API processes used loopback and separate equivalent copies of the
+unmodified disposable PostgreSQL 18.7 seed. Each measured request was repeated
+12 times for warmed latency. The candidate and grading settings were frozen
+before the paired reserved run. Only aggregate holdout results are reported.
+
+| Measurement | Development baseline | Development candidate | Reserved baseline | Reserved candidate |
+| --- | ---: | ---: | ---: | ---: |
+| Complete cases at recall@10 | 32/35 | 35/35 | 7/7 | 7/7 |
+| Total search requests graded | 41 | 41 | 10 | 10 |
+| Broken exact citation round trips | 0/388 | 0/388 | 0/100 | 0/100 |
+| Cases with out-of-scope hits | 0 | 0 | 0 | 0 |
+| Masked evidence probes | 35/35 | 35/35 | 35/35 | 35/35 |
+| First measured request | 23.2 ms | 41.3 ms | 27.4 ms | 22.6 ms |
+| Warmed p50 / p95 | 21.0 / 26.1 ms | 21.1 / 26.6 ms | 20.2 / 24.2 ms | 20.5 / 24.3 ms |
+
+The candidate gained R8-D18, R8-D19 and R8-D20. Warmed p95 rose 1.8% on
+development and 0.4% on the reserved split, within the 10% target. Chromium
+verified search and citation opening for Engineering and Support in both
+arms. A live HTTP check in both arms revoked and restored a Support grant,
+deleted the source through the API, and verified the passage disappeared
+from search with masked citation responses. The focused backend suite passed
+31 tests and skipped 12 vector or model cases in the lexical environment.
+The reserved results cover the ranking subset of the refreshed P02 split.
+The test does not measure production load or qualify hybrid or model ranking.
+
+Run each arm against its own seed with both E2E credentials and
+`DATABASE_URL` set. Use separate output files and supply the actual revision
+and API URL for each arm.
+
+```sh
+python tests/e2e/r8_ranking.py --api-base http://127.0.0.1:3187 \
+  --revision 0b90aab --configuration lexical --repetitions 12 \
+  --output /tmp/r8-baseline.json
+python tests/e2e/r8_ranking.py --api-base http://127.0.0.1:3190 \
+  --revision 0b90aab+focus-trial --configuration focused-lexical --repetitions 12 \
+  --baseline-report /tmp/r8-baseline.json --output /tmp/r8-candidate.json
+```
+
+Enable `AIGNITE_EXPERIMENT_SEARCH_FOCUS=1` only on the candidate search API.
+For the final reserved comparison, add `--holdout holdout-v2` to both runs and
+use distinct report paths. The runner creates reports with mode 0600. Keep
+reserved reports out of Git and tuning.
 
 ## Scope and grading
 
-The first R8 product slice is the live retrieval evaluator at
+The live retrieval evaluator is
 [tests/e2e/r8_ranking.py](../../tests/e2e/r8_ranking.py) and this report.
 [Existing R8 targets](feature-prompts/R8.md#targets-to-freeze-before-tuning)
 still apply. The evaluator submits the original question as a search query
@@ -55,27 +122,8 @@ Fixture SHA-256 values:
 - `manifest.json` - `43801a9d03e38ca613db5d4185c5cbbf51f5fdb986524a45d41f1c57d3ff844f`
 - `gold/development.json` - `7924b025baec62b97aedad4ed65353c6c844d64fe6175b54b8b799265488dce2`
 
-## Reproduce and continue
+The historical baseline used the original P02 development split only.
+Use the runner from `0b90aab` if reproducing that earlier result.
 
-Use the [live seed and setup](../demo/README.md#start-the-live-demo).
-Run both arms with freshly seeded, equivalent workspaces for candidate
-qualification. Keep retrieval configuration, model settings and corpus
-state aligned, except for the candidate change under test. Point
-`DATABASE_URL` and both `AIGNITE_E2E_*_CREDENTIAL` variables at the
-workspace for the selected arm. Use distinct output paths. From the
-repository root, with `httpx` and `psycopg` installed:
-
-```sh
-python tests/e2e/r8_ranking.py --api-base http://127.0.0.1:8000 \
-  --revision 6c18513 --configuration 'lexical, semantic and model disabled' \
-  --output /tmp/r8-lexical-baseline.json
-```
-
-For the candidate, supply its actual API revision and configuration and
-add `--baseline-report /tmp/r8-lexical-baseline.json`. A comparison on
-P02 measures regressions. For promotion, agree and freeze additional
-development cases, with exact spans and persona labels, before choosing
-and tuning a ranker. Then run the matched answer, browser and lifecycle
-checks in the kickoff, and run the sealed holdout after the freeze.
 [R8 backend scope](../backend/feature-prompts/R8.md) ·
 [R9 handoff](feature-prompts/R9.md)

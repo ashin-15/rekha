@@ -2,9 +2,10 @@
 
 The demo follows a proposed retirement of legacy session tokens on the
 Production Auth API. Use the P02 synthetic corpus and a disposable
-workspace. The live run uses OpenAPI `0.1.0` with the application integrated
-through P09b. Pin the same candidate for the clean boots, rehearsals, and
-recorded backup.
+workspace with the Milestone 4 application and OpenAPI `0.1.0`. Pin the
+same candidate for the clean boots, rehearsals, and recorded backup.
+The hosted production release has its own verification record.
+[Production release](../product/milestone-4-production.md)
 
 For a separate upload-first walkthrough, use the
 [Kubernetes change demo](kubernetes-data.md).
@@ -85,10 +86,11 @@ Record whether the model was warmed before each timed walkthrough.
    Select Ordering to see its direct dependency and open the exact passage.
    Expand **View dependency map** and select Support Console to highlight its
    indirect path through Invoicing. Open the owner evidence.
-4. **Findings.** Open **Findings** and filter to conflicts. Compare both
-   cited passages and their effective scopes for a Production Auth conflict.
-   Record a review with a synthetic reason and refresh to see the persisted
-   decision.
+4. **Cited findings.** In the Change Brief, choose **Load open findings**.
+   Open both cited passages for the legacy token lifetime conflict. Note the
+   coverage message for findings whose connection to the change is unverified.
+   To record a review with a synthetic reason, open the separate **Findings**
+   desk, filter to conflicts, and refresh after recording the decision.
 5. **Permissions.** Switch to the Support session and reload findings. Show
    that Support sees only granted evidence and cannot record a review.
 
