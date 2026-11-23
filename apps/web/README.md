@@ -40,9 +40,11 @@ source connection and results so the signed-in user can switch credentials.
 The workbench follows your system color scheme until you use the **Dark mode**
 switch in the top bar. Rekha saves that choice in the current browser.
 
-Choose **Query** to search or ask a question. Open a citation to read the
-exact passage, version, and locator in the evidence drawer. Press Escape to
-return to the citation.
+Choose **Query** to search or ask a question. If Rekha abstains, choose
+**Search source passages** to move the submitted question into the Search
+field. Edit it there or submit it as-is. Results show each passage's source
+origin. Open a citation to read the exact passage, version, and locator in
+the evidence drawer. Press Escape to return to the citation.
 
 To switch personas, choose **Disconnect** and connect with the other issued
 credential. Disconnecting clears results, citations, and job status from the
