@@ -9,6 +9,12 @@
 
 ### Added
 
+- R7 adds optional local model proposals for graph relationships. Engineering
+  reviews each cited support before it contributes to impact analysis. On six
+  synthetic documents the model proposed two valid supports for one new
+  dependency. Browser checks covered acceptance, rejection, access revocation,
+  and removal of the final supporting source.
+
 - R6 synchronizes a read-only WebDAV Markdown collection. Independent
   Engineering and Support accounts govern access to cited passages and
   dependency paths. Live browser checks verified content replacement,

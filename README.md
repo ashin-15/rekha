@@ -91,6 +91,11 @@ grants, documented relationships, and reviews. Each displayed dependency
 can be traced to the source passage that supports it.
 [Architecture](docs/ARCHITECTURE.md) · [OpenAPI contract](packages/contracts/README.md)
 
+**Reviewed edge proposals.** An optional local model proposes relationships
+from indexed passages. Engineering can inspect the cited passage and accept
+or reject each proposal in Findings. Impact analysis uses accepted evidence
+that the current viewer can open. [Worker setup and scope](docs/backend/r7-edge-proposals.md)
+
 ## For contributors
 
 Use the [workspace guide](apps/web/README.md) and
