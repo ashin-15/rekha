@@ -182,6 +182,18 @@ three synthetic files and two mapped persona grants.
 [Ranking and brief checklist](glean-inspired-search-todo.md#4-evaluate-ranking-and-workflow-extensions) ·
 [P10 matched comparison](g5-verification.md#matched-model-comparison)
 
+### R7 verification
+
+The revised local candidate passed the six-source development browser
+journey. It recovered one of two labeled new dependencies with two exact
+supporting passages and no false proposals in the review queue. The browser
+verified acceptance, rejection, grant removal, replacement, and deletion.
+The evaluation records the initial empty result, model tokens, worker time,
+and scripted review counts. R8 targets and holdout handling are specified
+before ranking tuning.
+[Edge proposal evaluation](r7-edge-proposal-evaluation.md) ·
+[R8 kickoff](feature-prompts/R8.md)
+
 ## Verification and handoff
 
 - For R1 and R2, run `npm --prefix apps/web run typecheck` and

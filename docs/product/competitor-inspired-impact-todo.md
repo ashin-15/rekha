@@ -38,10 +38,10 @@ Rekha already has bounded breadth-first impact traversal over accepted, authoriz
 
 ## 3. Qualify model-proposed graph edges
 
-- [ ] Run a disabled-by-default extractor beside the deterministic grammar on synthetic development documents. Have it return directed typed triples with an environment and exact source-span reference. Validate endpoint kinds, direction, offsets, quoted evidence, and active source version before storing a candidate. Require human acceptance before a proposal can enter impact traversal or graph-assisted retrieval.
-- [ ] Store candidate identity by source version, span, relation, and endpoints. The existing assertion key is `(chunk_id, relation)`. When two same-type claims share one passage, use distinct validated spans where possible and leave claims in review if they cannot be represented without a schema change. [Current assertion schema](../../services/api/migrations/003_evidence_graph.sql)
-- [ ] Test which claims remain after two documents support one edge and one is replaced, revoked, or deleted. Verify that the surviving citation can still open and that removing the final visible support removes the edge, derived path, and associated metadata. Test retry and interrupted indexing. Permission changes must take effect without a model call.
-- [ ] Compare deterministic extraction and candidate-assisted review on the same documents. Measure new supported edges, false proposals, reviewer effort, worker latency, and provider tokens. Keep reserved cases out of tuning. Consider model-written change briefs after these checks pass, using the work already queued in the Glean TODO. [Retrieval and graph limits](../../services/api/retrieval.md) · [P10 evaluation](g5-verification.md#matched-model-comparison)
+- [x] Run the disabled-by-default local extractor alongside the deterministic grammar. Bind directed typed proposals to exact evidence and current workspace scope, then require review before impact or graph-assisted retrieval.
+- [x] Verify separate decisions for two supports, surviving evidence after source replacement, permission-scoped visibility, and removal of the last visible path. Backend tests cover worker retry and interruption.
+- [x] Compare the candidate and deterministic grammar on the frozen six-source sample. The candidate recovered one of two labeled new edges. The browser exercised two scripted acceptances and one rejection. [R7 evaluation](r7-edge-proposal-evaluation.md)
+- [ ] Qualify a ranking candidate before evaluating model-assisted change briefs. [R8 targets](feature-prompts/R8.md)
 
 ## Evidence and limits
 

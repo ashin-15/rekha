@@ -1,0 +1,61 @@
+{
+  "split": "development",
+  "labels": [
+    {
+      "file": "01-baseline.md",
+      "quote": "Production Amber Reader depends on Production Azure Vault for signing keys.",
+      "expected_edge": {
+        "from": "Production Amber Reader",
+        "relation": "depends_on",
+        "to": "Production Azure Vault",
+        "environment": "production"
+      },
+      "deterministic_support": true
+    },
+    {
+      "file": "02-duplicate-a.md",
+      "quote": "Production Fern Console cannot issue a session without a current token from Production Willow Service.",
+      "expected_edge": {
+        "from": "Production Fern Console",
+        "relation": "depends_on",
+        "to": "Production Willow Service",
+        "environment": "production"
+      },
+      "deterministic_support": false
+    },
+    {
+      "file": "03-duplicate-b.md",
+      "quote": "Production Fern Console requires a successful response from Production Willow Service before issuing any session.",
+      "expected_edge": {
+        "from": "Production Fern Console",
+        "relation": "depends_on",
+        "to": "Production Willow Service",
+        "environment": "production"
+      },
+      "deterministic_support": false
+    },
+    {
+      "file": "04-direction.md",
+      "quote": "Production Quartz Index supplies the mandatory document metadata used by Production Opal Viewer for every lookup.",
+      "expected_edge": {
+        "from": "Production Opal Viewer",
+        "relation": "depends_on",
+        "to": "Production Quartz Index",
+        "environment": "production"
+      },
+      "deterministic_support": false
+    },
+    {
+      "file": "05-negation.md",
+      "quote": "Production Scarlet Reader does not require Production Silver Cache and can serve every request when the cache is offline.",
+      "expected_edge": null,
+      "deterministic_support": false
+    },
+    {
+      "file": "06-hypothetical.md",
+      "quote": "If the future migration were approved, Production Slate Collector might begin using Production Cobalt Hub as a required input.",
+      "expected_edge": null,
+      "deterministic_support": false
+    }
+  ]
+}
