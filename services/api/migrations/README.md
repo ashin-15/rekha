@@ -39,5 +39,9 @@ takes a transaction-scoped advisory lock.
   preserving existing citation IDs when spans match. Physical evidence
   deletion cascades to the association index.
 
+- Migration 009 stores the desired source version for connector documents.
+  This fences late ingestion jobs and permits a provider to revert to
+  previously indexed content while preserving citation provenance.
+
 Stop workers before upgrading. Apply the migration, then start the updated API
 and workers together. The worker handles ingestion and deletion jobs.

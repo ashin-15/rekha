@@ -127,6 +127,13 @@ and the [HTTP acceptance commands](../../services/api/tests/README.md#related-wo
 The supporting source, requested entity, and any peer entity all require
 current visibility. These associations are separate from impact traversal.
 
+## WebDAV Markdown connector
+
+R6 polls one read-only synthetic WebDAV collection with a dedicated inventory
+account and independently scoped Engineering and Support readers. Apply
+migration 009 and use the same database and private blob store as the worker.
+See [provider setup, polling, and failure behavior](r6-connector-pilot.md).
+
 ## Search by source origin
 
 Send an optional `origin` to `POST /v1/search`. The accepted values are
@@ -263,7 +270,8 @@ cursors are opaque and bound to the session, filters, and visible issue set.
   fails its remaining items. A retry of its upload reuses already indexed
   versions. Chunk insertion, activation, and the per-source result commit
   together. Failed replacements preserve the previous active version, and
-  an older job finishing late cannot displace a newer active version.
+  an older job finishing late cannot displace a newer active version. The
+  WebDAV connector clears the active version while a replacement indexes.
 - Keyword search, extractive answers, and graph citations share active
   evidence resolution. The [retrieval guide](../../services/api/retrieval.md)
   describes the local baseline and its limits.

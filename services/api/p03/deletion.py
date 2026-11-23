@@ -1,6 +1,9 @@
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
+from psycopg import Connection
+from psycopg.rows import DictRow
+
 from p03 import blobs
 from p03.config import Principal, Settings
 from p03.db import connect
@@ -11,7 +14,6 @@ MAX_ATTEMPTS = 3
 
 
 def queue_deletion(settings: Settings, principal: Principal, document_id: UUID) -> UUID:
-    job_id = uuid4()
     with connect(settings) as conn, conn.transaction():
         document = conn.execute(
             """
@@ -28,30 +30,37 @@ def queue_deletion(settings: Settings, principal: Principal, document_id: UUID) 
         if not principal.can_ingest:
             raise IntakeError(403)
 
-        conn.execute(
-            """
-                UPDATE documents
-                SET deleted_at = clock_timestamp(), active_version_id = NULL
-                WHERE id = %s
-                """,
-            (document_id,),
-        )
-        conn.execute(
-            """
-                INSERT INTO deletion_jobs (id, workspace, principal_id, document_id)
-                VALUES (%s, %s, %s, %s)
-                """,
-            (job_id, principal.workspace, principal.id, document_id),
-        )
-        conn.execute(
-            """
-                INSERT INTO deletion_items (job_id, content_hash, state)
-                SELECT %s, content_hash, 'pending'
-                FROM source_versions WHERE document_id = %s
-                ON CONFLICT DO NOTHING
-                """,
-            (job_id, document_id),
-        )
+        return enqueue_deletion(conn, principal, document_id)
+
+
+def enqueue_deletion(
+    conn: Connection[DictRow], principal: Principal, document_id: UUID
+) -> UUID:
+    job_id = uuid4()
+    conn.execute(
+        """
+            UPDATE documents
+            SET deleted_at = clock_timestamp(), active_version_id = NULL, desired_version_id = NULL
+            WHERE id = %s
+            """,
+        (document_id,),
+    )
+    conn.execute(
+        """
+            INSERT INTO deletion_jobs (id, workspace, principal_id, document_id)
+            VALUES (%s, %s, %s, %s)
+            """,
+        (job_id, principal.workspace, principal.id, document_id),
+    )
+    conn.execute(
+        """
+            INSERT INTO deletion_items (job_id, content_hash, state)
+            SELECT %s, content_hash, 'pending'
+            FROM source_versions WHERE document_id = %s
+            ON CONFLICT DO NOTHING
+            """,
+        (job_id, document_id),
+    )
     return job_id
 
 

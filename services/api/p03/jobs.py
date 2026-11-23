@@ -1,6 +1,9 @@
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
+from psycopg import Connection
+from psycopg.rows import DictRow
+
 from p03 import blobs
 from p03.config import Principal, Settings
 from p03.db import connect
@@ -61,37 +64,7 @@ def queue(
                     raise IntakeError(403)
                 document_id = document["id"]
 
-            version = conn.execute(
-                """
-                INSERT INTO source_versions (
-                    id, document_id, content_hash, format, title, source_url, source_updated_at
-                ) VALUES (%s, %s, %s, %s, %s, %s, %s)
-                ON CONFLICT (document_id, content_hash) DO NOTHING
-                RETURNING id
-                """,
-                (
-                    uuid4(),
-                    document_id,
-                    digest,
-                    source.format,
-                    source.title,
-                    source.source_url,
-                    source.source_updated_at,
-                ),
-            ).fetchone()
-            if version is None:
-                version = conn.execute(
-                    "SELECT id FROM source_versions WHERE document_id = %s AND content_hash = %s",
-                    (document_id, digest),
-                ).fetchone()
-                assert version is not None
-            conn.execute(
-                """
-                INSERT INTO ingestion_items (job_id, input_index, version_id, state)
-                VALUES (%s, %s, %s, 'pending')
-                """,
-                (job_id, source.input_index, version["id"]),
-            )
+            enqueue_version(conn, job_id, document_id, source, digest)
         for rejection in rejections:
             conn.execute(
                 """
@@ -101,6 +74,47 @@ def queue(
                 (job_id, rejection["input_index"], rejection["code"]),
             )
     return job_id
+
+
+def enqueue_version(
+    conn: Connection[DictRow],
+    job_id: UUID,
+    document_id: UUID,
+    source: Source,
+    digest: str,
+) -> UUID:
+    version = conn.execute(
+        """
+        INSERT INTO source_versions (
+            id, document_id, content_hash, format, title, source_url, source_updated_at
+        ) VALUES (%s, %s, %s, %s, %s, %s, %s)
+        ON CONFLICT (document_id, content_hash) DO NOTHING
+        RETURNING id
+        """,
+        (
+            uuid4(),
+            document_id,
+            digest,
+            source.format,
+            source.title,
+            source.source_url,
+            source.source_updated_at,
+        ),
+    ).fetchone()
+    if version is None:
+        version = conn.execute(
+            "SELECT id FROM source_versions WHERE document_id = %s AND content_hash = %s",
+            (document_id, digest),
+        ).fetchone()
+        assert version is not None
+    conn.execute(
+        """
+        INSERT INTO ingestion_items (job_id, input_index, version_id, state)
+        VALUES (%s, %s, %s, 'pending')
+        """,
+        (job_id, source.input_index, version["id"]),
+    )
+    return version["id"]
 
 
 def _timestamp(value: datetime) -> str:

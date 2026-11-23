@@ -133,7 +133,8 @@ def _save(
             return False
         document = conn.execute(
             """
-            SELECT id, active_version_id,
+            SELECT id, active_version_id, family,
+                   (to_jsonb(documents)->>'desired_version_id')::uuid AS desired_version_id,
                    (to_jsonb(documents)->>'deleted_at')::timestamptz AS deleted_at
             FROM documents WHERE id = %s FOR NO KEY UPDATE
             """,
@@ -186,7 +187,12 @@ def _save(
                 "SELECT ordinal FROM source_versions WHERE id = %s",
                 (document["active_version_id"],),
             ).fetchone()
-            if active is None or row["ordinal"] > active["ordinal"]:
+            should_activate = (
+                document["desired_version_id"] == row["id"]
+                if document["family"].startswith("webdav:")
+                else active is None or row["ordinal"] > active["ordinal"]
+            )
+            if should_activate:
                 conn.execute(
                     "UPDATE documents SET active_version_id = %s WHERE id = %s",
                     (row["id"], document["id"]),
