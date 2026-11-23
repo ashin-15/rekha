@@ -194,6 +194,15 @@ before ranking tuning.
 [Edge proposal evaluation](r7-edge-proposal-evaluation.md) ·
 [R8 kickoff](feature-prompts/R8.md)
 
+### R8 development baseline
+
+The live lexical baseline found all labeled passages within the first four
+results in all 13 positive P02 development cases. Keep those cases as
+regression checks. The required gain of one complete case at recall@10 needs
+additional frozen development cases with ranking headroom. Candidate
+qualification and the sealed holdout are pending.
+[Baseline and runner](r8-ranking-evaluation.md) · [R9 kickoff](feature-prompts/R9.md)
+
 ## Verification and handoff
 
 - For R1 and R2, run `npm --prefix apps/web run typecheck` and
