@@ -177,7 +177,10 @@ grants in disposable PostgreSQL.
 
 The mock journey also checks one affected-system row per entity, shortest
 distance, distinct returned path prefixes, missing owners, and unavailable
-inline evidence. With `AIGNITE_E2E_SUPPORT_CREDENTIAL` set, the live journey
+inline evidence. It checks that rendering the summary adds no workspace
+requests and that the list and map can select and clear the same paths.
+Both modes check the displayed change, environment, effective time, and
+coverage caveat. With `AIGNITE_E2E_SUPPORT_CREDENTIAL` set, the live journey
 also compares the Auth scenario between Engineering and Support, checks
 that restricted systems stay out of the summary, and opens a visible Support
 passage.

@@ -11,7 +11,7 @@
 - [x] Label each search hit with the source origin and open the exact evidence ID and version through the existing citation flow.
 - [x] Reuse the OpenAPI `0.1.0` search, question, and evidence endpoints.
 - [x] Verify typecheck, production build, and mock and live P05 journeys with the disposable P02 seed. [Verification record](development-roadmap.md#r2-verification)
-- [x] Prepare the shared contract handoff for source filtering. [R3 kickoff](feature-prompts/R3.md)
+- [x] Hand off the remaining source filter work. [R3 kickoff](feature-prompts/R3.md)
 
 ## 2. Add server-side source filtering
 
