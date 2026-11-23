@@ -98,6 +98,23 @@ adds zero paths. An upgrade test applies migration 008 to data indexed without
 related-work support and checks that a second migration run preserves the
 rows and existing graph.
 
+## WebDAV connector
+
+Use the same disposable PostgreSQL setup as the other integration tests.
+The local test provider uses real loopback HTTP with independent account
+permissions. The test runs the connector and worker as separate processes
+and checks the OpenAPI responses through Uvicorn.
+
+```sh
+uv run --locked python -m pytest -q tests/test_webdav.py
+```
+
+The scenarios cover initial import, exact citations, repeat polls, content
+replacement and reversion, a restarted connector and worker, ACL-only
+updates, access uncertainty, invalid and off-origin inventory, missed
+deletion, cleanup, and recreation. See the
+[WebDAV operator guide](../../../docs/backend/r6-connector-pilot.md).
+
 ## Existing regression coverage
 
 - Retrieval checks cover full-text and typo-tolerant search, exact Unicode
