@@ -93,8 +93,10 @@ paths:
     post:
       operationId: searchSources
       summary: Search active authorized source versions
-      description: Rank only evidence visible to the current session. A valid search with no visible matches
-        returns an empty list.
+      description: >-
+        Rank only evidence from active source versions visible to the current session. When origin is
+        supplied, restrict those candidates to the selected origin before ranking or applying candidate
+        and result limits. A valid search with no visible matches returns an empty list.
       requestBody:
         required: true
         content:
@@ -104,6 +106,8 @@ paths:
             examples:
               ok:
                 externalValue: ./examples/0.1.0/searchSources-request-ok.json
+              origin:
+                externalValue: ./examples/0.1.0/searchSources-request-origin.json
       responses:
         '200':
           description: Successful response.
@@ -855,6 +859,13 @@ components:
           $ref: '#/components/schemas/Timestamp'
         updated_at:
           $ref: '#/components/schemas/Timestamp'
+    SourceOrigin:
+      type: string
+      enum:
+        - markdown_upload
+        - text_upload
+        - ticket_import
+        - message_import
     Source:
       type: object
       additionalProperties: false
@@ -876,12 +887,7 @@ components:
           type: string
           minLength: 1
         origin:
-          type: string
-          enum:
-            - markdown_upload
-            - text_upload
-            - ticket_import
-            - message_import
+          $ref: '#/components/schemas/SourceOrigin'
         source_url:
           $ref: '#/components/schemas/SourceUrl'
         source_updated_at:
@@ -950,6 +956,9 @@ components:
           minimum: 1
           maximum: 20
           default: 10
+        origin:
+          $ref: '#/components/schemas/SourceOrigin'
+          description: Single source origin to search. Omit this field to search across all origins.
     SearchHit:
       type: object
       additionalProperties: false

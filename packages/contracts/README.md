@@ -20,6 +20,15 @@ expected behavior and contain no live test results, credentials or measurements.
   `getEvidence-response-ordering.json`. Pair `answerQuestion-request-unsupported.json`
   with the abstention. Empty search results use the same shape for absent and
   inaccessible matches.
+- **Search by origin (R3).** `searchSources-request-origin.json` restricts
+  `POST /v1/search` to `markdown_upload` and pairs with the Ordering search
+  response above. The optional `origin` field accepts one of `markdown_upload`,
+  `text_upload`, `ticket_import`, or `message_import`. Omit it to preserve the
+  existing search behavior. Null, arrays, and unknown values receive `422`.
+  Apply the filter to visible active source versions before ranking or applying
+  limits. Hits keep the same response shape and exact-version evidence IDs.
+  This additive request field retains `info.version: 0.1.0`. Deploy API support
+  before clients send `origin`, since earlier deployments reject unknown fields.
 - **Impact.** Use `query=Auth%20API` for the entity example and `depth=2` for
   the neighborhood example. Analyze the production Auth API using
   `analyzeImpact-request-ok.json`. Resolve each returned edge and owner

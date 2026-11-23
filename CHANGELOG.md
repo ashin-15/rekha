@@ -9,6 +9,12 @@
 
 ### Added
 
+- R3 added an optional source-origin filter to the search API. Lexical,
+  vector, and graph ranking apply the filter to authorized active versions
+  before ranking limits. API checks passed with offline MiniLM and pgvector,
+  including exact citations and Support grant revocation. The web selector
+  and browser checks are pending.
+
 - R2 added source search from all three abstention states, with the submitted
   question restored for editing, source origin labels, and exact citations.
   Mock and live P05 browser checks passed, including Engineering and Support
