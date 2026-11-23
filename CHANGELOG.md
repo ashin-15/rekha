@@ -13,10 +13,11 @@
   Change Brief checks for map and list selection, displayed scope, and zero
   extra workspace requests before selection. Mock and live P07b passed.
 
-- R5 defined the related-work API contract for cited tickets, decisions, and
-  catalog API relationships. All 61 contract examples passed, and a live R4
-  check confirmed that the R5 fixtures added zero dependency paths. Backend
-  and web implementation are pending.
+- R5 added the related-work API for cited tickets, decisions, and catalog API
+  relationships. Migration 008 backfills active sources. HTTP acceptance
+  verified exact citations, scoped visibility, pagination, lifecycle, and
+  that associations add zero dependency paths. All 61 contract examples
+  passed. Web implementation is pending.
 
 - R4 added versioned import of a synthetic Backstage catalog snapshot, with
   scoped entity identities, exact dependency and owner citations, and
