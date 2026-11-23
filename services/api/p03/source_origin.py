@@ -1,7 +1,11 @@
 from typing import Literal
 
 type SourceOrigin = Literal[
-    "markdown_upload", "text_upload", "ticket_import", "message_import"
+    "markdown_upload",
+    "text_upload",
+    "ticket_import",
+    "message_import",
+    "catalog_import",
 ]
 
 ORIGIN_BY_KIND: dict[str, SourceOrigin] = {
@@ -9,6 +13,7 @@ ORIGIN_BY_KIND: dict[str, SourceOrigin] = {
     "text": "text_upload",
     "ticket": "ticket_import",
     "message": "message_import",
+    "backstage_yaml": "catalog_import",
 }
 KIND_BY_ORIGIN = {origin: kind for kind, origin in ORIGIN_BY_KIND.items()}
 

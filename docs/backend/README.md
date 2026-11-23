@@ -72,10 +72,48 @@ curl -fsS "http://127.0.0.1:8000/v1/jobs/${AIGNITE_SMOKE_JOB_ID}" \
   -H "Authorization: Bearer ${AIGNITE_ENGINEERING_CREDENTIAL}"
 ```
 
+## Synthetic Backstage catalog pilot
+
+R4 imports one complete catalog and environment pair as a versioned source
+under OpenAPI `0.1.0`. Apply migration 007 before starting the API and worker.
+Use a disposable database for the pilot until web consumers support
+`catalog_import`. The
+[contract guide](../../packages/contracts/README.md#r4-synthetic-backstage-catalog-snapshot)
+describes the supported descriptor subset and field locations.
+
+From the repository root, materialize the synthetic YAML example and submit
+it with the Engineering credential.
+
+```sh
+AIGNITE_CATALOG_FILE=$(mktemp /tmp/aignite-catalog.XXXXXX)
+python3 -c 'import json, sys; sys.stdout.write(json.load(sys.stdin)["file"])' \
+  < packages/contracts/examples/0.1.0/createIngestion-request-catalog.json \
+  > "${AIGNITE_CATALOG_FILE}"
+
+curl -fsS http://127.0.0.1:8000/v1/ingestions \
+  -H "Authorization: Bearer ${AIGNITE_ENGINEERING_CREDENTIAL}" \
+  -F format=backstage_yaml -F "file=@${AIGNITE_CATALOG_FILE}"
+```
+
+Poll the returned job ID and query `GET /v1/entities?query=identity`. Select
+`component:commerce/identity` for production impact, then open the dependency
+and owner evidence IDs via `GET /v1/evidence/{id}`. Check that both point to
+the same source version with distinct `locator.field_path` and bounds. The
+source grant covers the entire snapshot. Support needs a grant on its document
+before any catalog evidence or derived records become visible.
+
+Reupload the same bytes to check the unchanged count. Replace the same
+catalog and environment with an updated snapshot to remove omitted
+descriptors. Use `DELETE /v1/documents/{id}` to delete the source identified
+by the citation's `source.document_id`. The
+[live backend suite](../../services/api/tests/README.md#catalog-snapshot-pilot)
+covers these operations and grants with an API and worker.
+
 ## Search by source origin
 
 Send an optional `origin` to `POST /v1/search`. The accepted values are
-`markdown_upload`, `text_upload`, `ticket_import`, and `message_import`.
+`markdown_upload`, `text_upload`, `ticket_import`, `message_import`, and
+`catalog_import`.
 Omit the field to search across all origins. Explicit null and any value
 outside the enum return the standard `422` response.
 

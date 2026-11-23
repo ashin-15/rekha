@@ -7,6 +7,7 @@ dependencies = [
     "fastapi>=0.115,<1",
     "psycopg[binary]>=3.2,<4",
     "python-multipart>=0.0.26,<1",
+    "pyyaml>=6,<7",
     "uvicorn>=0.34,<1",
 ]
 
@@ -26,6 +27,5 @@ dev = [
     "httpx>=0.28,<1",
     "jsonschema>=4.23,<5",
     "pytest>=8,<10",
-    "pyyaml>=6,<7",
     "ruff>=0.15,<1",
 ]

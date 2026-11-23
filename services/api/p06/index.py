@@ -5,6 +5,7 @@ from psycopg import Connection
 from psycopg.rows import DictRow
 from psycopg.types.json import Jsonb
 
+from p03.catalog import Snapshot
 from p06.extract import ALIASES, extract, system, without_code
 from p08a.claims import extract_claims
 
@@ -97,4 +98,62 @@ def index_version(
                 claim.effective_to,
                 claim.review_due_at,
             ),
+        )
+
+
+def index_catalog(
+    conn: Connection[DictRow],
+    version_id: UUID,
+    snapshot: Snapshot,
+    searchable_spans: set[tuple[int, int]],
+) -> None:
+    entities = snapshot.entities
+    chunks = []
+    assertions = []
+    for item in snapshot.assertions:
+        bounds = (item.start_char, item.end_char)
+        chunk_id = uuid5(
+            NAMESPACE_URL, f"aignite:span:{version_id}:{bounds[0]}:{bounds[1]}"
+        )
+        chunks.append(
+            (
+                chunk_id,
+                version_id,
+                *bounds,
+                item.start_line,
+                item.end_line,
+                item.field_path,
+                bounds in searchable_spans,
+            )
+        )
+        assertions.append(
+            (
+                chunk_id,
+                Jsonb(entities[item.source]),
+                item.relation,
+                Jsonb(entities[item.target]),
+                snapshot.environment,
+            )
+        )
+
+    with conn.cursor() as cursor:
+        cursor.executemany(
+            "INSERT INTO catalog_entities (version_id, entity_id, entity) VALUES (%s, %s, %s)",
+            [(version_id, entity["id"], Jsonb(entity)) for entity in entities.values()],
+        )
+        cursor.executemany(
+            """
+            INSERT INTO evidence_chunks
+                (id, version_id, start_char, end_char, start_line, end_line, field_path, searchable)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+            """,
+            chunks,
+        )
+        cursor.executemany(
+            """
+            INSERT INTO graph_assertions
+                (chunk_id, from_entity, relation, to_entity, environment, review_status)
+            VALUES (%s, %s, %s, %s, %s, 'accepted')
+            """,
+            assertions,
         )

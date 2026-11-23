@@ -8,6 +8,8 @@ from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
+from p03 import catalog
+
 MAX_UPLOAD_BYTES = 2 * 1024 * 1024
 SOURCE_KEY = re.compile(r"[A-Za-z0-9_-]{1,128}")
 UTC_TIMESTAMP = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z")
@@ -102,7 +104,7 @@ def parse_upload(
 ) -> tuple[list[Source], list[dict]]:
     if len(raw) > MAX_UPLOAD_BYTES:
         raise IntakeError(413)
-    if format not in {"markdown", "text", "export_json"}:
+    if format not in {"markdown", "text", "export_json", catalog.FORMAT}:
         raise IntakeError(415)
     if raw.startswith(b"%PDF-"):
         raise IntakeError(415)
@@ -110,6 +112,18 @@ def parse_upload(
         text = raw.decode("utf-8")
     except UnicodeDecodeError:
         raise IntakeError(422) from None
+
+    if format == catalog.FORMAT:
+        if source_key is not None or not valid_text(text):
+            raise IntakeError(422)
+        try:
+            snapshot = catalog.parse(canonical_text(text))
+        except catalog.InvalidYaml:
+            raise IntakeError(400) from None
+        except catalog.InvalidSnapshot:
+            raise IntakeError(422) from None
+        title = f"{snapshot.catalog} ({snapshot.environment})"
+        return [Source(0, catalog.FORMAT, snapshot.source_key, format, title, raw)], []
 
     if format != "export_json":
         if source_key is None or not SOURCE_KEY.fullmatch(source_key):

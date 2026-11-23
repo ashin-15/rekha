@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -15,7 +16,10 @@ from p03.db import connect
 from p03.intake import MAX_UPLOAD_BYTES
 from p03.worker import MAX_ATTEMPTS, Lease, claim, process
 
-CONTRACT = Path(__file__).resolve().parents[3] / "packages" / "contracts"
+CONTRACT = Path(
+    os.environ.get("AIGNITE_TEST_CONTRACT_DIR")
+    or Path(__file__).resolve().parents[3] / "packages" / "contracts"
+)
 EXAMPLES = CONTRACT / "examples" / "0.1.0"
 ENGINEERING = {"Authorization": "Bearer p03-synthetic-engineering"}
 SUPPORT = {"Authorization": "Bearer p03-synthetic-support"}

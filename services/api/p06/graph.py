@@ -48,6 +48,9 @@ SELECT v.id, NULL, NULL, NULL, NULL, NULL, NULL, NULL, a.entity_id, a.alias, NUL
 FROM visible v
 JOIN graph_aliases a ON a.chunk_id = v.id
 UNION ALL
+SELECT g.active_version_id, e.entity, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
+FROM granted g JOIN catalog_entities e ON e.version_id = g.active_version_id
+UNION ALL
 SELECT id, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL FROM granted
 WHERE %(include_grants)s
 ORDER BY id
@@ -102,6 +105,9 @@ def snapshot(
             grants.append(str(row["id"]))
             continue
         source, target = row["from_entity"], row["to_entity"]
+        if target is None:
+            entities.setdefault(source["id"], source)
+            continue
         for entity in source, target:
             entities.setdefault(entity["id"], entity)
         if not row["effective"]:

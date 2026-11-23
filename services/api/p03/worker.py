@@ -8,11 +8,11 @@ from uuid import UUID, uuid4
 
 import psycopg
 
-from p03 import blobs
+from p03 import blobs, catalog
 from p03.config import Settings
 from p03.db import connect
 from p03.intake import canonical_text, valid_text
-from p06.index import index_version
+from p06.index import index_catalog, index_version
 
 LEASE_SECONDS = 30
 MAX_ATTEMPTS = 3
@@ -124,6 +124,7 @@ def _save(
     row: dict,
     text: str | None,
     spans: list[tuple[int, int, int, int]],
+    snapshot: catalog.Snapshot | None = None,
 ) -> bool:
     with connect(settings) as conn:
         if not _renew(conn, lease):
@@ -161,6 +162,12 @@ def _save(
                 """,
                 (text, row["id"]),
             )
+            if snapshot is not None:
+                index_catalog(conn, row["id"], snapshot, {span[:2] for span in spans})
+                exact_spans = {
+                    (item.start_char, item.end_char) for item in snapshot.assertions
+                }
+                spans = [span for span in spans if span[:2] not in exact_spans]
             with conn.cursor() as cursor:
                 cursor.executemany(
                     """
@@ -170,7 +177,8 @@ def _save(
                     """,
                     [(uuid4(), row["id"], *span) for span in spans],
                 )
-            index_version(conn, row["id"], text)
+            if snapshot is None:
+                index_version(conn, row["id"], text)
             active = conn.execute(
                 "SELECT ordinal FROM source_versions WHERE id = %s",
                 (document["active_version_id"],),
@@ -216,17 +224,21 @@ def process(settings: Settings, lease: Lease) -> None:
                 return
         text = None
         spans = []
+        snapshot = None
         if row["indexed_at"] is None:
             try:
                 text = _extract(settings, row)
                 spans = _chunk_spans(text)
+                if row["format"] == catalog.FORMAT:
+                    snapshot = catalog.parse(text)
             except (OSError, ValueError, KeyError):
+                text = None
                 LOGGER.warning(
                     "Unable to index source for job %s, row %s",
                     lease.job_id,
                     row["input_index"],
                 )
-        if not _save(settings, lease, row, text, spans):
+        if not _save(settings, lease, row, text, spans, snapshot):
             return
 
     with connect(settings) as conn:

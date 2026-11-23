@@ -62,6 +62,23 @@ Install a matching Chromium first, as described in the browser acceptance
 guide. Use disposable data because the flow uploads and deletes a document.
 Screenshots and the worker log default to `/tmp/aignite-vector-browser-results`.
 
+## Catalog snapshot pilot
+
+Run the catalog scenarios from `services/api` with
+`AIGNITE_TEST_DATABASE_URL` pointing to a disposable PostgreSQL instance.
+
+```sh
+uv run --locked python -m pytest -q tests/test_catalog.py
+```
+
+For a backend worktree that precedes contract integration, set
+`AIGNITE_TEST_CONTRACT_DIR` to the approved integration worktree's
+`packages/contracts` directory. The tests load the synthetic upload from the
+contract and check live response schemas. They exercise API intake and a
+separate worker process, exact Unicode and CRLF citations, duplicate delivery
+and stale replay, unresolved references, identity collisions, conflicting
+owners, atomic replacement, tombstoning and cleanup, and grant and revocation.
+
 ## Existing regression coverage
 
 - Retrieval checks cover full-text and typo-tolerant search, exact Unicode
