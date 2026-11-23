@@ -82,11 +82,13 @@ development cases. [Browser setup](../../tests/e2e/README.md)
 
 ## Milestone 2 - Search and import structured evidence
 
+**Closed.** R3, R4 and R5 passed browser acceptance against the live API.
+
 | Task | Lane | Scope and exit criteria |
 | --- | --- | --- |
-| R3 **Filter search by source origin** | `ashin-integration` → `backend-api` → `ashin-product` | The additive `POST /v1/search` contract and permission-scoped API filter are merged. The web selector, mocks, and browser acceptance passed. [R3 verification](#r3-verification) |
-| R4 **Import a synthetic catalog snapshot** | `ashin-integration` → `backend-api` | Pilot one Backstage descriptor bundle through versioned intake. Map explicit `spec.dependsOn` to directed dependency edges and `spec.owner` to ownership. Preserve the source version and field location. Resolve identity by catalog, kind, namespace, name, and Rekha environment. Verify duplicate delivery, unresolved references, same-name entities, conflicting owners, replacement, deletion, and grants. |
-| R5 **Show related work** | `ashin-integration` → `backend-api` → `ashin-product` | After R4 establishes canonical IDs, link visible tickets, decisions, and API relationships to systems as typed context. Verify that shared ownership, ticket assignment, and contextual links create zero operational dependency paths. Open the active citation for each displayed association. |
+| R3 **Filter search by source origin** | `ashin-integration` → `backend-api` → `ashin-product` | **Closed.** The additive `POST /v1/search` filter, selector, mocks, and permission-scoped browser acceptance passed. [R3 verification](#r3-verification) |
+| R4 **Import a synthetic catalog snapshot** | `ashin-integration` → `backend-api` → `ashin-product` | **Closed.** Versioned Backstage intake, canonical identities, exact dependency and owner fields, grant enforcement, web upload, source filtering, replacement, and deletion passed backend and live browser acceptance. [R4 verification](#r4-verification) |
+| R5 **Show related work** | `ashin-integration` → `backend-api` → `ashin-product` | **Closed.** The workspace shows permission-scoped ticket, decision, and directed catalog API associations with exact citations. [R5 verification](#r5-verification) |
 
 For each contract change, Ashin approves the exact shared paths, compatibility
 plan, and examples before backend and web work proceed in their own lanes.
@@ -118,8 +120,17 @@ covered grants, revocation, whole-snapshot replacement, and deletion. P05
 passed in both modes, including all ten live G1 development cases.
 [Browser verification](../../tests/e2e/README.md#r4-catalog-browser-acceptance)
 
-R5's OpenAPI contract landed on local main in `c3621a3`. Review that contract
-before opening backend implementation. [R5 contract guide](../../packages/contracts/README.md#r5-related-work)
+### R5 verification
+
+The API (`ff9b709`) and workspace (`75d7f77`) implement the related-work
+route under OpenAPI `0.1.0`. Mock and live browsers opened all four
+citation types and verified reverse API direction, pagination, the empty
+state, and isolation from operational impact paths. A fresh database with
+migration 008, a separate worker, and the production web build passed the
+live checks for masked roots, grant revocation, stale pagination recovery,
+source replacement, and deletion. All 61 contract examples passed.
+[Browser verification](../../tests/e2e/README.md#r5-related-work-browser-acceptance) ·
+[R6 connector kickoff](feature-prompts/R6.md)
 
 ## Milestone 3 - Synchronize one source
 

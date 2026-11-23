@@ -30,11 +30,11 @@ Rekha already has bounded breadth-first impact traversal over accepted, authoriz
 
 ## 2. Import declared dependencies and link related work
 
-**Proposed owners:** Theertha for backend work and Ashin for consumer work. Agree on contract changes first through the shared change procedure.
+**Status:** Completed in R4 and R5. [Milestone 2 verification](development-roadmap.md#milestone-2---search-and-import-structured-evidence)
 
-- [ ] Pilot one synthetic Backstage descriptor bundle through versioned intake. Map explicit `spec.dependsOn` to consumer-to-prerequisite edges and `spec.owner` Group references to ownership. Resolve identities using catalog instance, kind, namespace, name, and separately supplied Rekha environment. Start with Component and API records plus Group ownership references. Preserve source version and the original field location for each assertion.
-- [ ] Treat `consumesApis`, `providesApis`, and Rovo-style links to tickets and decisions as typed context until a traversal rule is explicitly agreed. Keep unresolved references out of impact. For related work, expose only links backed by current visible evidence and a canonical entity ID. Check that ticket assignments and shared owners cannot create dependency paths.
-- [ ] Test repeat import, unresolved references, duplicate names across namespaces or environments, conflicting ownership, and replacement or deletion of a descriptor. Verify that access grants govern the imported records and their citations. Validate shared contract examples before updating web consumers. [Shared change procedure](../OWNERSHIP.md#shared-change-procedure)
+- [x] Pilot one synthetic Backstage descriptor bundle through versioned intake. Map explicit `spec.dependsOn` to consumer-to-prerequisite edges and `spec.owner` Group references to ownership. Resolve identities using catalog instance, kind, namespace, name, and separately supplied Rekha environment. Start with Component and API records plus Group ownership references. Preserve source version and the original field location for each assertion.
+- [x] Treat `consumesApis`, `providesApis`, and Rovo-style links to tickets and decisions as typed context until a traversal rule is explicitly agreed. Keep unresolved references out of impact. For related work, expose only links backed by current visible evidence and a canonical entity ID. Check that ticket assignments and shared owners cannot create dependency paths.
+- [x] Test repeat import, unresolved references, duplicate names across namespaces or environments, conflicting ownership, and replacement or deletion of a descriptor. Verify that access grants govern the imported records and their citations. Validate shared contract examples before updating web consumers. [Shared change procedure](../OWNERSHIP.md#shared-change-procedure)
 
 ## 3. Qualify model-proposed graph edges
 
