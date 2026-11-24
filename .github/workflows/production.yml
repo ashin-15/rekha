@@ -1,0 +1,93 @@
+name: Rekha production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Deploy tested commit
+    needs: ci
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (vars.REKHA_DEPLOY_MODE == 'automatic' ||
+       (vars.REKHA_DEPLOY_MODE == 'supervised' && github.event_name == 'workflow_dispatch'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    concurrency:
+      group: rekha-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ${{ vars.REKHA_AWS_REGION }}
+      REKHA_INSTANCE_ID: ${{ vars.REKHA_INSTANCE_ID }}
+      REKHA_SSM_DOCUMENT: ${{ vars.REKHA_SSM_DOCUMENT }}
+      REKHA_SSM_DOCUMENT_VERSION: ${{ vars.REKHA_SSM_DOCUMENT_VERSION }}
+      REKHA_AWS_ROLE: ${{ vars.REKHA_AWS_ROLE }}
+      REKHA_PUBLIC_ORIGIN: ${{ vars.REKHA_PUBLIC_ORIGIN }}
+    steps:
+      - name: Validate deployment configuration
+        run: |
+          set -euo pipefail
+          for key in AWS_REGION REKHA_INSTANCE_ID REKHA_SSM_DOCUMENT REKHA_SSM_DOCUMENT_VERSION REKHA_AWS_ROLE REKHA_PUBLIC_ORIGIN; do
+            if [[ -z ${!key} ]]; then
+              echo "::error::Missing repository variable $key"
+              exit 1
+            fi
+          done
+          [[ $REKHA_INSTANCE_ID =~ ^i-[[:xdigit:]]+$ ]]
+          [[ $REKHA_SSM_DOCUMENT_VERSION =~ ^[1-9][0-9]*$ ]]
+          [[ $REKHA_PUBLIC_ORIGIN =~ ^https://[a-zA-Z0-9.-]+$ ]]
+      - uses: aws-actions/configure-aws-credentials@61815dcd50bd041e203e49132bacad1fd04d2708 # v5.1.1
+        with:
+          aws-region: ${{ vars.REKHA_AWS_REGION }}
+          role-to-assume: ${{ vars.REKHA_AWS_ROLE }}
+          role-session-name: rekha-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Deploy and wait for SSM
+        run: |
+          set -euo pipefail
+          command_id=$(aws ssm send-command --instance-ids "$REKHA_INSTANCE_ID" \
+            --document-name "$REKHA_SSM_DOCUMENT" --document-version "$REKHA_SSM_DOCUMENT_VERSION" \
+            --parameters "Revision=$GITHUB_SHA" --timeout-seconds 120 --query 'Command.CommandId' --output text)
+          printf 'Commit `%s` · SSM command `%s`\n' "$GITHUB_SHA" "$command_id" >> "$GITHUB_STEP_SUMMARY"
+
+          for attempt in {1..205}; do
+            if status=$(aws ssm get-command-invocation --command-id "$command_id" \
+              --instance-id "$REKHA_INSTANCE_ID" --query Status --output text 2>&1); then
+              case "$status" in
+                Success) break ;;
+                Pending|InProgress|Delayed|Cancelling) ;;
+                *) echo "::error::SSM deployment ended with status $status. Check the instance journal."; exit 1 ;;
+              esac
+            elif [[ $status != *InvocationDoesNotExist* ]]; then
+              echo "::error::Could not read SSM command status."
+              exit 1
+            fi
+            sleep 10
+          done
+          [[ $status == Success ]] || { echo "::error::SSM deployment did not finish in time."; exit 1; }
+
+          result=$(aws ssm get-command-invocation --command-id "$command_id" \
+            --instance-id "$REKHA_INSTANCE_ID" --query StandardOutputContent --output text)
+          if ! printf '%s\n' "$result" | grep -Fxq "REKHA_DEPLOYED_SHA=$GITHUB_SHA"; then
+            echo "::error::EC2 did not confirm the tested commit."
+            exit 1
+          fi
+      - name: Verify public HTTPS
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --max-time 20 "$REKHA_PUBLIC_ORIGIN/login" -o /dev/null
+          status=$(curl --silent --show-error --max-time 20 --output /dev/null \
+            --write-out '%{http_code}' "$REKHA_PUBLIC_ORIGIN/api/workspace/entities")
+          [[ $status == 401 ]] || { echo "::error::Signed-out workspace returned HTTP $status."; exit 1; }
+          printf 'Hosted login and signed-out source guard passed.\n' >> "$GITHUB_STEP_SUMMARY"

@@ -96,8 +96,9 @@ scratch space. Keep tools inside those restrictions and test a denied write.
 
 ## GitHub hosting
 
-The `origin` remote uses GitHub. The repository has no tracked GitHub Actions
-workflows. Remote branch protection settings have not been verified.
+GitHub Actions runs the [Rekha CI and production workflows](../infra/rekha-production.md).
+The production job requires CI for the selected commit and a separately
+configured AWS Systems Manager deployment. Keep production credentials on EC2.
 
 Configure protected main with required ownership, relevant package and contract
 checks. Determine lanes from authenticated authors plus branch or trusted task

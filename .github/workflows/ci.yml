@@ -1,0 +1,127 @@
+name: Rekha CI
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    name: Web and browser
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+      - name: Build and typecheck
+        run: |
+          npm --prefix apps/web ci
+          npm --prefix apps/web run build
+          npm --prefix apps/web run typecheck
+      - name: Install Chromium
+        run: uv run --isolated --no-project --with playwright==1.65.2 playwright install --with-deps chromium
+      - name: Browser authentication and source authorization
+        env:
+          AIGNITE_NEON_USER_CREDENTIALS: '{"engineer":"synthetic-rekha-source-grant"}'
+          NEON_AUTH_BASE_URL: http://127.0.0.1:3218/auth
+          NEON_AUTH_COOKIE_SECRET: local-fixture-secret-public-test-value
+          AIGNITE_API_BASE_URL: http://127.0.0.1:3218
+        run: |
+          set -euo pipefail
+          web_pid=
+          fixture_pid=
+          cleanup() {
+            if [[ -n $web_pid ]]; then
+              kill "$web_pid" 2>/dev/null || true
+              wait "$web_pid" 2>/dev/null || true
+            fi
+            if [[ -n $fixture_pid ]]; then
+              kill "$fixture_pid" 2>/dev/null || true
+              wait "$fixture_pid" 2>/dev/null || true
+            fi
+          }
+          trap cleanup EXIT
+          for flow in email google; do
+            python tests/e2e/rekha_google_auth_fixture.py &
+            fixture_pid=$!
+            if [[ $flow == email ]]; then
+              export AIGNITE_MODE=live AIGNITE_GOOGLE_LOGIN=0 AIGNITE_GOOGLE_EMAIL_DOMAIN=
+            else
+              export AIGNITE_MODE=mock AIGNITE_GOOGLE_LOGIN=1 AIGNITE_GOOGLE_EMAIL_DOMAIN=work.example
+            fi
+            (cd apps/web && exec node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3217) &
+            web_pid=$!
+            curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 1 \
+              --max-time 2 http://localhost:3217/login -o /dev/null
+            uv run --isolated --no-project --with playwright==1.65.2 python "tests/e2e/rekha_${flow}_login.py"
+            cleanup
+            fixture_pid=
+            web_pid=
+          done
+
+  backend:
+    name: API, worker, and contract
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: rekha_ci
+          POSTGRES_PASSWORD: local-ci-only
+          POSTGRES_DB: rekha_ci
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U rekha_ci -d rekha_ci"
+          --health-interval 5s --health-timeout 3s --health-retries 12
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          cache-dependency-glob: services/api/uv.lock
+      - name: Install, lint, and test
+        working-directory: services/api
+        env:
+          AIGNITE_TEST_DATABASE_URL: postgresql://rekha_ci:local-ci-only@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/rekha_ci
+        run: |
+          uv sync --locked --python 3.12
+          uv run --locked ruff check .
+          uv run --locked ruff format --check .
+          uv run --locked python -m pytest -q
+      - name: Validate OpenAPI examples
+        run: |
+          uv run --isolated --no-project --with openapi-spec-validator==0.7.2 \
+            --with jsonschema==4.23.0 --with pyyaml==6.0.2 \
+            python packages/contracts/validate_examples.py
+
+  deployment-script:
+    name: Deployment script
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - name: Validate shell and SSM document
+        run: |
+          bash -n infra/rekha-ec2.sh
+          bash infra/rekha-ec2.sh --ssm-document | python -m json.tool >/dev/null
