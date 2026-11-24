@@ -9,6 +9,11 @@
 
 ### Added
 
+- Added email and password signup and sign-in through Neon Managed Better Auth.
+  The workspace resolves source access on the server. Browser checks verified
+  signup without OTP, session restoration, and sign-out on the testing branch,
+  plus source access denials with a local fixture.
+
 - R8 qualifies opt-in focused lexical search. Complete recall@10 improved
   from 32/35 to 35/35 on frozen development cases. Both arms passed 7/7
   on the reserved ranking split without citation or permission failures.

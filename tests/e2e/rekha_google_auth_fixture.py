@@ -12,10 +12,16 @@ PREFIX = "__Secure-neon-auth."
 NOW = datetime.now(UTC)
 TIMESTAMP = NOW.isoformat()
 EXPIRES = (NOW + timedelta(hours=1)).isoformat()
+EMAIL_ACCOUNTS = {}
 
 
 def identity(token):
-    email = "employee@work.example" if token == "employee" else "outsider@other.example"
+    if token in EMAIL_ACCOUNTS:
+        email = EMAIL_ACCOUNTS[token][0]
+    else:
+        email = (
+            "employee@work.example" if token == "employee" else "outsider@other.example"
+        )
     return {
         "session": {
             "id": token,
@@ -65,11 +71,44 @@ class AuthFixture(BaseHTTPRequestHandler):
             )
         elif endpoint == "sign-out":
             self.send_json({"success": True}, cookie="session_token=; Max-Age=0")
+        elif endpoint in ("sign-up/email", "sign-in/email"):
+            data = json.loads(raw)
+            email, password = data["email"], data["password"]
+            user_id = email.split("@")[0]
+            if endpoint == "sign-up/email" and user_id not in EMAIL_ACCOUNTS:
+                EMAIL_ACCOUNTS[user_id] = (email, password)
+            elif endpoint == "sign-up/email" or EMAIL_ACCOUNTS.get(user_id) != (
+                email,
+                password,
+            ):
+                self.send_json(
+                    {
+                        "code": "INVALID_EMAIL_OR_PASSWORD",
+                        "message": "Invalid email or password",
+                    },
+                    HTTPStatus.UNAUTHORIZED,
+                )
+                return
+            self.send_json(
+                {"token": user_id, "user": identity(user_id)["user"]},
+                cookie=f"session_token={user_id}",
+            )
         else:
             self.send_json({"message": "Unknown path"}, HTTPStatus.NOT_FOUND)
 
     def do_GET(self):
         url = urlsplit(self.path)
+        if url.path == "/v1/entities":
+            if (
+                self.headers.get("Authorization")
+                == "Bearer synthetic-rekha-source-grant"
+            ):
+                self.send_json({"results": [], "next_cursor": None})
+            else:
+                self.send_json(
+                    {"message": "Invalid source grant"}, HTTPStatus.UNAUTHORIZED
+                )
+            return
         if url.path != "/auth/get-session":
             self.send_json({"message": "Unknown path"}, HTTPStatus.NOT_FOUND)
             return
@@ -82,7 +121,9 @@ class AuthFixture(BaseHTTPRequestHandler):
         ):
             account = "employee" if verifier == ["approved"] else "outsider"
             self.send_json(identity(account), cookie=f"session_token={account}")
-        elif token and token.value in ("employee", "outsider"):
+        elif token and (
+            token.value in ("employee", "outsider") or token.value in EMAIL_ACCOUNTS
+        ):
             self.send_json(identity(token.value))
         else:
             self.send_json(None)

@@ -18,28 +18,22 @@ not update the canned search or answer evidence. A file named
 `indexing-failure.md` exercises the mock job failure.
 
 Live is the default. Set `AIGNITE_API_BASE_URL` to the API's base URL and
-enter the issued Aignite session credential in the browser. Use HTTPS when
-accessing a non-local workspace. The credential lives in workspace memory
-for the session. Disconnect or reload to clear it. The Next.js route forwards
-the credential and the allowlisted workspace operations. The API determines
-the effective persona, grants, and source visibility.
+configure [Neon Auth](../../docs/product/email-sign-in.md). Open `/login` to
+sign in or create an account with an email address and password. After the
+administrator assigns source access, signing in opens the workbench directly.
+Use HTTPS outside localhost.
 
 The production workspace runs release `m4-8c438e8a` on EC2. See the release
 record for the live configuration and verification results.
 [Milestone 4 production release](../../docs/product/milestone-4-production.md)
 
-## Google sign-in
+## Account access
 
-Open `/login` to preview Rekha's sign-in page. Set `AIGNITE_GOOGLE_LOGIN=1`
-in the web app environment to require a verified Neon Auth session at `/`
-and on the workspace API proxy. See the
-[Google sign-in setup](../../docs/product/google-sign-in.md) for the Neon
-branch, Google Workspace settings, and browser checks.
-
-After Google sign-in, live users enter their issued API session credential
-to open **Sources** and the other desks. **Sign out** ends the Google session
-and clears the workbench in the browser. **Disconnect** clears the current
-source connection and results so the signed-in user can switch credentials.
+The Next.js proxy checks the Neon session and resolves the account's source
+grant on the server. The API determines the effective persona and source
+visibility. **Sign out** ends the Neon session. Deployments that already use
+Google can keep it as a second sign-in option.
+[Google sign-in setup](../../docs/product/google-sign-in.md)
 
 The workbench follows your system color scheme until you use the **Dark mode**
 switch in the top bar. Rekha saves that choice in the current browser.
@@ -57,9 +51,9 @@ offers Markdown upload, Plain text upload, Ticket export, and Message export.
 question. In mock mode, try `ordering checkout` with Markdown upload, then
 with Ticket export for an empty result. Live filtering requires the R3 API.
 
-To switch personas, choose **Disconnect** and connect with the other issued
-credential. Disconnecting clears results, citations, and job status from the
-previous session. In **Sources**, drop files onto **Import a source** or select
+To switch accounts, sign out and sign in with the other account. For a
+synthetic run using the demo credential mode, use **Disconnect** to switch
+personas. In **Sources**, drop files onto **Import a source** or select
 them with the file picker. Review the source keys and choose **Import sources**
 to upload a batch. Each file has its own progress and errors. Markdown and text
 files in a batch need distinct keys. To replace a source, import it using the

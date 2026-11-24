@@ -88,10 +88,10 @@ uv run --isolated --no-project --with 'httpx>=0.28,<1' --with 'psycopg[binary]>=
 ```
 
 Start the web application in live mode with `AIGNITE_API_BASE_URL` pointed
-at that API.
+at that API. Leave the Neon Auth settings unset for the synthetic persona run.
 
 ```sh
-(cd apps/web && AIGNITE_MODE=live AIGNITE_API_BASE_URL=http://127.0.0.1:8000 \
+(cd apps/web && AIGNITE_MODE=live AIGNITE_DEMO_CREDENTIAL_LOGIN=1 AIGNITE_API_BASE_URL=http://127.0.0.1:8000 \
   node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3000)
 ```
 
@@ -438,3 +438,17 @@ python3 .agents/skills/webapp-testing/scripts/with_server.py \
 
 Use the [Google sign-in guide](../../docs/product/google-sign-in.md) for the
 separate live provider and work-account consent check.
+
+## Rekha email sign-in
+
+Build with `npm --prefix apps/web run build`. Use the loopback fixture to
+exercise email signup, sign-in, reload, sign-out and server-side source
+grants through the live workspace proxy.
+
+```sh
+AIGNITE_NEON_USER_CREDENTIALS='{"engineer":"synthetic-rekha-source-grant"}' \
+python3 .agents/skills/webapp-testing/scripts/with_server.py \
+  --server 'python3 tests/e2e/rekha_google_auth_fixture.py' --port 3218 \
+  --server 'cd apps/web && AIGNITE_MODE=live AIGNITE_API_BASE_URL=http://127.0.0.1:3218 NEON_AUTH_BASE_URL=http://127.0.0.1:3218/auth NEON_AUTH_COOKIE_SECRET=local-fixture-secret-public-test-value exec node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3217' --port 3217 \
+  -- uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_email_login.py
+```

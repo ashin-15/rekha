@@ -5,7 +5,7 @@ import type { FormEvent } from "react";
 import { CREDENTIAL_PATTERN, ID_PATTERN } from "../contract";
 import type { JobAccepted } from "../contract";
 import { useLatestRequest, WorkspaceError, workspaceRequest } from "./api";
-import { GoogleSignOut } from "./google-auth-controls";
+import { AccountSignOut } from "./account-controls";
 import { EvidenceDialog } from "./evidence-dialog";
 import { FindingsDesk } from "./findings-desk";
 import { ImpactDesk } from "./impact-desk";
@@ -22,7 +22,12 @@ const desks = [
   { id: "findings", label: "Findings", title: "Findings", description: "Compare source evidence and record a review decision.", icon: "M4 2h8l2 2v12H4zM7 6h4M7 9h4M7 12h3" },
 ] as const;
 
-export function Workspace({ mode, accountEmail }: { mode: "mock" | "live"; accountEmail?: string }) {
+export function Workspace({ mode, accountEmail, accessPending, demoCredentialLogin }: {
+  mode: "mock" | "live";
+  accountEmail?: string;
+  accessPending?: boolean;
+  demoCredentialLogin?: boolean;
+}) {
   const [desk, setDesk] = useState<(typeof desks)[number]["id"]>("query");
   const [credential, setCredential] = useState<string>();
   const credentialInput = useRef<HTMLInputElement>(null);
@@ -106,12 +111,19 @@ export function Workspace({ mode, accountEmail }: { mode: "mock" | "live"; accou
                 Disconnect
               </button>
             )}
-            {accountEmail && <GoogleSignOut email={accountEmail} />}
+            {accountEmail && <AccountSignOut email={accountEmail} />}
             <ThemeSwitch />
           </div>
         </div>
       </header>
-      {mock || credential ? (
+      {accessPending ? (
+        <main id="workspace-content" className="shell" tabIndex={-1}>
+          <header className="desk-header">
+            <h1>Request workspace access</h1>
+            <p>Your account is ready. Ask your workspace administrator to assign source access.</p>
+          </header>
+        </main>
+      ) : !demoCredentialLogin || credential ? (
         <div className="workbench" data-desk={desk}>
           <nav className="desk-nav" aria-label="Workbench desks">
             {desks.map(({ id, label, icon }) => (

@@ -3,8 +3,8 @@
 The web application, Python API and ingestion worker run locally. Neon hosts
 PostgreSQL. The API and worker also require the same persistent private source
 storage directory. This setup uses OpenAPI `0.1.0` and the existing demo
-session credentials for source access. The web app can also require
-[Google sign-in using Managed Better Auth](google-sign-in.md).
+session credentials for source access. The web app uses
+[email signup and sign-in with Managed Better Auth](email-sign-in.md).
 
 From the repository root, install dependencies with `npm ci`,
 `npm --prefix apps/web ci`, and `uv sync --locked --directory services/api`.
@@ -36,8 +36,10 @@ npm run neon:worker
 npm run neon:web
 ```
 
-Open `http://localhost:3000` and connect using the configured Engineering
-credential. The Neon production branch was migrated through `005` on November
+Configure the web account and map its Neon user ID to the Engineering
+credential as described in the sign-in guide. For the synthetic credential
+rehearsal, run `AIGNITE_DEMO_CREDENTIAL_LOGIN=1 npm run neon:web` with Neon
+Auth settings omitted. The Neon production branch was migrated through `005` on November
 20, 2026. A separate Neon branch passed a synthetic upload, worker indexing,
 search and browser citation smoke check. The full 56-source seed timed out
 over the remote connection and remains unverified for Neon. The workspace's

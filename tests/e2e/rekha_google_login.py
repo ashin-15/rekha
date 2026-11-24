@@ -1,5 +1,6 @@
 """Exercise Rekha login against a simulated Neon Auth service and mock sources."""
 
+import os
 import shutil
 
 from p05_workspace import import_file
@@ -11,14 +12,17 @@ def main():
     proxy = f"{base}/api/workspace/entities"
     with (
         sync_playwright() as playwright,
-        playwright.chromium.launch(executable_path=shutil.which("chromium")) as browser,
+        playwright.chromium.launch(
+            executable_path=os.getenv("PLAYWRIGHT_CHROMIUM_EXECUTABLE")
+            or shutil.which("chromium")
+        ) as browser,
     ):
         page = browser.new_page(viewport={"width": 1440, "height": 900})
         page.goto(base, wait_until="networkidle")
         expect(page).to_have_url(f"{base}/login")
         assert page.request.get(proxy).status == 401
         assert (
-            page.request.post(f"{base}/api/auth/sign-up/email", data={}).status == 404
+            page.request.post(f"{base}/api/auth/sign-up/phone", data={}).status == 404
         )
         assert (
             page.request.post(
@@ -28,7 +32,7 @@ def main():
         )
         sign_in = page.get_by_role("button", name="Continue with Google")
         expect(sign_in).to_be_enabled()
-        page.keyboard.press("Tab")
+        sign_in.focus()
         expect(sign_in).to_be_focused()
         sign_in.press("Enter")
         expect(page).to_have_url(f"{base}/")

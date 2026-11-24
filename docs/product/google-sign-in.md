@@ -1,18 +1,16 @@
 # Google sign-in for Rekha
 
-Rekha uses Neon Managed Better Auth for Google sign-in. The web app checks
-the session before opening the workbench and on each request to
-`/api/workspace/*`. OpenAPI 0.1.0 still requires an issued API credential
-for live source access. The FastAPI service decides which sources a
-credential can read, import, or delete.
+Rekha can offer Google alongside [email signup and sign-in](email-sign-in.md).
+The web app checks the session before opening the workbench and on each
+request to `/api/workspace/*`. Live source access uses the same server-side
+Neon user ID mapping for either sign-in method.
 
 ## Local and company setup
 
 1. Enable Managed Better Auth on a Neon development branch. Neon provides
    shared Google OAuth credentials for development. Add the exact local origin
    you will use, such as `http://localhost:3000`, in Auth's trusted domains.
-   Use an Auth branch dedicated to this app with Google as the only sign-in
-   provider and password sign-in disabled.
+   Use an Auth branch dedicated to this app and enable Google as a provider.
 2. Set the following in ignored `apps/web/.env.local` or provide them to
    the web process through its secret store. Generate the cookie secret with
    `openssl rand -base64 32`. Use the branch's **Auth URL**, including its
@@ -37,9 +35,8 @@ credential can read, import, or delete.
    the Neon branch. Add the deployed HTTPS workbench origin under Neon's
    trusted domains.
 4. Run `npm --prefix apps/web run dev` and open `/`. For a sign-in rehearsal
-   with synthetic sources, set `AIGNITE_MODE=mock` on that command. Omitting
-   `AIGNITE_GOOGLE_LOGIN=1` keeps the existing credential and mock flows
-   available and exposes the design preview at `/login`.
+   with synthetic sources, set `AIGNITE_MODE=mock` on that command. Set
+   `AIGNITE_GOOGLE_LOGIN=1` to show Google as an additional sign-in option.
 
 [Neon Next.js guide](https://neon.com/docs/auth/quick-start/nextjs-api-only) ·
 [Neon OAuth setup](https://neon.com/docs/auth/guides/setup-oauth) ·
@@ -56,21 +53,19 @@ credential can read, import, or delete.
   identity. Confirm that the workspace opens and the session survives reload.
   If a company domain is configured, try an account outside it and confirm
   that the workspace and proxy deny access.
-- In live mode, connect with an issued credential. Open **Sources**, import
-  a synthetic document, observe indexing finish, and retrieve it under
-  **Query**. Confirm that Google sign-in alone still yields 401 for a live
-  workspace request without an API credential.
+- In live mode, map the account's Neon user ID to an authorized API
+  credential. Open **Sources**, import a synthetic document, observe indexing
+  finish, and retrieve it under **Query**. Confirm a signed-in account without
+  a source grant receives 403 from the live workspace API.
 - Select **Sign out**, revisit `/`, and repeat the signed-out API check.
 
-Google identity-to-source grant mapping and Google Drive ingestion are
-separate follow-up work. Continue to keep the FastAPI origin private when
-using the Next.js proxy as the user-facing entry point.
+Keep the FastAPI origin private when using the Next.js proxy as the
+user-facing entry point.
 
 ## Current verification
 
 The temporary `aignite-google-login-smoke` branch uses Neon's shared
-development Google provider. Email and password sign-in is disabled on that
-branch. Chromium reached Google's real authorization page from the local
+development Google provider. Chromium reached Google's real authorization page from the local
 Rekha preview. The test branch is scheduled to expire on November 29, 2026.
 A work-account consent and callback still need to be verified against the
 company's own OAuth client.

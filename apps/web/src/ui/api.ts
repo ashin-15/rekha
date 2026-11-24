@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 
 const failureMessages: Readonly<Record<number, string>> = {
   400: "The request could not be read. Check your input and try again.",
-  401: "Your session credential is missing or invalid. Reconnect and try again.",
+  401: "Your session could not be verified. Sign in again or contact your workspace administrator.",
   403: "This action is unavailable to your session.",
   404: "The requested item is unavailable.",
   409: "The item changed. Refresh and try again.",
@@ -44,7 +44,7 @@ export async function workspaceRequest<Result>(
   signal: AbortSignal,
   submission?: FormData | Record<string, unknown> | "DELETE",
 ): Promise<Result> {
-  const headers = new Headers({ Accept: "application/json" });
+  const headers = new Headers({ Accept: "application/json", "X-Rekha-Workspace": "1" });
   if (credential) headers.set("Authorization", `Bearer ${credential}`);
   const payload = submission === "DELETE" ? undefined : submission;
   if (payload && !(payload instanceof FormData)) headers.set("Content-Type", "application/json");

@@ -34,11 +34,12 @@ For a separate upload-first walkthrough, use the
 
    ```sh
    (cd apps/web && \
-     AIGNITE_MODE=live AIGNITE_API_BASE_URL=http://127.0.0.1:8000 \
+     AIGNITE_MODE=live AIGNITE_DEMO_CREDENTIAL_LOGIN=1 AIGNITE_API_BASE_URL=http://127.0.0.1:8000 \
      node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3000)
    ```
 
-   Open <http://localhost:3000> and connect with the Engineering credential.
+   Leave the Neon Auth settings unset for this synthetic rehearsal. Open
+   <http://localhost:3000> and connect with the Engineering credential.
 
 ### Configure the model-backed candidate
 

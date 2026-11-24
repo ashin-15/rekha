@@ -1,5 +1,5 @@
 import { CREDENTIAL_PATTERN, ID_PATTERN, MAX_UPLOAD_BYTES } from "../../../../src/contract";
-import { googleLoginEnabled, workspaceIdentity } from "../../../../src/server/auth";
+import { accountRequired, workspaceCredential, workspaceIdentity } from "../../../../src/server/auth";
 import { mockWorkspace } from "../../../../src/server/mock-workspace";
 import { errorResponse, noStore, workspaceMode } from "../../../../src/server/workspace";
 
@@ -51,18 +51,28 @@ async function handle(request: Request, context: Context) {
       : request.method === "DELETE" && operation.length === 2 && name === "documents" && ID_PATTERN.test(id);
   if (!allowed) return errorResponse(404, "The requested resource was not found.");
 
-  if (googleLoginEnabled) {
+  const mock = workspaceMode() === "mock";
+  let authorization = "";
+  if (accountRequired) {
     const identity = await workspaceIdentity();
-    if (identity.status === "unavailable") return errorResponse(503, "Google sign-in is unavailable.");
-    if (identity.status === "signed-out") return errorResponse(401, "Sign in with your work account.");
+    if (identity.status === "unavailable") return errorResponse(503, "Account sign-in is unavailable.");
+    if (identity.status === "signed-out") return errorResponse(401, "Sign in to Rekha.");
     if (identity.status === "denied") return errorResponse(403, "This account cannot access the workspace.");
+    if (!isGet && request.headers.get("x-rekha-workspace") !== "1") {
+      return errorResponse(403, "Open Rekha to complete this action.");
+    }
+    if (!mock) {
+      const credential = workspaceCredential(identity.id);
+      if (!credential) return errorResponse(403, "This account does not have source access yet.");
+      authorization = `Bearer ${credential}`;
+    }
+  } else if (!mock) {
+    authorization = request.headers.get("authorization") ?? "";
+    if (!authorization.startsWith("Bearer ") || !CREDENTIAL_PATTERN.test(authorization.slice(7))) {
+      return errorResponse(401, "A valid session is required.");
+    }
   }
 
-  const mock = workspaceMode() === "mock";
-  const authorization = request.headers.get("authorization") ?? "";
-  if (!mock && (!authorization.startsWith("Bearer ") || !CREDENTIAL_PATTERN.test(authorization.slice(7)))) {
-    return errorResponse(401, "A valid session is required.");
-  }
   const mediaType = request.headers.get("content-type") ?? "";
   let body: ArrayBuffer | undefined;
   if (isPost) {
