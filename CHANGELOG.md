@@ -9,6 +9,10 @@
 
 ### Added
 
+- Added GitHub CI for the web, API, worker, and OpenAPI examples, plus
+  a production deployment workflow that checks the tested revision and
+  supports rollback to the prior application release.
+
 - Added email and password signup and sign-in through Neon Managed Better Auth.
   The workspace resolves source access on the server. Browser checks verified
   signup without OTP, session restoration, and sign-out on the testing branch,
