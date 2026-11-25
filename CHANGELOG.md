@@ -13,6 +13,9 @@
 
 ### Added
 
+- Documented the mock preview and live local setup with screenshots of Impact
+  Studio, Knowledge Graph, and the citation inspector.
+
 - Redesigned Rekha into six desks with direct URLs, global search, and a
   responsive evidence inspector. Added private saved conversations, ownership
   gaps, document inventory, and WebDAV administration.
