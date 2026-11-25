@@ -63,7 +63,7 @@ async function handle(request: Request, context: Context) {
     }
     if (!mock) {
       const credential = workspaceCredential(identity.id);
-      if (!credential) return errorResponse(403, "This account does not have source access yet.");
+      if (!credential) return errorResponse(503, "Workspace access is temporarily unavailable.");
       authorization = `Bearer ${credential}`;
     }
   } else if (!mock) {

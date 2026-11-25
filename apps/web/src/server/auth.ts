@@ -1,3 +1,4 @@
+import { createHash, createHmac } from "node:crypto";
 import { createNeonAuth } from "@neon/auth/next/server";
 import { CREDENTIAL_PATTERN } from "../contract";
 import { workspaceMode } from "./workspace";
@@ -6,6 +7,7 @@ export const googleLoginEnabled = process.env.AIGNITE_GOOGLE_LOGIN === "1";
 
 const baseUrl = process.env.NEON_AUTH_BASE_URL?.trim();
 const secret = process.env.NEON_AUTH_COOKIE_SECRET;
+const workspaceSigningSecret = process.env.AIGNITE_WORKSPACE_SIGNING_SECRET ?? "";
 const emailDomain = process.env.AIGNITE_GOOGLE_EMAIL_DOMAIN?.trim().toLowerCase();
 
 export const auth = baseUrl && secret && secret.length >= 32
@@ -33,6 +35,20 @@ export async function workspaceIdentity() {
 }
 
 export function workspaceCredential(userId: string): string | undefined {
+  const assigned = assignedCredential(userId);
+  if (assigned) return assigned;
+  if (!baseUrl || Buffer.byteLength(workspaceSigningSecret) < 32) return;
+
+  const namespace = createHash("sha256")
+    .update(JSON.stringify([baseUrl.replace(/\/+$/, ""), userId]))
+    .digest("hex");
+  const expiry = Math.floor(Date.now() / 1000) + 60;
+  const payload = `workspace-v1.${namespace}.${expiry}`;
+  const signature = createHmac("sha256", workspaceSigningSecret).update(payload).digest("hex");
+  return `${payload}.${signature}`;
+}
+
+function assignedCredential(userId: string): string | undefined {
   try {
     const grants: unknown = JSON.parse(process.env.AIGNITE_NEON_USER_CREDENTIALS ?? "{}");
     if (!grants || typeof grants !== "object" || Array.isArray(grants) || !Object.hasOwn(grants, userId)) return;

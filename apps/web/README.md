@@ -19,18 +19,18 @@ not update the canned search or answer evidence. A file named
 
 Live is the default. Set `AIGNITE_API_BASE_URL` to the API's base URL and
 configure [Neon Auth](../../docs/product/email-sign-in.md). Open `/login` to
-sign in or create an account with an email address and password. After the
-administrator assigns source access, signing in opens the workbench directly.
+sign in or create an account with an email address and password. Signing in opens
+your workspace directly.
 Use HTTPS outside localhost.
 
-The production workspace runs release `m4-8c438e8a` on EC2. See the release
-record for the live configuration and verification results.
-[Milestone 4 production release](../../docs/product/milestone-4-production.md)
+See the [production runbook](../../infra/rekha-production.md) for the EC2
+configuration and release checks.
 
 ## Account access
 
-The Next.js proxy checks the Neon session and resolves the account's source
-grant on the server. The API determines the effective persona and source
+The Next.js proxy checks the Neon session and signs a short-lived credential
+for the account's private workspace. Accounts with an explicit existing source
+grant keep their assigned access. The API enforces workspace and source
 visibility. **Sign out** ends the Neon session. Deployments that already use
 Google can keep it as a second sign-in option.
 [Google sign-in setup](../../docs/product/google-sign-in.md)
