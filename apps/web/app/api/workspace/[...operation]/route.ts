@@ -53,6 +53,7 @@ async function handle(request: Request, context: Context) {
 
   const mock = workspaceMode() === "mock";
   let authorization = "";
+  let accountId: string | undefined;
   if (accountRequired) {
     const identity = await workspaceIdentity();
     if (identity.status === "unavailable") return errorResponse(503, "Account sign-in is unavailable.");
@@ -61,11 +62,7 @@ async function handle(request: Request, context: Context) {
     if (!isGet && request.headers.get("x-rekha-workspace") !== "1") {
       return errorResponse(403, "Open Rekha to complete this action.");
     }
-    if (!mock) {
-      const credential = workspaceCredential(identity.id);
-      if (!credential) return errorResponse(503, "Workspace access is temporarily unavailable.");
-      authorization = `Bearer ${credential}`;
-    }
+    accountId = identity.id;
   } else if (!mock) {
     authorization = request.headers.get("authorization") ?? "";
     if (!authorization.startsWith("Bearer ") || !CREDENTIAL_PATTERN.test(authorization.slice(7))) {
@@ -103,6 +100,12 @@ async function handle(request: Request, context: Context) {
     } catch {
       return errorResponse(400, "The request could not be read.");
     }
+  }
+
+  if (accountId !== undefined) {
+    const credential = workspaceCredential(accountId);
+    if (!credential) return errorResponse(503, "Workspace access is temporarily unavailable.");
+    authorization = `Bearer ${credential}`;
   }
 
   const base = process.env.AIGNITE_API_BASE_URL ?? "http://127.0.0.1:8000";
