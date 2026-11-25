@@ -62,7 +62,7 @@ def import_document(page, sample_file, extension):
 
 
 def select_entity(page, name, entity_id=None):
-    page.get_by_role("button", name="Trace impact", exact=True).click()
+    page.get_by_role("button", name="Impact Studio", exact=True).click()
     [entity] = [
         item
         for item in lookup(page, name)
@@ -158,7 +158,7 @@ def check_lifecycle(page, base, checkout, citations, engineering, support):
     decision = citations["decision_context"]
     ticket = citations["ticket_context"]
     switch(page, support)
-    page.get_by_role("button", name="Trace impact", exact=True).click()
+    page.get_by_role("button", name="Impact Studio", exact=True).click()
     assert not lookup(page, ENTITY)
     hidden = {"Authorization": f"Bearer {support}"}
     errors = [

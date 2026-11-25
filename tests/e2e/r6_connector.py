@@ -88,7 +88,7 @@ def check_citation(page, region, evidence):
 
 
 def check_graph(page, evidence):
-    page.get_by_role("button", name="Trace impact").click()
+    page.get_by_role("button", name="Impact Studio").click()
     [root] = [entity for entity in lookup(page, ROOT) if entity["name"] == ROOT]
     page.get_by_label("Changed entity").select_option(root["id"])
     result = submit(
@@ -131,7 +131,7 @@ def check_absent_search(region, evidence):
 
 
 def check_denied(page, args, credential, root, citations):
-    page.get_by_role("button", name="Trace impact").click()
+    page.get_by_role("button", name="Impact Studio").click()
     assert lookup(page, ROOT) == []
     expect(page.get_by_text("No matching entities.")).to_be_visible()
     expect(

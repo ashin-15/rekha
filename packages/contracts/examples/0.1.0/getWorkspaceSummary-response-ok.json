@@ -1,0 +1,9 @@
+{
+  "open_findings": {
+    "conflict": 1,
+    "freshness": 2,
+    "edge_review": 0,
+    "ownership_gap": 1
+  },
+  "failed_ingestions": []
+}

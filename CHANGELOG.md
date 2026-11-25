@@ -13,6 +13,10 @@
 
 ### Added
 
+- Redesigned Rekha into six desks with direct URLs, global search, and a
+  responsive evidence inspector. Added private saved conversations, ownership
+  gaps, document inventory, and WebDAV administration.
+
 - Added GitHub CI for the web, API, worker, and OpenAPI examples, plus
   a production deployment workflow that checks the tested revision and
   supports rollback to the prior application release.

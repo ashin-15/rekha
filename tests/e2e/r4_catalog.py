@@ -47,7 +47,7 @@ def import_catalog(page, text, suffix="yaml"):
 
 
 def catalog_search(page, text=None):
-    page.get_by_role("button", name="Query", exact=True).click()
+    page.get_by_role("button", name="Ask Rekha", exact=True).click()
     page.get_by_role("tab", name="Search", exact=True).click()
     results, hits = submit_origin_search(page, QUERY, ORIGIN)
     if text is None:
@@ -65,7 +65,7 @@ def catalog_search(page, text=None):
 
 
 def check_fields(page, text):
-    page.get_by_role("button", name="Trace impact", exact=True).click()
+    page.get_by_role("button", name="Impact Studio", exact=True).click()
     [root] = [item for item in lookup(page, ROOT) if item["name"] == ROOT]
     page.get_by_label("Changed entity").select_option(root["id"])
     analysis = submit(

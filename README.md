@@ -67,7 +67,7 @@ npm --prefix apps/web ci
 AIGNITE_MODE=mock npm --prefix apps/web run dev
 ```
 
-Open <http://localhost:3000> and choose **Trace impact** for the prefilled
+Open <http://localhost:3000> and choose **Impact Studio** for the prefilled
 Auth API example. Mock answers are canned and indexing is simulated.
 
 **Live demo.** Use Python 3.12 or newer, uv, and a disposable PostgreSQL
@@ -101,9 +101,7 @@ that the current viewer can open. [Worker setup and scope](docs/backend/r7-edge-
 Use the [workspace guide](apps/web/README.md) and
 [browser acceptance guide](tests/e2e/README.md) for UI workflows, the
 [backend suite](services/api/tests/README.md) for API and worker checks, and
-the [ownership guide](docs/OWNERSHIP.md) and [backlog](docs/BACKLOG.md)
-before editing. See the [local checks](docs/OWNERSHIP.md#local-checks) for
-the handoff workflow.
+the [backlog](docs/BACKLOG.md) before editing.
 
 Restore the project’s pinned coding-agent skills from the repository root
 with `npx skills install --frozen-lockfile` and inspect them with

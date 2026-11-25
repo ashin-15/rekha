@@ -1,7 +1,15 @@
 import json
 from concurrent.futures import ThreadPoolExecutor
 
-from test_ingestion import ENGINEERING, SUPPORT, safe_error, validate
+from test_ingestion import (
+    ENGINEERING,
+    SUPPORT,
+    accept,
+    run_worker,
+    safe_error,
+    upload,
+    validate,
+)
 from test_p04_development import P02, seed_development_corpus
 from test_retrieval import grant_support, ingest
 
@@ -205,3 +213,69 @@ def test_reviews_are_scoped_atomic_and_auditable(service):
         json={"decision": "accept", "reason": "No longer visible."},
     )
     safe_error(hidden, 404, "not_found")
+
+
+def test_ownership_gap_uses_workspace_ownership_and_visible_system_evidence(service):
+    settings, client = service
+    ingest(
+        client,
+        "# Receipt dependency\n\nProduction Receipt API depends on Production Billing API.",
+        "receipt-relationship",
+    )
+    assert issue_page(client, SUPPORT, kind="ownership_gap")["items"] == []
+    grant_support(settings, "receipt-relationship")
+    support_gaps = issue_page(client, SUPPORT, kind="ownership_gap")["items"]
+    receipt = next(item for item in support_gaps if "Receipt" in item["message"])
+    validate("OwnershipGapIssue", receipt)
+    assert receipt["id"] not in {item["id"] for item in issue_page(client)["items"]}
+    assert receipt["id"] in {
+        item["id"] for item in issue_page(client, include_ownership_gaps=True)["items"]
+    }
+    citation = client.get(f"/v1/evidence/{receipt['evidence_ids'][0]}", headers=SUPPORT)
+    assert citation.status_code == 200
+    assert "Receipt API" in citation.json()["quote"]
+    reviewed = client.post(
+        f"/v1/issues/{receipt['id']}/reviews",
+        headers=ENGINEERING,
+        json={"decision": "accept", "reason": "Route this gap to platform operations."},
+    )
+    assert reviewed.status_code == 201, reviewed.text
+    assert receipt["id"] in {
+        item["id"]
+        for item in issue_page(
+            client, SUPPORT, kind="ownership_gap", status="accepted"
+        )["items"]
+    }
+
+    ingest(
+        client,
+        "# Restricted assignment\n\nIdentity Team owns Production Receipt API.",
+        "receipt-owner",
+    )
+    owner_findings = issue_page(client, SUPPORT, kind="ownership_gap")["items"]
+    assert {item["id"] for item in owner_findings} == {
+        item["id"] for item in support_gaps if item["id"] != receipt["id"]
+    }
+    summary = client.get("/v1/workspace-summary", headers=SUPPORT)
+    assert summary.status_code == 200
+    assert summary.json()["open_findings"]["ownership_gap"] == len(owner_findings)
+
+
+def test_unlinked_catalog_system_has_citable_ownership_gap(service):
+    _, client = service
+    snapshot = b"""version: '1'
+catalog: example
+environment: production
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata: {name: receipt-svc, namespace: ledger}
+spec: {}
+"""
+    accept(upload(client, "backstage_yaml", snapshot))
+    run_worker()
+    [gap] = issue_page(client, kind="ownership_gap")["items"]
+    assert "component:ledger/receipt-svc" in gap["message"]
+    result = client.get(f"/v1/evidence/{gap['evidence_ids'][0]}", headers=ENGINEERING)
+    assert result.status_code == 200
+    assert "receipt-svc" in result.json()["quote"]

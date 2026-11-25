@@ -1,0 +1,20 @@
+@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --color-background: var(--surface-card);
+  --color-foreground: var(--text-primary);
+  --color-primary: var(--btn-bg);
+  --color-primary-foreground: var(--btn-text);
+  --color-secondary: var(--surface-muted);
+  --color-secondary-foreground: var(--text-primary);
+  --color-muted: var(--surface-muted);
+  --color-muted-foreground: var(--text-secondary);
+  --color-border: var(--border-subtle);
+  --color-input: var(--control-outline);
+  --color-ring: var(--evidence-link);
+  --color-destructive: var(--error-text);
+}

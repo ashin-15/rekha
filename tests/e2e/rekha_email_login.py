@@ -43,7 +43,7 @@ def main():
         expect(password_input).to_have_attribute("type", "text")
         page.get_by_role("button", name="Hide password").click()
         password_input.press("Enter")
-        expect(page.get_by_role("heading", name="Explore your sources")).to_be_visible()
+        expect(page.get_by_role("heading", name="Overview")).to_be_visible()
         expect(page.get_by_label("API session credential")).to_have_count(0)
         assert page.request.get(
             proxy, headers={"Authorization": "Bearer browser-supplied"}
@@ -64,7 +64,7 @@ def main():
         ).to_have_text("Could not sign in. Check your email address and password.")
         password_input.fill(password)
         page.get_by_role("button", name="Sign in", exact=True).click()
-        expect(page.get_by_role("heading", name="Explore your sources")).to_be_visible()
+        expect(page.get_by_role("heading", name="Overview")).to_be_visible()
         assert page.request.get(proxy).ok
 
         mobile = browser.new_page(
@@ -79,7 +79,7 @@ def main():
         mobile.get_by_label("Password", exact=True).fill(password)
         mobile.get_by_role("button", name="Create account").click()
         expect(
-            mobile.get_by_role("heading", name="Explore your sources")
+            mobile.get_by_role("heading", name="Overview")
         ).to_be_visible()
         expect(
             mobile.get_by_role("heading", name="Request workspace access")

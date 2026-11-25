@@ -67,7 +67,7 @@ def upload(page, args, name, contents):
 
 
 def browser_impact(page, root_name, dependent=None, evidence_ids=()):
-    page.get_by_role("button", name="Trace impact").click()
+    page.get_by_role("button", name="Impact Studio").click()
     entities = lookup(page, root_name)
     roots = [entity for entity in entities if entity["name"] == root_name]
     if not roots:
@@ -103,7 +103,7 @@ def browser_impact(page, root_name, dependent=None, evidence_ids=()):
 
 
 def findings(page, status="open"):
-    button = page.get_by_role("button", name="Findings", exact=True)
+    button = page.get_by_role("button", name="Knowledge Health", exact=True)
     section = page.get_by_role("region", name="Documentation findings")
     if not section.is_visible():
         with page.expect_response(f"**{PREFIX}issues?*"):

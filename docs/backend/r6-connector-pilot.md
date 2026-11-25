@@ -105,3 +105,25 @@ Run [backend HTTP and worker tests](../../services/api/tests/README.md#webdav-co
 against disposable PostgreSQL. Exercise a visible citation and graph edge
 before a provider revocation, check both disappear along with search results
 after reconciliation, and compare the response to an unknown evidence ID.
+
+
+## Knowledge Hub administration
+
+Apply the current migrations and set `AIGNITE_WEBDAV_ALLOWED_ORIGINS` and
+`AIGNITE_WEBDAV_ENCRYPTION_KEY` on the API and ingestion worker. Provide a
+comma-separated list of approved provider origins, including a port when it
+differs from the scheme default. Use a dedicated origin for WebDAV. Generate
+the Fernet key with `uv run --locked python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())'`
+and store it in the deployment secret store. Enter provider credentials
+in Knowledge Hub. Rekha encrypts them before storage and omits them from
+configuration responses and run history.
+
+Personal workspaces use one inventory account and one independent reader.
+The demo workspace maps two independent readers to Engineering and Support.
+A connection test checks provider responses without indexing or changing
+grants. Sync reconciles grants and queues indexing through the ingestion
+worker. One queued operation is allowed per workspace. The worker commits
+the run result and reconciliation together. A worker restart retries
+uncommitted work. Configure and operate a collection through one path per
+workspace. Coordinate a switch from the operator poller by stopping it
+before the first managed sync.

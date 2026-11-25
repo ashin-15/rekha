@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "id": "2d970292-7fa6-47e5-872a-871ad55e9f81",
+      "title": "Ordering checkout runbook",
+      "source_key": "ordering-checkout",
+      "origin": "markdown_upload",
+      "status": "indexed",
+      "active_version_id": "59ed97b1-a6fc-445b-9415-b37c53a99323",
+      "indexed_at": "2026-11-20T10:00:00Z",
+      "can_delete": true,
+      "replacement_format": "markdown"
+    }
+  ],
+  "next_cursor": null
+}

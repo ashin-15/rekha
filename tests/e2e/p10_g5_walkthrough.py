@@ -46,7 +46,7 @@ def main():
         close_citation(page, open_citation(page, citation), citation)
         print("Intake and answer citation passed", flush=True)
 
-        page.get_by_role("button", name="Trace impact").click()
+        page.get_by_role("button", name="Impact Studio").click()
         results = page.get_by_role("region", name="Possible impact")
         [root] = [
             entity

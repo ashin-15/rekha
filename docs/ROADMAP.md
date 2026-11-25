@@ -18,6 +18,20 @@ sequences. G5 passed and closed for this candidate on November 22 under
 the revised sign-off criteria. See the
 [P10 verification record](product/g5-verification.md).
 
+## Workspace redesign
+
+The local redesign adds six direct desk URLs, a collapsible workspace rail,
+a responsive citation inspector, and shared Tailwind and shadcn/ui
+components. The live API adds scoped workspace summaries, saved
+conversations, ownership gaps, document inventory, and WebDAV
+administration under OpenAPI `0.1.0`.
+
+Apply migrations 011 through 013 before releasing the redesigned web build.
+During preview, keep the prior web build available separately for comparison
+and rollback. Existing clients can continue to use their current endpoints.
+See the [workspace guide](../apps/web/README.md) and
+[browser acceptance journeys](../tests/e2e/README.md) for local verification.
+
 ## Schedule
 
 | Date | Ashin | Theertha | Integration exit |

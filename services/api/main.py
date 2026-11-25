@@ -17,8 +17,10 @@ from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile
 from starlette.formparsers import MultiPartException, MultiPartParser
 
+from p03 import webdav_admin
 from p03.config import Principal, Settings
 from p03.deletion import queue_deletion, read_deletion_job
+from p03.documents import list_documents
 from p03.intake import (
     MAX_UPLOAD_BYTES,
     SOURCE_KEY,
@@ -26,15 +28,16 @@ from p03.intake import (
     IntakeError,
     parse_upload,
 )
-from p03.jobs import queue, read_job
+from p03.jobs import queue, read_job, recent_failed_ingestions
 from p03.source_origin import KIND_BY_ORIGIN, SourceOrigin
+from p04.conversations import append_turn, get_conversation, list_conversations
 from p04.evidence import ranked_ids, resolve
 from p04.model_questions import LocalModel, answer_with_model
 from p04.questions import answer
 from p06.graph import list_entities, neighborhood
 from p06.related_work import list_related_work
 from p07a.impact import analyze
-from p08a.issues import list_issues, review_issue
+from p08a.issues import list_issues, review_issue, visible_issues
 
 app = FastAPI(title="Aignite API", version="0.1.0")
 LOGGER = logging.getLogger(__name__)
@@ -158,6 +161,20 @@ async def create_ingestion(request: Request) -> dict:
     return {"job_id": str(job_id), "rejected_sources": rejections}
 
 
+@app.get("/v1/workspace-summary", operation_id="getWorkspaceSummary")
+def get_workspace_summary(request: Request) -> dict:
+    settings = Settings.from_env()
+    principal = session(request, settings)
+    counts = dict.fromkeys(("conflict", "freshness", "edge_review", "ownership_gap"), 0)
+    for issue in visible_issues(settings, principal):
+        if issue["review_status"] == "open" and issue["kind"] in counts:
+            counts[issue["kind"]] += 1
+    return {
+        "open_findings": counts,
+        "failed_ingestions": recent_failed_ingestions(settings, principal),
+    }
+
+
 @app.get("/v1/jobs/{id}", operation_id="getJob")
 def get_job(id: str, request: Request) -> dict:
     settings = Settings.from_env()
@@ -178,6 +195,16 @@ def get_job(id: str, request: Request) -> dict:
     if job is None:
         raise IntakeError(404)
     return job
+
+
+@app.get("/v1/documents", operation_id="listDocuments")
+def get_documents(
+    request: Request,
+    limit: Annotated[int, Query(ge=1, le=100)] = 25,
+    cursor: Annotated[UUID | None, Query()] = None,
+) -> dict:
+    settings = Settings.from_env()
+    return list_documents(settings, session(request, settings), limit, cursor)
 
 
 @app.delete("/v1/documents/{id}", status_code=202, operation_id="deleteDocument")
@@ -238,6 +265,55 @@ async def read_json[Model: BaseModel](request: Request, schema: type[Model]) -> 
         raise IntakeError(422) from None
 
 
+class WebDAVCredential(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    user: str = Field(min_length=1, max_length=256)
+    password: str = Field(min_length=1, max_length=512, repr=False)
+
+
+class WebDAVConfiguration(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    collection: str = Field(min_length=1, max_length=1024)
+    inventory: WebDAVCredential = Field(repr=False)
+    reader: WebDAVCredential = Field(repr=False)
+    support_reader: WebDAVCredential | None = Field(default=None, repr=False)
+
+
+class WebDAVRunRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    operation: Literal["test", "sync"]
+
+
+@app.get("/v1/connectors/webdav", operation_id="getWebDAVConnector")
+def webdav_status(request: Request) -> dict:
+    settings = Settings.from_env()
+    return webdav_admin.status(settings, session(request, settings))
+
+
+@app.post("/v1/connectors/webdav", operation_id="saveWebDAVConnector")
+async def webdav_save(request: Request) -> dict:
+    settings = Settings.from_env()
+    principal = session(request, settings)
+    config = await read_json(request, WebDAVConfiguration)
+    credentials = config.model_dump(exclude={"collection"})
+    return await run_in_threadpool(
+        webdav_admin.save, settings, principal, config.collection, credentials
+    )
+
+
+@app.post("/v1/connectors/webdav/runs", status_code=202, operation_id="queueWebDAVRun")
+async def webdav_run(request: Request) -> dict:
+    settings = Settings.from_env()
+    principal = session(request, settings)
+    params = await read_json(request, WebDAVRunRequest)
+    return await run_in_threadpool(
+        webdav_admin.queue_run, settings, principal, params.operation
+    )
+
+
 @app.post("/v1/search", operation_id="searchSources")
 async def search(request: Request) -> dict:
     settings = Settings.from_env()
@@ -264,16 +340,58 @@ async def search(request: Request) -> dict:
     }
 
 
+def grounded_answer(settings: Settings, principal: Principal, question: str) -> dict:
+    if model := LocalModel.from_env():
+        return answer_with_model(settings, principal, question, model)
+    return answer(settings, principal, question)
+
+
 @app.post("/v1/questions", operation_id="answerQuestion")
 async def ask(request: Request) -> dict:
     settings = Settings.from_env()
     principal = session(request, settings)
     params = await read_json(request, QuestionRequest)
-    if model := LocalModel.from_env():
-        return await run_in_threadpool(
-            answer_with_model, settings, principal, params.question, model
-        )
-    return await run_in_threadpool(answer, settings, principal, params.question)
+    return await run_in_threadpool(
+        grounded_answer, settings, principal, params.question
+    )
+
+
+@app.get("/v1/conversations", operation_id="listConversations")
+def conversations(
+    request: Request, offset: Annotated[int, Query(ge=0, le=10000)] = 0
+) -> dict:
+    settings = Settings.from_env()
+    return list_conversations(settings, session(request, settings), offset)
+
+
+@app.get("/v1/conversations/{id}", operation_id="getConversation")
+def conversation(id: UUID, request: Request) -> dict:
+    settings = Settings.from_env()
+    return get_conversation(settings, session(request, settings), id)
+
+
+async def ask_in_conversation(request: Request, id: UUID | None) -> dict:
+    settings = Settings.from_env()
+    principal = session(request, settings)
+    params = await read_json(request, QuestionRequest)
+    return await run_in_threadpool(
+        append_turn,
+        settings,
+        principal,
+        params.question,
+        lambda question: grounded_answer(settings, principal, question),
+        id,
+    )
+
+
+@app.post("/v1/conversations", status_code=201, operation_id="createConversation")
+async def create_conversation(request: Request) -> dict:
+    return await ask_in_conversation(request, None)
+
+
+@app.post("/v1/conversations/{id}/turns", operation_id="appendConversationTurn")
+async def add_conversation_turn(id: UUID, request: Request) -> dict:
+    return await ask_in_conversation(request, id)
 
 
 @app.get("/v1/evidence/{id}", operation_id="getEvidence")
@@ -378,15 +496,24 @@ class ReviewRequest(BaseModel):
 def issues(
     request: Request,
     kind: Annotated[
-        Literal["conflict", "freshness", "edge_review"] | None, Query()
+        Literal["conflict", "freshness", "edge_review", "ownership_gap"] | None, Query()
     ] = None,
     status: Annotated[Literal["open", "accepted", "rejected"] | None, Query()] = None,
     cursor: Annotated[str | None, Query(min_length=1, max_length=1024)] = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    include_ownership_gaps: bool = False,
 ) -> dict:
     settings = Settings.from_env()
     principal = session(request, settings)
-    return list_issues(settings, principal, kind, status, limit, cursor)
+    return list_issues(
+        settings,
+        principal,
+        kind,
+        status,
+        limit,
+        cursor,
+        include_ownership_gaps=include_ownership_gaps,
+    )
 
 
 @app.post("/v1/issues/{id}/reviews", status_code=201, operation_id="reviewIssue")

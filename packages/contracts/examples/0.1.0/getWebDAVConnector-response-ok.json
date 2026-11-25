@@ -1,0 +1,14 @@
+{
+  "available": true,
+  "collection": "https://dav.example.invalid/notes/",
+  "requires_support_reader": false,
+  "runs": [
+    {
+      "id": "a7be0cf7-302f-4aac-924e-d7b7e93663cc",
+      "operation": "sync",
+      "status": "queued",
+      "created_at": "2026-11-20T10:00:00Z",
+      "finished_at": null
+    }
+  ]
+}

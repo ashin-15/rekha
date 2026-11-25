@@ -5,7 +5,7 @@ import json
 import os
 import shutil
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urljoin
 from uuid import uuid4
 
 from playwright.sync_api import expect, sync_playwright
@@ -34,7 +34,7 @@ def json_file(path):
 
 
 def select_file(page, file):
-    page.get_by_role("button", name="Sources", exact=True).click()
+    page.get_by_role("button", name="Knowledge Hub", exact=True).click()
     page.get_by_label("Source file").set_input_files(file)
 
 
@@ -72,7 +72,7 @@ def drop_files(page, *paths):
 
 
 def question(page, text):
-    page.get_by_role("button", name="Query", exact=True).click()
+    page.get_by_role("button", name="Ask Rekha", exact=True).click()
     page.get_by_role("tab", name="Ask a question", exact=True).click()
     page.get_by_label("Your question").fill(text)
     page.get_by_role("button", name="Get answer").click()
@@ -80,7 +80,7 @@ def question(page, text):
 
 
 def search(page, text):
-    page.get_by_role("button", name="Query", exact=True).click()
+    page.get_by_role("button", name="Ask Rekha", exact=True).click()
     page.get_by_role("tab", name="Search", exact=True).click()
     page.get_by_label("Search terms").fill(text)
     page.get_by_role("button", name="Search sources", exact=True).click()
@@ -255,7 +255,7 @@ def check_mock_origin_search(page, screenshot):
 
     for value in (None, "", [], ["markdown_upload"], "unknown_origin"):
         response = page.request.post(
-            f"{page.url.rstrip('/')}/api/workspace/search",
+            urljoin(page.url, "/api/workspace/search"),
             data={"query": query, "origin": value},
         )
         assert response.status == 422 and response.json()["code"] == "unprocessable"
@@ -308,6 +308,7 @@ def check_mock(page, screenshot):
     expect(
         page.get_by_text("Synthetic mock results from OpenAPI 0.1.0", exact=False)
     ).to_be_visible()
+    page.get_by_role("button", name="Ask Rekha", exact=True).click()
     page.get_by_role("button", name="Search sources", exact=True).click()
     expect(page.get_by_role("main").get_by_role("alert")).to_contain_text(
         "Enter a search term"
@@ -494,7 +495,7 @@ def check_mock(page, screenshot):
     assert page.locator("body").evaluate(
         "(body) => body.scrollWidth === window.innerWidth"
     )
-    page.get_by_role("button", name="Sources", exact=True).click()
+    page.get_by_role("button", name="Knowledge Hub", exact=True).click()
     expect(page.get_by_role("heading", name="Import a source")).to_be_visible()
     if screenshot:
         page.screenshot(
@@ -509,7 +510,7 @@ def check_mock(page, screenshot):
 def connect(page, credential):
     page.get_by_label("API session credential").fill(credential)
     page.get_by_role("button", name="Connect", exact=True).click()
-    expect(page.get_by_role("heading", name="Explore your sources")).to_be_visible()
+    expect(page.get_by_role("navigation", name="Workbench desks")).to_be_visible()
 
 
 def check_scaffold(page):
@@ -540,7 +541,7 @@ def check_masked_citation(page, credential, restricted_id):
     bodies = []
     for evidence_id in (restricted_id, str(uuid4())):
         response = page.request.get(
-            f"{page.url.rstrip('/')}/api/workspace/evidence/{quote(evidence_id, safe='')}",
+            urljoin(page.url, f"/api/workspace/evidence/{quote(evidence_id, safe='')}"),
             headers={"Authorization": f"Bearer {credential}"},
         )
         assert response.status == 404, "Support must receive a masked citation error"
@@ -616,7 +617,7 @@ def check_live_passage_search(
 def check_live_origin_search(page, credentials, restricted_hash):
     page.get_by_role("button", name="Disconnect").click()
     connect(page, credentials["persona_engineering"])
-    page.get_by_role("button", name="Query", exact=True).click()
+    page.get_by_role("button", name="Ask Rekha", exact=True).click()
     page.get_by_role("tab", name="Search", exact=True).click()
     page.set_viewport_size({"width": 390, "height": 844})
     query = "unmatched settlements"
@@ -634,7 +635,7 @@ def check_live_origin_search(page, credentials, restricted_hash):
     page.get_by_role("button", name="Disconnect").click()
     support = credentials["persona_support"]
     connect(page, support)
-    page.get_by_role("button", name="Query", exact=True).click()
+    page.get_by_role("button", name="Ask Rekha", exact=True).click()
     page.get_by_role("tab", name="Search", exact=True).click()
     expect(page.get_by_label("Source origin")).to_have_value("")
     results, hidden = submit_origin_search(page, query, "markdown_upload")

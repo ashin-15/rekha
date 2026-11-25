@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { themeKey, themePreference } from "./theme";
+import { themeKey } from "./theme";
 
 const themeChange = "rekha-theme-change";
 
@@ -10,20 +10,8 @@ function isDark() {
 }
 
 function subscribe(notify: () => void) {
-  const media = window.matchMedia(themePreference);
-  function followSystem() {
-    const root = document.documentElement;
-    if (root.dataset.themeChoice) return;
-    root.dataset.theme = media.matches ? "dark" : "light";
-    notify();
-  }
-  followSystem();
-  media.addEventListener("change", followSystem);
   window.addEventListener(themeChange, notify);
-  return () => {
-    media.removeEventListener("change", followSystem);
-    window.removeEventListener(themeChange, notify);
-  };
+  return () => window.removeEventListener(themeChange, notify);
 }
 
 function toggleTheme() {

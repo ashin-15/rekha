@@ -1,3 +1,5 @@
+import ownershipGapExample from "../../../../packages/contracts/examples/0.1.0/listIssues-response-ownership-gap.json";
+import documentExample from "../../../../packages/contracts/examples/0.1.0/listDocuments-response-ok.json";
 import conflictExample from "../../../../packages/contracts/examples/0.1.0/listIssues-response-ok.json";
 import freshnessExample from "../../../../packages/contracts/examples/0.1.0/listIssues-response-freshness.json";
 import edgeReviewExample from "../../../../packages/contracts/examples/0.1.0/listIssues-response-edge-review.json";
@@ -5,6 +7,7 @@ import reviewExample from "../../../../packages/contracts/examples/0.1.0/reviewI
 import conflictA from "../../../../packages/contracts/examples/0.1.0/getEvidence-response-conflict-a.json";
 import conflictB from "../../../../packages/contracts/examples/0.1.0/getEvidence-response-conflict-b.json";
 import freshnessEvidence from "../../../../packages/contracts/examples/0.1.0/getEvidence-response-freshness.json";
+import graphExample from "../../../../packages/contracts/examples/0.1.0/getEntityGraph-response-ok.json";
 import entityExample from "../../../../packages/contracts/examples/0.1.0/listEntities-response-ok.json";
 import acceptedUpload from "../../../../packages/contracts/examples/0.1.0/createIngestion-response-ok.json";
 import partialUpload from "../../../../packages/contracts/examples/0.1.0/createIngestion-response-partial.json";
@@ -228,7 +231,7 @@ function mockJob(id: string) {
   return json({ ...runningJob, ...job });
 }
 
-const mockIssues = [...conflictExample.items, ...freshnessExample.items, ...edgeReviewExample.items];
+const mockIssues = [...conflictExample.items, ...freshnessExample.items, ...edgeReviewExample.items, ...ownershipGapExample.items];
 
 async function mockFindings(request: Request, id?: string) {
   const cookies = new Map((request.headers.get("cookie") ?? "").split(";").map((pair) => {
@@ -243,6 +246,14 @@ async function mockFindings(request: Request, id?: string) {
       : issue;
   });
 
+  if (new URL(request.url).pathname.endsWith("/workspace-summary")) {
+    const counts = { conflict: 0, freshness: 0, edge_review: 0, ownership_gap: 0 };
+    for (const issue of items) {
+      if (issue.review_status === "open") counts[issue.kind as keyof typeof counts]++;
+    }
+    return json({ open_findings: counts, failed_ingestions: [] });
+  }
+
   if (request.method === "POST") {
     const issue = items.find((item) => item.id === id);
     if (!issue) return errorResponse(404, "The requested resource was not found.");
@@ -255,7 +266,7 @@ async function mockFindings(request: Request, id?: string) {
     const response = json({
       ...reviewExample, id: `review_mock_${issue.id}`, issue_id: issue.id, decision, reason,
     }, 201);
-    response.headers.set("Set-Cookie", `${reviewKey(issue.id)}=${decision}; Path=/api/workspace/issues; HttpOnly; SameSite=Strict`);
+    response.headers.set("Set-Cookie", `${reviewKey(issue.id)}=${decision}; Path=/api/workspace; HttpOnly; SameSite=Strict`);
     return response;
   }
 
@@ -263,7 +274,11 @@ async function mockFindings(request: Request, id?: string) {
   const kind = params.get("kind");
   const status = params.get("status");
   const limit = Number(params.get("limit") ?? "20");
-  const matches = items.filter((issue) => (!kind || issue.kind === kind) && (!status || issue.review_status === status));
+  const includeGaps = params.get("include_ownership_gaps") === "true";
+  const matches = items.filter((issue) =>
+    (kind ? issue.kind === kind : includeGaps || issue.kind !== "ownership_gap")
+      && (!status || issue.review_status === status),
+  );
   const cursor = params.get("cursor");
   const offset = cursor === null ? 0 : Number(cursor);
   if ((kind !== null && !mockIssues.some((item) => item.kind === kind))
@@ -279,7 +294,33 @@ async function mockFindings(request: Request, id?: string) {
 }
 
 export async function mockWorkspace(request: Request, [name, id, action]: string[]) {
-  if (name === "issues") return mockFindings(request, id);
+  if (name === "entities" && action === "graph") {
+    const root = graphExample.entities.find((entity) => entity.id === id);
+    if (!root) return errorResponse(404, "The requested resource was not found.");
+    const value = new URL(request.url).searchParams.get("depth") ?? "1";
+    if (!/^[0-3]$/.test(value)) return errorResponse(422, "Choose a depth from 0 to 3.");
+    const depth = Number(value);
+    const ids = new Set([root.id]);
+    for (let hop = 0; hop < depth; hop += 1) {
+      const current = new Set(ids);
+      for (const edge of graphExample.edges) {
+        if (current.has(edge.from_entity_id)) ids.add(edge.to_entity_id);
+        if (current.has(edge.to_entity_id)) ids.add(edge.from_entity_id);
+      }
+    }
+    return json({
+      root_entity_id: root.id,
+      entities: graphExample.entities.filter(({ id: entityId }) => ids.has(entityId)),
+      edges: graphExample.edges.filter((edge) => ids.has(edge.from_entity_id) && ids.has(edge.to_entity_id)),
+      limits: { ...graphExample.limits, max_depth: depth },
+    });
+  }
+  if (name === "documents") {
+    return json({ ...documentExample, items: documentExample.items.map((item) => ({
+      ...item, can_delete: false, replacement_format: null,
+    })) });
+  }
+  if (name === "issues" || name === "workspace-summary") return mockFindings(request, id);
   if (name === "ingestions") return mockIntake(request);
   if (name === "jobs" && id) return mockJob(id);
   if (name === "evidence") {

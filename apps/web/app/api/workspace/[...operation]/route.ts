@@ -39,15 +39,26 @@ async function handle(request: Request, context: Context) {
   const isPost = request.method === "POST";
   const isGet = request.method === "GET";
   const entityLookup = isGet && operation.length === 1 && name === "entities";
+  const entityGraph = isGet && operation.length === 3 && name === "entities"
+    && ID_PATTERN.test(id) && operation[2] === "graph";
   const relatedWork = isGet && operation.length === 3 && name === "entities"
     && ID_PATTERN.test(id) && operation[2] === "related-work";
+  const webdav = operation.length === 2 && name === "connectors" && id === "webdav";
+  const webdavRun = isPost && operation.length === 3 && name === "connectors"
+    && id === "webdav" && operation[2] === "runs";
+  const conversations = operation.length === 1 && name === "conversations";
+  const conversation = isGet && operation.length === 2 && name === "conversations" && ID_PATTERN.test(id);
+  const conversationTurn = isPost && operation.length === 3 && name === "conversations"
+    && ID_PATTERN.test(id) && operation[2] === "turns";
+  const inventory = isGet && operation.length === 1 && name === "documents";
+  const summary = isGet && operation.length === 1 && name === "workspace-summary";
   const issueLookup = isGet && operation.length === 1 && name === "issues";
   const review = isPost && operation.length === 3 && name === "issues"
     && ID_PATTERN.test(id) && operation[2] === "reviews";
   const allowed = isPost
-    ? review || (operation.length === 1 && (name === "ingestions" || name === "search" || name === "questions" || name === "impact-analyses"))
+    ? webdav || webdavRun || conversations || conversationTurn || review || (operation.length === 1 && (name === "ingestions" || name === "search" || name === "questions" || name === "impact-analyses"))
     : isGet
-      ? issueLookup || entityLookup || relatedWork || (operation.length === 2 && (name === "jobs" || name === "evidence") && ID_PATTERN.test(id))
+      ? webdav || conversations || conversation || inventory || summary || issueLookup || entityLookup || entityGraph || relatedWork || (operation.length === 2 && (name === "jobs" || name === "evidence") && ID_PATTERN.test(id))
       : request.method === "DELETE" && operation.length === 2 && name === "documents" && ID_PATTERN.test(id);
   if (!allowed) return errorResponse(404, "The requested resource was not found.");
 
@@ -94,7 +105,7 @@ async function handle(request: Request, context: Context) {
   if (mock) {
     if (request.method === "DELETE") return errorResponse(404, "The requested resource was not found.");
     const cookie = request.headers.get("cookie");
-    if (name === "issues" && cookie) headers.set("Cookie", cookie);
+    if ((name === "issues" || summary) && cookie) headers.set("Cookie", cookie);
     try {
       return await mockWorkspace(new Request(request.url, { method: request.method, headers, body }), operation);
     } catch {
@@ -111,10 +122,10 @@ async function handle(request: Request, context: Context) {
   const base = process.env.AIGNITE_API_BASE_URL ?? "http://127.0.0.1:8000";
   try {
     const url = new URL(`${base.replace(/\/+$/, "")}/v1/${operation.join("/")}`);
-    if (entityLookup || issueLookup || relatedWork) {
+    if (conversations || inventory || entityLookup || issueLookup || entityGraph || relatedWork) {
       const query = new URL(request.url).searchParams;
-      const keys = issueLookup ? ["kind", "status", "cursor", "limit"]
-        : entityLookup ? ["query", "cursor", "limit"] : ["cursor", "limit"];
+      const keys = conversations ? ["offset"] : issueLookup ? ["kind", "status", "cursor", "limit", "include_ownership_gaps"]
+        : entityLookup ? ["query", "cursor", "limit"] : entityGraph ? ["depth"] : ["cursor", "limit"];
       for (const key of keys) {
         const value = query.get(key);
         if (value !== null) url.searchParams.set(key, value);

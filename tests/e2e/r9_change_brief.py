@@ -17,7 +17,7 @@ MOCK_REQUEST = json_file(EXAMPLES / "analyzeImpact-request-ok.json")
 
 
 def analyze(page, live):
-    page.get_by_role("button", name="Trace impact").click()
+    page.get_by_role("button", name="Impact Studio").click()
     if live:
         entities = lookup(page, "Auth API")
         auth = next(

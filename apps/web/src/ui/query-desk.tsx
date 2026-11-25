@@ -1,9 +1,13 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+
 import { useLayoutEffect, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
 import type { CitationTarget } from "./evidence-dialog";
 import type { Evidence, QuestionResult, RequestBody, SearchResult } from "../contract";
+import { CitationButton, GroundedAnswer } from "./grounded-answer";
+import { SavedConversations } from "./saved-conversations";
 import { WorkbenchIcon } from "./workbench-icon";
 import { errorMessage, useLatestRequest, workspaceRequest } from "./api";
 
@@ -23,14 +27,6 @@ const originLabels: Record<Evidence["source"]["origin"], string> = {
   message_import: "Message export",
   catalog_import: "Backstage catalog",
 };
-
-function CitationButton({ evidence, open }: { evidence: Evidence; open: (target: CitationTarget, trigger: HTMLButtonElement) => void }) {
-  return (
-    <button className="citation" type="button" onClick={(event) => open({ id: evidence.id, versionId: evidence.source.version_id }, event.currentTarget)}>
-      Open citation<span className="sr-only"> from {evidence.source.title}</span><WorkbenchIcon name="arrow" />
-    </button>
-  );
-}
 
 function QueryResult({ result, open, searchPassages }: {
   result: Result;
@@ -58,43 +54,12 @@ function QueryResult({ result, open, searchPassages }: {
       </ol>
     );
   }
-  const answer = result.data;
-  if (answer.status === "abstained") {
-    const title = {
-      insufficient_evidence: "Insufficient evidence",
-      conflicting_evidence: "Sources disagree",
-      scope_required: "More context needed",
-    }[answer.reason];
-    return (
-      <div className="empty abstention">
-        <h3>{title}</h3>
-        <p>{answer.message}</p>
-        <button className="secondary" type="button" onClick={searchPassages}>Search source passages</button>
-      </div>
-    );
-  }
-  const evidence = new Map(answer.evidence.map((item) => [item.id, item]));
-  return (
-    <ul className="results-list">
-      {answer.claims.map((claim, index) => (
-        <li key={index} className="answer-claim">
-          <p>{claim.text}</p>
-          <div className="claim-citations">
-            {claim.evidence_ids.map((id) => {
-              const citation = evidence.get(id);
-              return citation ? <CitationButton key={id} evidence={citation} open={open} /> : (
-                <span key={id} className="hint">Citation unavailable</span>
-              );
-            })}
-          </div>
-        </li>
-      ))}
-    </ul>
-  );
+  return <GroundedAnswer answer={result.data} open={open} searchPassages={searchPassages} />;
 }
 
-export function QueryDesk({ credential, open }: { credential?: string; open: (target: CitationTarget, trigger: HTMLButtonElement) => void }) {
+export function QueryDesk({ credential, open, live, active }: { credential?: string; live: boolean; active: boolean; open: (target: CitationTarget, trigger: HTMLButtonElement) => void }) {
   const [mode, setMode] = useState<Mode>("search");
+  const [saved, setSaved] = useState(false);
   const [input, setInput] = useState("");
   const [origin, setOrigin] = useState<SearchOrigin | "">("");
   const [lastQuery, setLastQuery] = useState("");
@@ -114,6 +79,7 @@ export function QueryDesk({ credential, open }: { credential?: string; open: (ta
   }, [searching]);
 
   function changeMode(next: Mode) {
+    setSaved(false);
     if (next === mode) return;
     cancelRequest();
     setMode(next);
@@ -184,6 +150,18 @@ export function QueryDesk({ credential, open }: { credential?: string; open: (ta
         </div>
       </div>
       <div role="tabpanel" aria-labelledby={`query-tab-${mode}`}>
+        {!searching && live && <div className="conversation-toggle">
+          <Button variant="outline" size="lg" type="button" aria-pressed={saved} onClick={() => setSaved(!saved)}>
+            {saved ? "Back to quick question" : "Saved conversations"}
+          </Button>
+        </div>}
+        {saved && !searching && live ? (active && <SavedConversations credential={credential} open={open}
+          searchPassages={(question) => {
+            focusSearchInput.current = true;
+            setInput(question);
+            setOrigin("");
+            changeMode("search");
+          }} />) : <>
         <form onSubmit={submit} className="query-form" role={searching ? "search" : undefined}>
           <div className="query-entry">
             <div className="query-field">
@@ -205,9 +183,9 @@ export function QueryDesk({ credential, open }: { credential?: string; open: (ta
                 </select>
               </div>
             )}
-            <button type="submit" className="primary" disabled={pending}>
+            <Button type="submit" size="lg" disabled={pending}>
               {searching ? "Search sources" : "Get answer"}
-            </button>
+            </Button>
           </div>
         </form>
         <section className="result-area" aria-labelledby="results-heading">
@@ -228,6 +206,7 @@ export function QueryDesk({ credential, open }: { credential?: string; open: (ta
           {failure && <p className="error" role="alert">{failure}</p>}
           <div aria-busy={pending}>{result && <QueryResult result={result} open={open} searchPassages={searchPassages} />}</div>
         </section>
+        </>}
       </div>
     </div>
   );
