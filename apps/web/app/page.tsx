@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { accountRequired, workspaceCredential, workspaceIdentity } from "../src/server/auth";
+import { accountRequired, workspaceIdentity } from "../src/server/auth";
 import { workspaceMode } from "../src/server/workspace";
 import { Workspace } from "../src/ui/workspace";
 
@@ -14,6 +14,5 @@ export default async function Home() {
   if (identity.status === "denied") redirect("/login?issue=account");
   if (identity.status === "signed-out") redirect("/login");
 
-  return <Workspace mode={mode} accountEmail={identity.email}
-    accessPending={mode === "live" && !workspaceCredential(identity.id)} />;
+  return <Workspace mode={mode} accountEmail={identity.email} />;
 }

@@ -4,6 +4,10 @@
 
 ### Fixed
 
+- Open a personal workspace immediately after Neon signup or sign-in.
+  Browser checks with two accounts verified private upload, indexing, search,
+  and citation access.
+
 - VEC-05 keeps embedding indexing moving when a document produces no model
   tokens and enforces graph traversal limits after access revocation.
 

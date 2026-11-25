@@ -79,14 +79,14 @@ def main():
         mobile.get_by_label("Password", exact=True).fill(password)
         mobile.get_by_role("button", name="Create account").click()
         expect(
-            mobile.get_by_role("heading", name="Request workspace access")
+            mobile.get_by_role("heading", name="Explore your sources")
         ).to_be_visible()
-        assert (
-            mobile.request.get(
-                proxy, headers={"Authorization": "Bearer synthetic-rekha-source-grant"}
-            ).status
-            == 403
-        )
+        expect(
+            mobile.get_by_role("heading", name="Request workspace access")
+        ).to_have_count(0)
+        assert mobile.request.get(
+            proxy, headers={"Authorization": "Bearer synthetic-rekha-source-grant"}
+        ).status == (200 if os.getenv("AIGNITE_WORKSPACE_SIGNING_SECRET") else 503)
 
     print(
         "PASS email signup, password sign-in, reload, sign-out, and authenticated source access"

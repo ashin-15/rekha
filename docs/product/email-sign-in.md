@@ -14,25 +14,22 @@ and sign-out. The browser opens `/login` from a signed-out workspace.
 3. Start the web app with `npm --prefix apps/web run dev`, then open
    `http://localhost:3000` and select **Create an account**. Set
    `AIGNITE_MODE=mock` to try the account flow with synthetic sources.
-4. For a live workspace, set `AIGNITE_API_BASE_URL` to the private API
-   origin. After an account is created, find its user ID in Neon Auth and
-   add an entry to the server-only `AIGNITE_NEON_USER_CREDENTIALS` JSON
-   object. Use the ID from the intended Auth branch and the issued API
-   credential for the authorized persona. Confirm the account owner's
-   identity before assigning access. Restart the web process with the
-   updated environment. Until then, the account sees a request-access
-   message and the proxy denies live data requests.
+4. For live use, set `AIGNITE_API_BASE_URL` to the private API origin.
+   Generate a separate secret with `openssl rand -base64 32` and set it as
+   `AIGNITE_WORKSPACE_SIGNING_SECRET` in both the web and API processes.
+   Restart both processes with the matching setting. After signup or sign-in,
+   an account opens its own workspace and can upload and search its sources.
 
-Example configuration shape with synthetic values
+The proxy signs a short-lived credential for the authenticated Neon account.
+The FastAPI service verifies the signature and scopes its existing OpenAPI
+`0.1.0` operations to that workspace. The workspace namespace is based on
+the Auth branch URL and the Neon user ID. Keep the same Auth URL for accounts
+that already have sources. Signing key rotation changes the credentials used
+between services while preserving workspace identities.
 
-```dotenv
-AIGNITE_NEON_USER_CREDENTIALS='{"neon-user-id":"issued-api-credential"}'
-```
-
-The proxy uses the Neon user ID to look up the source grant and sends the
-issued bearer credential to the API under OpenAPI `0.1.0`. Keep the mapping
-and the API origin private. Remove an entry and restart the web process to
-revoke that account's source access through Rekha.
+The optional server-side map `AIGNITE_NEON_USER_CREDENTIALS` preserves
+existing demo assignments. Use it only when deliberately granting an account
+access to the shared demo workspace.
 
 For local synthetic API rehearsals that use preissued personas, start live
 mode with `AIGNITE_DEMO_CREDENTIAL_LOGIN=1` and omit Neon Auth settings.
@@ -47,5 +44,7 @@ Chromium exercised signup, an invalid password, password sign-in, session
 restoration, and sign-out against the temporary `aignite-google-login-smoke`
 Neon Auth branch on November 24, 2026. Signup opened a session with an
 unverified email and no verification step. The workspace used synthetic
-data for that run. The local browser fixture independently verified the
-server-side bearer mapping and denial for a signed-out or unassigned user.
+data for that run. The browser fixture also covers signup for a new personal workspace and
+continues to exercise explicit demo assignments. The API suite checks that
+two accounts can index and search their own sources and cannot access one
+another’s citations or jobs.

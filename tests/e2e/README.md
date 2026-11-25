@@ -442,10 +442,11 @@ separate live provider and work-account consent check.
 ## Rekha email sign-in
 
 Build with `npm --prefix apps/web run build`. Use the loopback fixture to
-exercise email signup, sign-in, reload, sign-out and server-side source
-grants through the live workspace proxy.
+exercise email signup, sign-in, reload, sign-out, and direct entry into a
+personal workspace through the live workspace proxy.
 
 ```sh
+AIGNITE_WORKSPACE_SIGNING_SECRET=synthetic-workspace-signing-key-for-tests \
 AIGNITE_NEON_USER_CREDENTIALS='{"engineer":"synthetic-rekha-source-grant"}' \
 python3 .agents/skills/webapp-testing/scripts/with_server.py \
   --server 'python3 tests/e2e/rekha_google_auth_fixture.py' --port 3218 \

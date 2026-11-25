@@ -22,10 +22,9 @@ const desks = [
   { id: "findings", label: "Findings", title: "Findings", description: "Compare source evidence and record a review decision.", icon: "M4 2h8l2 2v12H4zM7 6h4M7 9h4M7 12h3" },
 ] as const;
 
-export function Workspace({ mode, accountEmail, accessPending, demoCredentialLogin }: {
+export function Workspace({ mode, accountEmail, demoCredentialLogin }: {
   mode: "mock" | "live";
   accountEmail?: string;
-  accessPending?: boolean;
   demoCredentialLogin?: boolean;
 }) {
   const [desk, setDesk] = useState<(typeof desks)[number]["id"]>("query");
@@ -116,14 +115,7 @@ export function Workspace({ mode, accountEmail, accessPending, demoCredentialLog
           </div>
         </div>
       </header>
-      {accessPending ? (
-        <main id="workspace-content" className="shell" tabIndex={-1}>
-          <header className="desk-header">
-            <h1>Request workspace access</h1>
-            <p>Your account is ready. Ask your workspace administrator to assign source access.</p>
-          </header>
-        </main>
-      ) : !demoCredentialLogin || credential ? (
+      {!demoCredentialLogin || credential ? (
         <div className="workbench" data-desk={desk}>
           <nav className="desk-nav" aria-label="Workbench desks">
             {desks.map(({ id, label, icon }) => (

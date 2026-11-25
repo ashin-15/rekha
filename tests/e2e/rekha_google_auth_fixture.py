@@ -1,6 +1,10 @@
 """Local simulated Neon service for the Rekha Google sign-in browser check."""
 
+import hashlib
+import hmac
 import json
+import os
+import time
 from datetime import UTC, datetime, timedelta
 from http import HTTPStatus
 from http.cookies import SimpleCookie
@@ -40,6 +44,31 @@ def identity(token):
             "updatedAt": TIMESTAMP,
         },
     }
+
+
+def valid_personal_credential(authorization):
+    key = os.getenv("AIGNITE_WORKSPACE_SIGNING_SECRET")
+    if not key or not authorization.startswith("Bearer workspace-v1."):
+        return False
+    parts = authorization.removeprefix("Bearer ").split(".")
+    if len(parts) != 4 or not parts[2].isascii() or not parts[2].isdecimal():
+        return False
+    _, namespace, expiry, signature = parts
+    expected_namespace = hashlib.sha256(
+        json.dumps(
+            ["http://127.0.0.1:3218/auth", "unassigned"], separators=(",", ":")
+        ).encode()
+    ).hexdigest()
+    expected_signature = hmac.digest(
+        key.encode(), ".".join(parts[:3]).encode(), "sha256"
+    ).hex()
+    now = int(time.time())
+    return (
+        namespace == expected_namespace
+        and now < int(expiry) <= now + 60
+        and signature.isascii()
+        and hmac.compare_digest(signature, expected_signature)
+    )
 
 
 class AuthFixture(BaseHTTPRequestHandler):
@@ -99,9 +128,10 @@ class AuthFixture(BaseHTTPRequestHandler):
     def do_GET(self):
         url = urlsplit(self.path)
         if url.path == "/v1/entities":
+            authorization = self.headers.get("Authorization", "")
             if (
-                self.headers.get("Authorization")
-                == "Bearer synthetic-rekha-source-grant"
+                authorization == "Bearer synthetic-rekha-source-grant"
+                or valid_personal_credential(authorization)
             ):
                 self.send_json({"results": [], "next_cursor": None})
             else:

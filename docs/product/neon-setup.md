@@ -36,10 +36,10 @@ npm run neon:worker
 npm run neon:web
 ```
 
-Configure the web account and map its Neon user ID to the Engineering
-credential as described in the sign-in guide. For the synthetic credential
-rehearsal, run `AIGNITE_DEMO_CREDENTIAL_LOGIN=1 npm run neon:web` with Neon
-Auth settings omitted. The Neon production branch was migrated through `005` on November
+Set the same `AIGNITE_WORKSPACE_SIGNING_SECRET` in the API and web environments
+as described in the sign-in guide. Each signed-in user gets a personal
+workspace. For a synthetic demo with shared personas, run
+`AIGNITE_DEMO_CREDENTIAL_LOGIN=1 npm run neon:web` with Neon Auth settings omitted. The Neon production branch was migrated through `005` on November
 20, 2026. A separate Neon branch passed a synthetic upload, worker indexing,
 search and browser citation smoke check. The full 56-source seed timed out
 over the remote connection and remains unverified for Neon. The workspace's
