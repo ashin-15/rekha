@@ -2,8 +2,8 @@
 
 Rekha can offer Google alongside [email signup and sign-in](email-sign-in.md).
 The web app checks the session before opening the workbench and on each
-request to `/api/workspace/*`. Live source access uses the same server-side
-Neon user ID mapping for either sign-in method.
+request to `/api/workspace/*`. Both sign-in methods open a
+personal workspace for each Neon account.
 
 ## Local and company setup
 
@@ -25,8 +25,7 @@ Neon user ID mapping for either sign-in method.
 
    Fill in the generated secret. For one company email domain, set
    `AIGNITE_GOOGLE_EMAIL_DOMAIN` to that exact domain, without `@`. Rekha
-   checks the domain on the server after validating the session and requires a
-   verified email in either case. This email check is additional to the
+   checks the domain and requires a verified email when a domain is set. This email check is additional to the
    Google Workspace organization policy.
 3. For company use, create an OAuth web client in the company's Google Cloud
    project with an **Internal** audience. Register the callback from the Neon
@@ -53,10 +52,10 @@ Neon user ID mapping for either sign-in method.
   identity. Confirm that the workspace opens and the session survives reload.
   If a company domain is configured, try an account outside it and confirm
   that the workspace and proxy deny access.
-- In live mode, map the account's Neon user ID to an authorized API
-  credential. Open **Sources**, import a synthetic document, observe indexing
-  finish, and retrieve it under **Query**. Confirm a signed-in account without
-  a source grant receives 403 from the live workspace API.
+- In live mode, configure the shared server signing secret as described in
+  the [email signup guide](email-sign-in.md). Sign in, open **Sources**,
+  import a synthetic document, and retrieve it under **Query** after indexing.
+  Confirm a second account cannot read the first account's sources.
 - Select **Sign out**, revisit `/`, and repeat the signed-out API check.
 
 Keep the FastAPI origin private when using the Next.js proxy as the
@@ -64,8 +63,7 @@ user-facing entry point.
 
 ## Current verification
 
-The temporary `aignite-google-login-smoke` branch uses Neon's shared
-development Google provider. Chromium reached Google's real authorization page from the local
-Rekha preview. The test branch is scheduled to expire on November 29, 2026.
+Chromium reached Google’s real authorization page from a local Rekha
+preview using Neon’s shared development Google provider.
 A work-account consent and callback still need to be verified against the
 company's own OAuth client.
