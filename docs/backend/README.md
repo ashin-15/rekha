@@ -72,6 +72,14 @@ curl -fsS "http://127.0.0.1:8000/v1/jobs/${AIGNITE_SMOKE_JOB_ID}" \
   -H "Authorization: Bearer ${AIGNITE_ENGINEERING_CREDENTIAL}"
 ```
 
+For personal workspaces, set `AIGNITE_WORKSPACE_SIGNING_SECRET` in the API and
+web processes to the same server-only random value. Generate it with
+`openssl rand -base64 32`. The API accepts a signed, 60-second workspace
+credential from the web proxy. It applies the account's own workspace and
+document grants to existing OpenAPI `0.1.0` operations. No database migration
+is required. Keep the API on a private listener.
+
+
 ## Synthetic Backstage catalog pilot
 
 R4 imports one complete catalog and environment pair as a versioned source
