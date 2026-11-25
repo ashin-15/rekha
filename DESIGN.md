@@ -1,11 +1,12 @@
-# Rekha (രേഖ) — Design System & Visual Guidelines
+# Rekha workspace redesign direction
 
-**Version:** 1.0.0  
-**Project:** Rekha — Enterprise Change Intelligence Workbench  
-**Identity Root:** Malayalam / Sanskrit *Rekha* (രേഖ) — "Line, Record, Trace, Blueprint"  
-**Aesthetic Theme:** Unslopped Swiss Editorial Workbench  
+The approved direction for the signed-in workspace is a desktop-first enterprise intelligence workstation. The interface uses dark charcoal surfaces by default for new users, subtle gray borders, off-white text, and muted indigo actions. Offer a light theme and respect an existing saved theme preference. Use semantic colors with text labels for risks, downstream impact, verification, and citations.
 
----
+Use Inter for interface text and Geist Mono for technical details. Preserve the Rekha monogram, Malayalam wordmark, and the existing evidence-led voice. Keep typography compact and readable. Use restrained shadows, consistent icons, and brief transitions that respect reduced motion.
+
+The workspace has a collapsible left navigation, global search, a central work area, and a contextual inspector. Its destinations are Overview, Ask Rekha, Knowledge Graph, Impact Studio, Knowledge Health, and Knowledge Hub. The inspector shows evidence on demand alongside the workspace when space permits and as a sheet on narrow screens. Graphs have an accessible relationship list.
+
+Impact Studio leads with affected systems, owners, and closest hops. The dependency map and exact supporting passages remain available on demand. Overview links its actionable counts to the corresponding filtered lists. All claims and relationships retain source provenance and respect workspace access.
 
 ## 1. Brand Philosophy & Core Identity
 
@@ -15,34 +16,26 @@ In modern distributed software and organizational infrastructure, single-point e
 
 ### The Identity Narrative
 * **Etymology:** *Rekha* (രേഖ) translates to line, mark, record, or contour. It evokes the stroke of a stylus on a traditional *Thaliyola* (palm leaf manuscript) as well as the vector edge between dependency nodes.
-* **Tone & Persona:** Authoritative, disciplined, quiet, and precise. Rekha acts like a senior system architect or forensic engineer—calm under pressure, relying on hard data over speculation.
+* **Tone & Persona:** Authoritative, disciplined, quiet, and precise. Rekha acts like a senior system architect or forensic engineer-calm under pressure, relying on hard data over speculation.
 * **Design Motto:** *"No loose claims, no untraced dependencies."*
 
 ---
 
 ## 2. Color Palette & Visual Tokens
 
-The color system combines the clarity of 20th-century Swiss typography with purposeful status accents tailored for graph traversal and change analysis.
+Use semantic tokens from the [workbench stylesheet](apps/web/app/tokens.css).
+The default is dark. The theme switch saves the user's light or dark preference.
 
-### Primary Surfaces & Neutral Hierarchy
-| Token Name | Hex Code | Usage Scenario |
-| :--- | :--- | :--- |
-| `surface-canvas` | `#F7F6F3` | Warm Alabaster workbench background |
-| `surface-card` | `#FFFFFF` | Crisp document slates, elevated node containers |
-| `surface-muted` | `#EFECE6` | Secondary panel shading, table headers |
-| `border-subtle` | `#E2DDD5` | Hairline dividers, grid guide lines |
-| `text-primary` | `#0D1117` | Ink black headings, primary body, code blocks |
-| `text-secondary` | `#57606A` | Meta tags, timestamps, secondary labels |
-| `text-muted` | `#8C959F` | Watermarks, subtle grid ticks |
-
-### Status & Graph Traversal Tokens
-| Token Name | Hex Code | Purpose | Graph Meaning |
-| :--- | :--- | :--- | :--- |
-| `impact-direct` | `#DC2626` | Crimson / Vermilion | Changed entity, direct risk, broken contract |
-| `impact-indirect` | `#D97706` | Amber / Ochre | Secondary hop, downstream listener impact |
-| `evidence-link` | `#2563EB` | Cobalt Blue | Verified source connection, citation link |
-| `status-verified` | `#059669` | Mint Green | Passing audit check, resolved assertion |
-| `status-neutral` | `#4B5563` | Charcoal | Inactive source, historical version |
+| Role | Dark | Light |
+| --- | --- | --- |
+| Canvas | `#111113` | `#F7F6F3` |
+| Panel | `#1A1A1E` | `#FFFFFF` |
+| Border | `#333339` | `#E2DDD5` |
+| Primary text | `#E6EAF0` | `#0D1117` |
+| Citation and focus | `#A5A8FF` | `#2563EB` |
+| Direct impact | `#F87171` | `#DC2626` |
+| Downstream impact | `#FBBF24` | `#D97706` |
+| Verified | `#34D399` | `#059669` |
 
 ---
 
@@ -59,7 +52,7 @@ Rekha employs a high-contrast typographical hierarchy that pairs clean editorial
 --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
 /* Data, Hashes & Graph Assertions */
---font-mono: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+--font-mono: 'Geist Mono', 'Courier New', monospace;
 ```
 
 ### Typographic Hierarchy
@@ -96,45 +89,26 @@ Rekha employs a high-contrast typographical hierarchy that pairs clean editorial
 
 ## 5. UI Layout & Workbench Structure
 
-Rekha uses a dual-pane workbench model designed for deep analysis and non-destructive inspection.
+The desktop rail collapses to icons with accessible names. The header
+keeps the workspace mode, global search, and account and theme controls
+together. Narrow screens wrap the desk navigation and give the work area
+the full width. Wide screens dock the evidence inspector beside the desk.
+Narrow screens open it as a focused sheet.
 
-```
-+-----------------------------------------------------------------------------+
-| REKHA (രേഖ)  [ Workspace: Core API ]  [ Scope: Production ]  [ User: Lead ] |
-+-------------------------------+---------------------------------------------+
-| NAVIGATION & SOURCES          | INVESTIGATION & GRAPH WORKBENCH             |
-| ----------------------------- | ------------------------------------------- |
-| > Source Records (42)         | [ Graph View ]   [ Source Trace ]  [ Audit ] |
-|   • Auth API v2.1             |                                             |
-|   • Ordering Service          |   +-----------------------+                 |
-|   • Invoicing Engine          |   | Production Auth API   | (Crimson)       |
-|                               |   +-----------+-----------+                 |
-| > Active Assertions           |               |                             |
-|   • scope_overlap_v1          |         [Evidence Hop]                      |
-|                               |               |                             |
-| > Audit Trail                 |   +-----------v-----------+                 |
-|   • 14:02 UTC - Scoped        |   | Invoicing Engine      | (Amber)         |
-|   • 14:00 UTC - Indexed       |   +-----------------------+                 |
-+-------------------------------+---------------------------------------------+
-```
+| Desk | Primary task |
+| --- | --- |
+| Overview | Inspect visible health counts and recent indexing failures |
+| Ask Rekha | Search passages or ask grounded questions in private conversations |
+| Knowledge Graph | Explore and verify relationships |
+| Impact Studio | Review affected systems and inspect their supporting paths |
+| Knowledge Health | Compare evidence and review findings |
+| Knowledge Hub | Manage documents, imports, and WebDAV |
 
-### Key UI Components
-
-#### 1. Node Cards
-* Standard rectangular borders (`1px solid #E2DDD5`).
-* No heavy drop shadows; soft ambient outline on active state (`box-shadow: 0 2px 8px rgba(0,0,0,0.04)`).
-* Color-coded border accent on the left edge ($3\text{px}$ width):
-  * Red: Direct impact point.
-  * Amber: Downstream affected service.
-  * Blue: Informational reference.
-
-#### 2. Source Citation Chips
-* Monospaced pill design (`bg: #F0F4FF`, `text: #1D4ED8`, `border: 1px solid #BFDBFE`).
-* Hover trigger opens exact passage drawer without changing page context.
-
-#### 3. Conflict Alert Banner
-* High-visibility banner styled with warning ochre background (`#FEF3C7`) and dark amber typography (`#92400E`).
-* Displays rule ID (e.g., `scope_overlap_v1`) alongside exact conflicting source document IDs.
+Use the shared shadcn buttons and table components with Rekha tokens.
+Open an exact source passage by activating its citation. Return focus to
+the citation when the inspector closes. Use labels alongside color for
+status, risk, and review decisions. Provide an accessible list for graph
+relationships and allow dense tables to scroll inside their own container.
 
 ---
 
@@ -142,7 +116,7 @@ Rekha uses a dual-pane workbench model designed for deep analysis and non-destru
 
 All visual graphics, sequence diagrams, and architecture maps generated for Rekha must adhere to the following principles:
 
-1. **Background Canvas:** Warm Alabaster (`#F7F6F3`) with faint dot grid (`#E5E7EB`).
+1. **Background Canvas:** Use the theme canvas and dot-grid tokens.
 2. **Line Styles:**
    - Solid Lines ($1.5\text{px}$): Direct execution flow and system request paths.
    - Dashed Lines ($1.5\text{px}$): Optional model paths (Ollama/Groq) or asynchronous worker operations.

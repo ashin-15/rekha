@@ -4,6 +4,61 @@
  */
 
 export interface paths {
+    "/v1/workspace-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read actionable counts and recent indexing failures
+         * @description Counts match open findings visible to the caller. Failure entries describe up to ten recent terminal ingestion jobs visible to the caller.
+         */
+        get: operations["getWorkspaceSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/connectors/webdav": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read WebDAV configuration status and recent runs as workspace administrator */
+        get: operations["getWebDAVConnector"];
+        put?: never;
+        /** Replace the workspace WebDAV configuration */
+        post: operations["saveWebDAVConnector"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/connectors/webdav/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Queue an independent credentials test or an authoritative collection sync */
+        post: operations["queueWebDAVRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/ingestions": {
         parameters: {
             query?: never;
@@ -58,6 +113,58 @@ export interface paths {
          * @description Rank only evidence from active source versions visible to the current session. When origin is supplied, restrict those candidates to the selected origin before ranking or applying candidate and result limits. A valid search with no visible matches returns an empty list.
          */
         post: operations["searchSources"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the caller's saved conversations */
+        get: operations["listConversations"];
+        put?: never;
+        /** Save a new conversation with one grounded answer */
+        post: operations["createConversation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/conversations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read a saved conversation and recheck its evidence */
+        get: operations["getConversation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/conversations/{id}/turns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save a follow-up in the caller's conversation */
+        post: operations["appendConversationTurn"];
         delete?: never;
         options?: never;
         head?: never;
@@ -173,7 +280,7 @@ export interface paths {
         };
         /**
          * List visible candidate findings
-         * @description A finding is visible only when all required supporting evidence is visible. A conflict requires both passages, matching subject, property and environment, and overlapping effective periods.
+         * @description A finding is visible only when all required supporting evidence is visible. A conflict requires both passages, matching subject, property and environment, and overlapping effective periods. Ownership gaps report a documented production system without active accepted ownership.
          */
         get: operations["listIssues"];
         put?: never;
@@ -224,6 +331,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List documents visible to the caller
+         * @description Documents are ordered by ID. Pass the previous next_cursor to continue after the last ID.
+         */
+        get: operations["listDocuments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/documents/{id}": {
         parameters: {
             query?: never;
@@ -248,6 +375,94 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        WebDAVCredential: {
+            user: string;
+            password: string;
+        };
+        WebDAVConfiguration: {
+            collection: string;
+            inventory: components["schemas"]["WebDAVCredential"];
+            reader: components["schemas"]["WebDAVCredential"];
+            support_reader?: components["schemas"]["WebDAVCredential"] | null;
+        };
+        WebDAVRunRequest: {
+            /** @enum {string} */
+            operation: "test" | "sync";
+        };
+        WebDAVConnector: {
+            available: boolean;
+            collection: string | null;
+            requires_support_reader: boolean;
+            runs: components["schemas"]["WebDAVRun"][];
+        };
+        WebDAVRun: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            operation: "test" | "sync";
+            /** @enum {string} */
+            status: "queued" | "succeeded" | "failed";
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            finished_at: string | null;
+        };
+        ConversationHeader: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        ConversationPage: {
+            items: components["schemas"]["ConversationHeader"][];
+            next_offset: number | null;
+        };
+        Conversation: components["schemas"]["ConversationHeader"] & {
+            turns: {
+                /** Format: uuid */
+                id: string;
+                question: string;
+                /** @description Null when supporting evidence is no longer visible. */
+                answer: components["schemas"]["QuestionResult"] | null;
+            }[];
+        };
+        DocumentPage: {
+            items: components["schemas"]["DocumentInventoryItem"][];
+            /** Format: uuid */
+            next_cursor: string | null;
+        };
+        DocumentInventoryItem: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            source_key: string;
+            /** @enum {string} */
+            origin: "markdown_upload" | "text_upload" | "ticket_import" | "message_import" | "catalog_import" | "webdav";
+            /** @enum {string} */
+            status: "indexing" | "indexed" | "failed" | "unavailable";
+            /** Format: uuid */
+            active_version_id: string | null;
+            /** Format: date-time */
+            indexed_at: string | null;
+            can_delete: boolean;
+            /** @enum {unknown} */
+            replacement_format: "markdown" | "text" | null;
+        };
+        WorkspaceSummary: {
+            open_findings: {
+                conflict: number;
+                freshness: number;
+                edge_review: number;
+                ownership_gap: number;
+            };
+            failed_ingestions: {
+                id: string;
+                /** Format: date-time */
+                updated_at: string;
+                failed_items: number;
+            }[];
+        };
         /** @description Opaque identifier. Clients compare it as a string. */
         Id: string;
         /**
@@ -536,7 +751,21 @@ export interface components {
             detected_at: components["schemas"]["Timestamp"];
             edge: components["schemas"]["Edge"];
         };
-        Issue: components["schemas"]["ConflictIssue"] | components["schemas"]["FreshnessIssue"] | components["schemas"]["EdgeReviewIssue"];
+        OwnershipGapIssue: {
+            id: components["schemas"]["Id"];
+            /** @constant */
+            kind: "ownership_gap";
+            /** @constant */
+            rule_id: "production_owner_missing_v1";
+            message: string;
+            review_status: components["schemas"]["ReviewStatus"];
+            detected_at: components["schemas"]["Timestamp"];
+            entity_id: components["schemas"]["Id"];
+            /** @constant */
+            environment: "production";
+            evidence_ids: components["schemas"]["Id"][];
+        };
+        Issue: components["schemas"]["ConflictIssue"] | components["schemas"]["FreshnessIssue"] | components["schemas"]["EdgeReviewIssue"] | components["schemas"]["OwnershipGapIssue"];
         IssuePage: {
             items: components["schemas"]["Issue"][];
             next_cursor: string | null;
@@ -674,6 +903,121 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    getWorkspaceSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Workspace summary */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceSummary"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    getWebDAVConnector: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Connector operation result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebDAVConnector"];
+                };
+            };
+            400: components["responses"]["InvalidRequest"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    saveWebDAVConnector: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebDAVConfiguration"];
+            };
+        };
+        responses: {
+            /** @description Connector operation result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebDAVConnector"];
+                };
+            };
+            400: components["responses"]["InvalidRequest"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    queueWebDAVRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebDAVRunRequest"];
+            };
+        };
+        responses: {
+            /** @description Connector operation result */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebDAVRun"];
+                };
+            };
+            400: components["responses"]["InvalidRequest"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
     createIngestion: {
         parameters: {
             query?: never;
@@ -761,6 +1105,119 @@ export interface operations {
             401: components["responses"]["Unauthenticated"];
             422: components["responses"]["Unprocessable"];
             429: components["responses"]["RateLimited"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    listConversations: {
+        parameters: {
+            query?: {
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Private conversation data */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationPage"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            422: components["responses"]["Unprocessable"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    createConversation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionRequest"];
+            };
+        };
+        responses: {
+            /** @description Private conversation data */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Conversation"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            422: components["responses"]["Unprocessable"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    getConversation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Private conversation data */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Conversation"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    appendConversationTurn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionRequest"];
+            };
+        };
+        responses: {
+            /** @description Private conversation data */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Conversation"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["Unavailable"];
         };
@@ -926,7 +1383,9 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Filter by finding kind. */
-                kind?: "conflict" | "freshness" | "edge_review";
+                kind?: "conflict" | "freshness" | "edge_review" | "ownership_gap";
+                /** @description Include ownership gaps in unfiltered lists. Filtering by ownership_gap also includes them. */
+                include_ownership_gaps?: boolean;
                 /** @description Filter by review state. */
                 status?: components["schemas"]["ReviewStatus"];
                 /** @description Opaque next_cursor from the prior response. */
@@ -1015,6 +1474,33 @@ export interface operations {
             404: components["responses"]["NotFound"];
             422: components["responses"]["Unprocessable"];
             429: components["responses"]["RateLimited"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    listDocuments: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Document inventory page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentPage"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            422: components["responses"]["Unprocessable"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["Unavailable"];
         };

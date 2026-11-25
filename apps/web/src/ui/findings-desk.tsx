@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+
 import { useEffect, useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { Evidence, Issue, IssueFilters, IssuePage, Review, ReviewRequest } from "../contract";
@@ -14,6 +16,7 @@ const kinds = {
   conflict: "Conflict candidate",
   freshness: "Freshness",
   edge_review: "Edge review",
+  ownership_gap: "Missing owner",
 } satisfies Record<Issue["kind"], string>;
 
 const statuses = { open: "Open", accepted: "Accepted", rejected: "Rejected" };
@@ -43,7 +46,7 @@ function Scope({ scope }: { scope: Extract<Issue, { kind: "conflict" }>["claims"
 
 function findingEvidence(issue: Issue) {
   if (issue.kind === "conflict") return issue.claims.map((claim) => claim.evidence_id);
-  return issue.kind === "freshness" ? issue.evidence_ids : issue.edge.evidence_ids;
+  return issue.kind === "edge_review" ? issue.edge.evidence_ids : issue.evidence_ids;
 }
 
 function ReviewForm({ issueId, credential, reviewed }: {
@@ -102,7 +105,7 @@ function ReviewForm({ issueId, credential, reviewed }: {
           <textarea name="reason" id={id + "-reason"} rows={2} maxLength={1000} required disabled={pending || unavailable} />
         </div>
       </div>
-      <button className="primary" type="submit" disabled={pending || unavailable}>{pending ? "Recording review…" : "Record review"}</button>
+      <Button size="lg" type="submit" disabled={pending || unavailable}>{pending ? "Recording review…" : "Record review"}</Button>
       {failure && <p className="error" role="alert">{failure}</p>}
     </form>
   );
@@ -132,6 +135,7 @@ function FindingDetails({ issue, credential, open, reviewed }: EvidenceProps & {
         </dl>
       )}
       {issue.kind === "edge_review" && <Scope scope={issue.edge.scope} />}
+      {issue.kind === "ownership_gap" && <p className="hint">This passage identifies the system. The finding checks for active ownership across its production workspace.</p>}
       {passages === undefined ? <p role="status">Loading cited evidence…</p> :
         passages.length === 0 ? <p className="error">Cited evidence is unavailable.</p> : (
           <div className={issue.kind === "conflict" ? "finding-comparison" : undefined}>
@@ -185,7 +189,7 @@ function Finding({ issue, credential, open, reviewed }: EvidenceProps & {
   );
 }
 
-const initialFilters: IssueFilters = { limit: 2 };
+const initialFilters: IssueFilters = { limit: 2, include_ownership_gaps: true };
 
 async function loadPage(filters: IssueFilters, credential: string | undefined, signal: AbortSignal) {
   const params = new URLSearchParams();
@@ -195,9 +199,11 @@ async function loadPage(filters: IssueFilters, credential: string | undefined, s
   return workspaceRequest<IssuePage>(`issues?${params}`, credential, signal);
 }
 
-export function FindingsDesk({ credential, open }: EvidenceProps) {
+export function FindingsDesk({ credential, open, initialKind }: EvidenceProps & {
+  initialKind?: IssueFilters["kind"];
+}) {
   const [page, setPage] = useState<IssuePage>();
-  const [filters, setFilters] = useState(initialFilters);
+  const [filters, setFilters] = useState<IssueFilters>(() => ({ ...initialFilters, kind: initialKind, status: initialKind ? "open" : undefined }));
   const [pending, setPending] = useState(true);
   const [failure, setFailure] = useState<string>();
   const [notice, setNotice] = useState<string>();
@@ -206,12 +212,12 @@ export function FindingsDesk({ credential, open }: EvidenceProps) {
 
   useEffect(() => {
     const controller = new AbortController();
-    void loadPage(initialFilters, credential, controller.signal).then(
+    void loadPage({ ...initialFilters, kind: initialKind, status: initialKind ? "open" : undefined }, credential, controller.signal).then(
       (result) => { if (!controller.signal.aborted) setPage(result); },
       (error: unknown) => { if (!controller.signal.aborted) setFailure(errorMessage(error)); },
     ).finally(() => { if (!controller.signal.aborted) setPending(false); });
     return () => controller.abort();
-  }, [credential]);
+  }, [credential, initialKind]);
 
   async function update(next: IssueFilters, cursor?: string) {
     setPending(true);
@@ -263,19 +269,19 @@ export function FindingsDesk({ credential, open }: EvidenceProps) {
         <form className="finding-filters" method="get" onSubmit={apply}>
           <div>
             <label htmlFor="finding-kind">Finding type</label>
-            <select id="finding-kind" name="kind">
+            <select id="finding-kind" name="kind" defaultValue={initialKind}>
               <option value="">All types</option>
               {Object.entries(kinds).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
           </div>
           <div>
             <label htmlFor="finding-status">Review status</label>
-            <select id="finding-status" name="status">
+            <select id="finding-status" name="status" defaultValue={initialKind ? "open" : ""}>
               <option value="">Any status</option>
               {Object.entries(statuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
           </div>
-          <button type="submit" className="secondary" disabled={pending}>Apply filters</button>
+          <Button type="submit" variant="outline" size="lg" disabled={pending}>Apply filters</Button>
         </form>
       </search>
       <p className="hint" role="status" ref={statusMessage} tabIndex={-1}>{notice ?? (pending ? "Loading findings…" : page ? (
@@ -285,9 +291,9 @@ export function FindingsDesk({ credential, open }: EvidenceProps) {
       <div aria-busy={pending}>
         {page?.items.map((issue) => <Finding key={issue.id} issue={issue} credential={credential} open={open}
           reviewed={(status) => reviewed(issue.id, status)} />)}
-        {notice && <button className="secondary" type="button" onClick={() => void update(filters)}>Refresh findings</button>}
-        {page?.next_cursor && <button className="secondary" type="button" disabled={pending}
-          onClick={() => void update(filters, page.next_cursor ?? undefined)}>Load more findings</button>}
+        {notice && <Button variant="outline" size="lg" type="button" onClick={() => void update(filters)}>Refresh findings</Button>}
+        {page?.next_cursor && <Button variant="outline" size="lg" type="button" disabled={pending}
+          onClick={() => void update(filters, page.next_cursor ?? undefined)}>Load more findings</Button>}
       </div>
     </section>
   );

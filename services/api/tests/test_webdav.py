@@ -8,8 +8,9 @@ from uuid import uuid4
 from xml.sax.saxutils import escape
 
 import pytest
+from cryptography.fernet import Fernet
 from test_graph import entities, graph
-from test_ingestion import SUPPORT, run_worker, safe_error
+from test_ingestion import ENGINEERING, SUPPORT, run_worker, safe_error, validate
 from test_related_work import page
 from test_retrieval import evidence, ingest, search
 
@@ -248,3 +249,65 @@ def test_webdav_uncertain_inventory_and_access_fail_closed(service, dav):
             assert conn.execute("SELECT 1 FROM deletion_jobs").fetchone() is None
 
     assert Provider.from_env().collection == dav.url
+
+
+def test_workspace_webdav_admin_keeps_credentials_private_and_serializes_runs(
+    service, dav, monkeypatch
+):
+    settings, client = service
+    monkeypatch.setenv("AIGNITE_WEBDAV_ENCRYPTION_KEY", Fernet.generate_key().decode())
+    monkeypatch.setenv("AIGNITE_WEBDAV_ALLOWED_ORIGINS", dav.url.removesuffix("/dav/"))
+    dav.files["/dav/runbook.md"] = {"engineering": FIRST, "support": FIRST}
+    path = "/v1/connectors/webdav"
+    payload = {
+        "collection": dav.url,
+        "inventory": {"user": "inventory", "password": "synthetic-inventory"},
+        "reader": {"user": "engineering", "password": "synthetic-engineering"},
+        "support_reader": {"user": "support", "password": "synthetic-support"},
+    }
+    safe_error(client.get(path, headers=SUPPORT), 403, "forbidden")
+    safe_error(client.post(path, headers=SUPPORT, json=payload), 403, "forbidden")
+    safe_error(
+        client.post(
+            path,
+            headers=ENGINEERING,
+            json={**payload, "collection": "https://not-allowed.invalid/dav/"},
+        ),
+        422,
+        "unprocessable",
+    )
+    saved = client.post(path, headers=ENGINEERING, json=payload)
+    assert saved.status_code == 200, saved.text
+    validate("WebDAVConnector", saved.json())
+    assert "synthetic-" not in saved.text
+    with connect(settings) as conn:
+        [row] = conn.execute(
+            "SELECT encrypted_credentials FROM webdav_connectors"
+        ).fetchall()
+        assert b"synthetic-" not in bytes(row["encrypted_credentials"])
+
+    def queue(operation, headers=ENGINEERING):
+        return client.post(
+            f"{path}/runs", headers=headers, json={"operation": operation}
+        )
+
+    safe_error(queue("sync", SUPPORT), 403, "forbidden")
+    tested = queue("test")
+    assert tested.status_code == 202
+    validate("WebDAVRun", tested.json())
+    safe_error(queue("sync"), 409, "conflict")
+    run_worker()
+    history = client.get(path, headers=ENGINEERING).json()["runs"]
+    assert history[0]["status"] == "succeeded"
+    assert search(client, "bluequartz") == []
+
+    assert queue("sync").status_code == 202
+    run_worker()
+    run_worker()
+    [first] = search(client, "bluequartz", SUPPORT)
+    assert first["source"]["source_url"] == dav.url + "runbook.md"
+    dav.files["/dav/runbook.md"].pop("support")
+    assert queue("sync").status_code == 202
+    run_worker()
+    safe_error(evidence(client, first["id"], SUPPORT), 404, "not_found")
+    assert evidence(client, first["id"], ENGINEERING).status_code == 200

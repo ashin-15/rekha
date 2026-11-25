@@ -8,4 +8,4 @@ export function proxy(request: NextRequest) {
 }
 
 // The SDK completes the OAuth verifier exchange on the workspace return URL.
-export const config = { matcher: ["/"] };
+export const config = { matcher: ["/", "/ask", "/knowledge-graph", "/impact-studio", "/knowledge-health", "/knowledge-hub"] };

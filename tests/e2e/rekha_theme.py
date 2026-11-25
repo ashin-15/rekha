@@ -62,17 +62,19 @@ def main():
     args = parser.parse_args()
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=shutil.which("chromium"))
-        page = browser.new_page(color_scheme="dark")
+        page = browser.new_page(color_scheme="light")
         page.goto(args.base)
         theme = page.get_by_role("switch", name="Dark mode")
         root = page.locator("html")
         expect(root).to_have_attribute("data-theme", "dark")
         expect(theme).to_have_attribute("aria-checked", "true")
         check_contrast(page)
-        page.emulate_media(color_scheme="light")
+        page.emulate_media(color_scheme="dark")
+        expect(theme).to_have_attribute("aria-checked", "true")
+        theme.focus()
+        page.keyboard.press("Space")
         expect(theme).to_have_attribute("aria-checked", "false")
         check_contrast(page)
-        theme.focus()
         page.keyboard.press("Space")
         expect(theme).to_have_attribute("aria-checked", "true")
         assert page.evaluate("localStorage.getItem('rekha-theme')") == "dark"
@@ -80,6 +82,7 @@ def main():
         page.emulate_media(color_scheme="light")
         expect(root).to_have_attribute("data-theme", "dark")
 
+        page.get_by_role("navigation", name="Workbench desks").get_by_role("button", name="Ask Rekha").click()
         search = page.get_by_role("tab", name="Search", exact=True)
         ask = page.get_by_role("tab", name="Ask a question")
         search.focus()
@@ -113,7 +116,7 @@ def main():
         expect(fallback).to_have_attribute("aria-checked", "false")
         browser.close()
     print(
-        "Rekha theme passed system, persistence, pre-hydration, keyboard, reduced-motion and contrast checks."
+        "Rekha theme passed default, persistence, pre-hydration, keyboard, reduced-motion and contrast checks."
     )
 
 

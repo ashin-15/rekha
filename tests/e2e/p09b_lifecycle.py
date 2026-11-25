@@ -90,7 +90,7 @@ def answer_source(page, minutes=None):
 
 
 def check_impact(page, visible):
-    page.get_by_role("button", name="Trace impact").click()
+    page.get_by_role("button", name="Impact Studio").click()
     entities = lookup(page, ROOT)
     if not visible:
         assert entities == [], entities
@@ -116,7 +116,7 @@ def check_impact(page, visible):
 
 def check_findings(page, markers, document=None):
     with page.expect_response(f"**{PREFIX}issues?*"):
-        page.get_by_role("button", name="Findings", exact=True).click()
+        page.get_by_role("button", name="Knowledge Health", exact=True).click()
     section = page.get_by_role("region", name="Documentation findings")
     items = all_findings(section, "freshness")
     if document:
@@ -196,7 +196,7 @@ def run(page, base, engineering, support, db):
     _, button = search_source(page, key, 17)
     expect(button).to_be_visible()
     load_file(page, key, 23)
-    page.get_by_role("button", name="Query", exact=True).click()
+    page.get_by_role("button", name="Ask Rekha", exact=True).click()
     expect(page.get_by_label("Search terms")).to_have_value("")
     expect(page.get_by_text(key, exact=True)).to_have_count(0)
     active, button = search_source(page, key, 23)

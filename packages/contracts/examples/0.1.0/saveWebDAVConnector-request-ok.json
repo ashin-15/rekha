@@ -1,0 +1,11 @@
+{
+  "collection": "https://dav.example.invalid/notes/",
+  "inventory": {
+    "user": "inventory",
+    "password": "synthetic-inventory"
+  },
+  "reader": {
+    "user": "reader",
+    "password": "synthetic-reader"
+  }
+}

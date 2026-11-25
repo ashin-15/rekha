@@ -34,6 +34,8 @@ async function scopedFindings(
       case "edge_review":
         return (entityIds.has(issue.edge.from_entity_id) || entityIds.has(issue.edge.to_entity_id))
           && inScope(issue.edge.scope, analysis);
+      case "ownership_gap":
+        return analysis.environment === issue.environment && entityIds.has(issue.entity_id);
       case "freshness":
         return issue.evidence_ids.some((id) => evidenceIds.has(id));
     }
@@ -62,6 +64,7 @@ const headings: Record<Issue["kind"], string> = {
   conflict: "Conflicting guidance",
   freshness: "Source freshness",
   edge_review: "Dependency awaiting review",
+  ownership_gap: "Missing owner",
 };
 
 function findingCitations(issue: Issue) {
@@ -71,7 +74,7 @@ function findingCitations(issue: Issue) {
       label: `Open passage for ${value}`,
     }));
   }
-  const ids = issue.kind === "freshness" ? issue.evidence_ids : issue.edge.evidence_ids;
+  const ids = issue.kind === "edge_review" ? issue.edge.evidence_ids : issue.evidence_ids;
   return ids.map((id, index) => ({
     id,
     label: ids.length === 1 ? "Open finding passage" : `Open finding passage ${index + 1}`,
@@ -98,7 +101,7 @@ export function CitedChangeBrief({ analysis, affectedIds, credential, open }: {
     if (state.status === "loading") return;
     setState({ status: "loading" });
     const signal = start();
-    const params = new URLSearchParams({ status: "open", limit: "20" });
+    const params = new URLSearchParams({ status: "open", limit: "20", include_ownership_gaps: "true" });
     if (cursor) params.set("cursor", cursor);
     try {
       const result = await workspaceRequest<IssuePage>(`issues?${params}`, credential, signal);

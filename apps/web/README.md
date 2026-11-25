@@ -35,14 +35,29 @@ visibility. **Sign out** ends the Neon session. Deployments that already use
 Google can keep it as a second sign-in option.
 [Google sign-in setup](../../docs/product/google-sign-in.md)
 
-The workbench follows your system color scheme until you use the **Dark mode**
-switch in the top bar. Rekha saves that choice in the current browser.
+The workbench starts in dark mode. Use the **Dark mode** switch in the top bar
+to change the theme. Rekha saves that choice in the current browser.
 
-Choose **Query** to search or ask a question. If Rekha abstains, choose
+The workspace opens on **Overview**. Each desk has its own address for direct
+links and browser history. Overview shows visible open findings and recent
+indexing failures. Ownership gaps flag documented production systems without an
+active accepted owner. Each gap links to a source that identifies the system.
+Select a count to open the matching review queue. Use **Global search** to
+open source search from any desk. In **Knowledge Graph**, find a system or alias, explore
+direct relationships, and open the evidence behind an edge. Filter by
+relationship or environment, and open the map when you need a visual view.
+
+Choose **Ask Rekha** to search or ask a question. If Rekha abstains, choose
 **Search source passages** to move the submitted question into the Search
 field. Edit it there or submit it as-is. Results show each passage's source
 origin. Open a citation to read the exact passage, version, and locator in
-the evidence drawer. Press Escape to return to the citation.
+the evidence inspector. On wide screens, continue working beside the inspector.
+On smaller screens, the passage opens in a focused sheet. Press Escape to
+return to the citation.
+
+In live mode, open **Saved conversations** from **Ask a question** to start
+or reopen a private thread. Saved answers are available across reloads as
+long as their exact source versions remain accessible.
 
 In **Search**, choose a **Source origin** and select **Search sources** to
 apply it. Choose **All origins** and submit again to clear it. The selector
@@ -53,7 +68,15 @@ with Ticket export for an empty result. Live filtering requires the R3 API.
 
 To switch accounts, sign out and sign in with the other account. For a
 synthetic run using the demo credential mode, use **Disconnect** to switch
-personas. In **Sources**, drop files onto **Import a source** or select
+personas. In **Knowledge Hub**, the inventory shows visible documents, their origin,
+active version, and latest indexing status. Use **Replace** for Markdown and
+plain-text uploads, or **Delete** to remove an authorized document and its
+versions. Connector-managed files follow the provider workflow. Workspace admins can
+configure, test, and sync WebDAV from the **WebDAV integration** panel when
+the API and worker are configured for administration. Mock mode
+shows a sample inventory.
+
+In **Knowledge Hub**, drop files onto **Import a source** or select
 them with the file picker. Review the source keys and choose **Import sources**
 to upload a batch. Each file has its own progress and errors. Markdown and text
 files in a batch need distinct keys. To replace a source, import it using the
@@ -68,7 +91,7 @@ session can delete it. After acceptance the workspace clears the cited
 results and shows cleanup status. Use **Retry status** after a polling error
 to resume checking the same job. This flow requires P09a and migration 005.
 
-Choose **Trace impact**, find the changed entity by name or alias, describe the
+Choose **Impact Studio**, find the changed entity by name or alias, describe the
 proposed change, and choose a UTC effective time and hop limit. **Analyze
 change** opens the Change Brief with affected systems, their closest hop
 distance, documented owners, and the analysis scope. Select a system to
@@ -89,7 +112,7 @@ when more pages remain or when findings may lack a verified link. Use
 **Refresh findings** to recheck visibility, or **Analyze change** again after
 sources change.
 
-Choose **Findings** to filter documentation findings by type and review
+Choose **Knowledge Health** to filter documentation findings by type and review
 status. Compare both exact passages, values and effective scopes for a
 conflict candidate. Freshness findings show their rule and any explicit
 review date. Engineering can accept or reject a finding with a reason.
@@ -112,14 +135,14 @@ field path. Live import uses API migration 007 and the indexing worker.
 Mock intake accepts the shared synthetic example and shows fixed sample
 results. [Catalog format and examples](../../packages/contracts/README.md#r4-synthetic-backstage-catalog-snapshot)
 
-In **Trace impact**, select a changed entity and open **Related work** to see
+In **Impact Studio**, select a changed entity and open **Related work** to see
 its cited tickets, decisions, and directed API relationships. Use **More
 related work** for the next page and **Refresh related work** after changes
 to source access. API relationships identify the canonical peer and open the
 declaration that names it. Related work uses the active source and current
 session grants. The live API requires migration 008.
 
-In the R9 pilot, run **Trace impact** and choose **Load open findings**.
+In the R9 pilot, run **Impact Studio** and choose **Load open findings**.
 The brief shows open findings that match the analyzed entities and scope.
 Open either side of a conflict in the citation drawer. If a page is partial,
 use **Next findings page** to inspect more results. **Refresh findings**

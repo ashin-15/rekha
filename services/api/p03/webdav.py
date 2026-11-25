@@ -274,6 +274,7 @@ def apply_source(
     document_id: UUID,
     source: Source,
     digest: str,
+    principal: Principal,
 ) -> bool:
     version = conn.execute(
         """
@@ -293,7 +294,7 @@ def apply_source(
         job_id = uuid4()
         conn.execute(
             "INSERT INTO ingestion_jobs (id, workspace, principal_id) VALUES (%s, %s, %s)",
-            (job_id, PILOT.workspace, PILOT.id),
+            (job_id, principal.workspace, principal.id),
         )
         version_id = enqueue_version(conn, job_id, document_id, source, digest)
         active = None
@@ -309,82 +310,98 @@ def apply_source(
 
 
 def poll(settings: Settings, provider: Provider) -> bool:
-    """Reconcile one snapshot, returning false if visibility was restricted by uncertainty."""
+    """Reconcile the operator-configured pilot."""
     with connect(settings) as conn:
-        conn.execute("SELECT pg_advisory_xact_lock(1601656513)")
+        return reconcile(conn, settings, provider, PILOT)
+
+
+def lock_collection(conn: psycopg.Connection[DictRow], workspace: str, family: str):
+    conn.execute(
+        "SELECT pg_advisory_xact_lock(hashtext(%s), hashtext(%s))", (workspace, family)
+    )
+
+
+def reconcile(
+    conn: psycopg.Connection[DictRow],
+    settings: Settings,
+    provider: Provider,
+    principal: Principal,
+) -> bool:
+    """Reconcile an authoritative snapshot within the caller's transaction."""
+    lock_collection(conn, principal.workspace, provider.family)
+    try:
+        urls = provider.inventory_urls()
+    except IncompleteSnapshot:
+        conn.execute(
+            """
+            DELETE FROM document_grants g USING documents d
+            WHERE g.document_id = d.id AND d.workspace = %s AND d.family = %s
+            """,
+            (principal.workspace, provider.family),
+        )
+        LOGGER.warning("WebDAV inventory uncertain. Collection grants withdrawn.")
+        return False
+
+    snapshot = {}
+    uncertain = 0
+    for url in sorted(urls):
         try:
-            urls = provider.inventory_urls()
+            source, grants = provider.read(url)
         except IncompleteSnapshot:
-            conn.execute(
+            source, grants = None, set()
+            uncertain += 1
+        snapshot[source_key(url)] = (
+            source,
+            grants,
+            source.content_hash if source else None,
+        )
+    for digest in sorted({row[2] for row in snapshot.values() if row[2] is not None}):
+        conn.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (digest,))
+
+    documents = {
+        row["source_key"]: row["id"]
+        for row in conn.execute(
+            """
+            SELECT id, source_key FROM documents
+            WHERE workspace = %s AND family = %s AND deleted_at IS NULL
+            ORDER BY source_key FOR UPDATE
+            """,
+            (principal.workspace, provider.family),
+        )
+    }
+    removed = 0
+    for key in documents.keys() - snapshot.keys():
+        enqueue_deletion(conn, principal, documents[key])
+        removed += 1
+
+    queued = changed_grants = 0
+    for key, (source, grants, digest) in snapshot.items():
+        document_id = documents.get(key)
+        if document_id is None and source is not None:
+            created = conn.execute(
                 """
-                DELETE FROM document_grants g USING documents d
-                WHERE g.document_id = d.id AND d.workspace = %s AND d.family = %s
+                INSERT INTO documents (id, workspace, family, source_key)
+                VALUES (%s, %s, %s, %s)
+                ON CONFLICT (workspace, family, source_key) DO NOTHING RETURNING id
                 """,
-                (PILOT.workspace, provider.family),
-            )
-            LOGGER.warning("WebDAV inventory uncertain. Pilot grants withdrawn.")
-            return False
-
-        snapshot = {}
-        uncertain = 0
-        for url in sorted(urls):
-            try:
-                source, grants = provider.read(url)
-            except IncompleteSnapshot:
-                source, grants = None, set()
-                uncertain += 1
-            snapshot[source_key(url)] = (
-                source,
-                grants,
-                source.content_hash if source else None,
-            )
-        for digest in sorted(
-            {row[2] for row in snapshot.values() if row[2] is not None}
-        ):
-            conn.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (digest,))
-
-        documents = {
-            row["source_key"]: row["id"]
-            for row in conn.execute(
-                """
-                SELECT id, source_key FROM documents
-                WHERE workspace = %s AND family = %s AND deleted_at IS NULL
-                ORDER BY source_key FOR UPDATE
-                """,
-                (PILOT.workspace, provider.family),
-            )
-        }
-        removed = 0
-        for key in documents.keys() - snapshot.keys():
-            enqueue_deletion(conn, PILOT, documents[key])
-            removed += 1
-
-        queued = changed_grants = 0
-        for key, (source, grants, digest) in snapshot.items():
-            document_id = documents.get(key)
-            if document_id is None and source is not None:
-                created = conn.execute(
-                    """
-                    INSERT INTO documents (id, workspace, family, source_key)
-                    VALUES (%s, %s, %s, %s)
-                    ON CONFLICT (workspace, family, source_key) DO NOTHING RETURNING id
-                    """,
-                    (uuid4(), PILOT.workspace, provider.family, key),
-                ).fetchone()
-                if created is None:
-                    # The cleanup worker still owns the tombstone. Retry next poll.
-                    continue
-                document_id = created["id"]
-            if document_id is None:
+                (uuid4(), principal.workspace, provider.family, key),
+            ).fetchone()
+            if created is None:
+                # The cleanup worker still owns the tombstone. Retry next poll.
                 continue
-            if source is not None and digest is not None:
-                try:
-                    queued += apply_source(conn, settings, document_id, source, digest)
-                except OSError:
-                    # Failing storage must never retain an unconfirmed grant.
-                    grants = set()
-                    uncertain += 1
-            changed_grants += set_grants(conn, document_id, grants)
+            document_id = created["id"]
+        if document_id is None:
+            continue
+        if source is not None and digest is not None:
+            try:
+                queued += apply_source(
+                    conn, settings, document_id, source, digest, principal
+                )
+            except OSError:
+                # Failing storage must never retain an unconfirmed grant.
+                grants = set()
+                uncertain += 1
+        changed_grants += set_grants(conn, document_id, grants)
     LOGGER.info(
         "WebDAV poll committed (queued=%s, changed_grants=%s, removed=%s, uncertain=%s)",
         queued,

@@ -107,6 +107,7 @@ class Snapshot:
     catalog: str
     environment: str
     entities: dict[EntityRef, dict]
+    name_spans: dict[EntityRef, tuple[int, int]]
     assertions: list[CatalogAssertion]
     related_work: list[CatalogAssertion]
 
@@ -187,6 +188,7 @@ def parse(text: str) -> Snapshot:
     # also counts Unicode separators, so use its offsets with our line breaks.
     newlines = [offset for offset, character in enumerate(text) if character == "\n"]
     entities = {}
+    name_spans = {}
     assertions = []
     related_work = []
     for index, document in enumerate(documents[1:], start=1):
@@ -205,6 +207,8 @@ def parse(text: str) -> Snapshot:
         if source in entities:
             raise InvalidSnapshot
         entities[source] = source.entity(catalog, environment)
+        marker = metadata["name"]
+        name_spans[source] = (marker.start_mark.index, marker.end_mark.index)
         spec = mapping(fields.get("spec"))
         if kind in {"component", "api"} and "owner" in spec:
             node = spec["owner"]
@@ -267,6 +271,7 @@ def parse(text: str) -> Snapshot:
         catalog,
         environment,
         entities,
+        name_spans,
         [item for item in assertions if item.target in entities],
         [item for item in related_work if item.target in entities],
     )

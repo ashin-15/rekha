@@ -15,6 +15,7 @@ from p03.intake import IntakeError
 from p04.evidence import resolve
 from p06.graph import snapshot
 from p08a.claims import canonical_claim_subject
+from p08a.ownership import visible_ownership_gaps
 
 CURSOR_KEY = token_bytes(32)
 PAGE_MAX = 100
@@ -23,6 +24,7 @@ RULE_ID = {
     "conflict": "scope_overlap_v1",
     "freshness": "freshness_rules_v1",
     "edge_review": "candidate_edge_v1",
+    "ownership_gap": "production_owner_missing_v1",
 }
 VISIBLE_CLAIMS = """
 SELECT c.chunk_id, c.subject_entity_id, c.property, c.value, c.environment,
@@ -290,11 +292,24 @@ def visible_issues(
     issues.extend(_freshness_findings(rows, now))
     issues.extend(_superseded_findings(settings, principal))
     issues.extend(_edge_findings(settings, principal))
+    for gap in visible_ownership_gaps(settings, principal, now):
+        entity_id = gap["entity_id"]
+        issue = _issue_base(
+            "ownership_gap",
+            entity_id,
+            f"No active owner is documented for {gap['entity_name']}.",
+        )
+        issue.update(
+            entity_id=entity_id,
+            environment="production",
+            evidence_ids=[f"ev_{gap['chunk_id'].hex}"],
+        )
+        issues.append(issue)
     current_ids = {item["id"] for item in issues}
     issues.extend(
         item
         for item in _reviewed_issue_history(settings, principal)
-        if item["id"] not in current_ids
+        if item["kind"] != "ownership_gap" and item["id"] not in current_ids
     )
     issues = _recheck_issue_evidence(settings, principal, issues)
     issues.sort(key=lambda item: item["id"])
@@ -358,10 +373,14 @@ def list_issues(
     status: str | None,
     limit: int,
     cursor: str | None,
+    *,
+    include_ownership_gaps: bool = False,
 ) -> dict:
     issues = visible_issues(settings, principal)
     if kind:
         issues = [item for item in issues if item["kind"] == kind]
+    elif not include_ownership_gaps:
+        issues = [item for item in issues if item["kind"] != "ownership_gap"]
     if status:
         issues = [item for item in issues if item["review_status"] == status]
     scope = _cursor_scope(principal, kind, status, limit, issues)
@@ -406,7 +425,7 @@ def _issue_evidence_ids(issue: dict) -> list[str]:
         return []
     if issue["kind"] == "conflict":
         return [claim["evidence_id"] for claim in issue["claims"]]
-    if issue["kind"] == "freshness":
+    if issue["kind"] in {"freshness", "ownership_gap"}:
         return issue["evidence_ids"]
     return issue["edge"]["evidence_ids"]
 
@@ -456,7 +475,7 @@ def review_issue(
         None,
     )
     issue = current or _saved_issue(settings, principal, issue_id_value)
-    if issue is None:
+    if issue is None or (current is None and issue["kind"] == "ownership_gap"):
         raise IntakeError(404)
     with connect(settings) as conn:
         already_reviewed = conn.execute(

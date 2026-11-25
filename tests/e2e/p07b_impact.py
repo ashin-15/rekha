@@ -372,7 +372,7 @@ def check_summary(page, results, analysis):
 def check_support(page, results, base, request, engineering_analysis):
     page.goto(base, wait_until="networkidle")
     connect(page, os.environ["AIGNITE_E2E_SUPPORT_CREDENTIAL"])
-    page.get_by_role("button", name="Trace impact").click()
+    page.get_by_role("button", name="Impact Studio").click()
     [root] = [
         entity
         for entity in lookup(page, "Auth API")
@@ -478,7 +478,7 @@ def main():
             page.goto(args.base, wait_until="networkidle")
             if args.mode == "live":
                 connect(page, os.environ["AIGNITE_E2E_ENGINEERING_CREDENTIAL"])
-            page.get_by_role("button", name="Trace impact").click()
+            page.get_by_role("button", name="Impact Studio").click()
             results = page.get_by_role("region", name="Possible impact")
             if args.mode == "mock":
                 check_mock(page, results, args.screenshot)

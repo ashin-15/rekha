@@ -1,0 +1,18 @@
+{
+  "items": [
+    {
+      "id": "issue_missing_auth_owner",
+      "kind": "ownership_gap",
+      "rule_id": "production_owner_missing_v1",
+      "message": "No active owner is documented for Production Auth API.",
+      "review_status": "open",
+      "detected_at": "2026-11-20T10:00:00Z",
+      "entity_id": "ent_prod_auth",
+      "environment": "production",
+      "evidence_ids": [
+        "ev_ordering_dependency"
+      ]
+    }
+  ],
+  "next_cursor": null
+}

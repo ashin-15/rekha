@@ -1,5 +1,8 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, Ref } from "react";
 import example from "../../../../packages/contracts/examples/0.1.0/analyzeImpact-request-ok.json";
@@ -10,9 +13,13 @@ import { WorkbenchIcon } from "./workbench-icon";
 import { errorMessage, useLatestRequest, workspaceRequest } from "./api";
 import { loadEvidence } from "./evidence-dialog";
 import type { CitationTarget } from "./evidence-dialog";
-import { ImpactGraph } from "./impact-graph";
 import { CitedChangeBrief } from "./cited-change-brief";
 import { RelatedWork } from "./related-work";
+
+const ImpactGraph = dynamic(() => import("./impact-graph").then((module) => module.ImpactGraph), {
+  ssr: false,
+  loading: () => <p className="hint" role="status">Loading dependency map…</p>,
+});
 
 type ImpactRequest = RequestBody<"analyzeImpact">;
 type Entity = EntityPage["items"][number];
@@ -114,6 +121,7 @@ function ImpactResults({ result, credential, open, edit, titleRef }: {
   titleRef: Ref<HTMLHeadingElement>;
 }) {
   const [selected, setSelected] = useState<string>();
+  const [mapOpen, setMapOpen] = useState(false);
   const { analysis: data, change } = result;
   const entities = new Map(data.entities.map((entity) => [entity.id, entity.name]));
   const edges = new Map(data.edges.map((edge) => [edge.id, edge]));
@@ -197,9 +205,9 @@ function ImpactResults({ result, credential, open, edit, titleRef }: {
         </>
       )}
       {data.paths.length > 0 && (
-          <details className="brief-map">
+          <details className="brief-map" onToggle={(event) => setMapOpen(event.currentTarget.open)}>
             <summary>View dependency map</summary>
-            <ImpactGraph paths={data.paths} names={entities} selected={selected} select={select} />
+            {mapOpen && <ImpactGraph paths={data.paths} names={entities} selected={selected} select={select} />}
             <p className="brief-map-small hint">Use the dependency paths below on this screen.</p>
           </details>
       )}
@@ -301,7 +309,7 @@ function EntityLookup({ credential, mock, entity, select }: {
       <div className="query-entry">
         <input id="impact-lookup" name="entity-query" type="text" maxLength={1000} autoComplete="off"
           placeholder="Search by name or alias" />
-        <button type="submit" className="secondary" disabled={pending}>Find entities</button>
+        <Button type="submit" variant="outline" size="lg" disabled={pending}>Find entities</Button>
       </div>
       <div role="status">
         {pending && <p className="hint">Finding entities…</p>}
@@ -429,7 +437,7 @@ export function ImpactDesk({ credential, mock, open }: { credential?: string; mo
               </select>
             </div>
           </div>
-          <button type="submit" className="primary" disabled={pending || !entity}>Analyze change</button>
+          <Button type="submit" size="lg" disabled={pending || !entity}>Analyze change</Button>
         </form>
       </div>
       <section className="result-area brief-result-area" aria-labelledby="impact-heading">

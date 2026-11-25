@@ -44,6 +44,7 @@ export function EvidenceDialog({ id, versionId, credential, close, deleteSource 
   deleteSource: (documentId: string) => Promise<void>;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
   const removeButton = useRef<HTMLButtonElement>(null);
   const [evidence, setEvidence] = useState<Evidence>();
   const [failure, setFailure] = useState<string>();
@@ -52,8 +53,6 @@ export function EvidenceDialog({ id, versionId, credential, close, deleteSource 
   const [deleteError, setDeleteError] = useState<string>();
 
   useEffect(() => {
-    const target = dialog.current;
-    if (target && !target.open) target.showModal();
     const controller = new AbortController();
     async function load() {
       try {
@@ -66,6 +65,39 @@ export function EvidenceDialog({ id, versionId, credential, close, deleteSource 
     void load();
     return () => controller.abort();
   }, [credential, id, versionId]);
+
+  useEffect(() => {
+    const target = dialog.current;
+    if (!target) return;
+    const wideScreen = window.matchMedia("(min-width: 1280px)");
+    const present = () => {
+      const docked = wideScreen.matches;
+      if (target.open && (target.dataset.docked === "true") === docked) return;
+      if (target.open) {
+        target.dataset.changingPresentation = "true";
+        target.close();
+      }
+      target.dataset.docked = String(docked);
+      if (docked) target.show();
+      else target.showModal();
+      closeButton.current?.focus();
+    };
+    present();
+    wideScreen.addEventListener("change", present);
+    return () => wideScreen.removeEventListener("change", present);
+  }, []);
+
+  useEffect(() => {
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || deleting) return;
+      if (dialog.current?.dataset.docked === "true") {
+        event.preventDefault();
+        dialog.current.close();
+      }
+    };
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [deleting]);
 
   async function remove() {
     if (!credential || !evidence || deleting) return;
@@ -82,12 +114,18 @@ export function EvidenceDialog({ id, versionId, credential, close, deleteSource 
 
   const sourceUrl = evidence && originalLink(evidence.source.source_url);
   return (
-    <dialog className="citation-dialog" ref={dialog} onClose={close} aria-labelledby="citation-heading"
+    <dialog className="citation-dialog" ref={dialog} onClose={(event) => {
+      if (event.currentTarget.dataset.changingPresentation) {
+        delete event.currentTarget.dataset.changingPresentation;
+        if (event.currentTarget.open) return;
+      }
+      close();
+    }} aria-labelledby="citation-heading"
       aria-describedby={confirming ? "delete-description" : undefined}
       onCancel={(event) => { if (deleting) event.preventDefault(); }}>
       <div className="dialog-header">
         <h2 id="citation-heading">{confirming ? "Delete source?" : "Source citation"}</h2>
-        {!confirming && <form method="dialog"><button className="secondary" type="submit" autoFocus>Close</button></form>}
+        {!confirming && <form method="dialog"><button className="secondary" type="submit" autoFocus ref={closeButton}>Close</button></form>}
       </div>
       {confirming && evidence ? (
         <div className="citation-body">

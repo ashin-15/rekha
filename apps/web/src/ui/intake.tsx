@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+
 import { useEffect, useRef, useState } from "react";
 import type { DragEvent, FormEvent } from "react";
 import { ID_PATTERN, MAX_UPLOAD_BYTES, requiresSourceKey, uploadFormat } from "../contract";
@@ -43,18 +45,19 @@ function SourceErrors({ errors }: { errors: SourceFailure[] }) {
   );
 }
 
-export function JobStatus({ id, ingestion, credential, onIndexed, label }: {
+export function JobStatus({ id, ingestion, credential, onIndexed, label, kind }: {
   id: string;
   ingestion?: Ingestion;
   credential?: string;
   onIndexed?: () => void;
   label?: string;
+  kind?: Job["kind"];
 }) {
   const [job, setJob] = useState<Job>();
   const [failure, setFailure] = useState<string>();
   const [attempt, setAttempt] = useState(0);
   const cleanupStatus = useRef<HTMLDivElement>(null);
-  const deletion = !ingestion;
+  const deletion = (kind ?? (ingestion ? "ingestion" : "deletion")) === "deletion";
   const labels = deletion ? deletionLabels : jobLabels;
 
   useEffect(() => {
@@ -115,9 +118,9 @@ export function JobStatus({ id, ingestion, credential, onIndexed, label }: {
       {failure && (
         <>
           <p className="error" role="alert">{failure}</p>
-          <button type="button" className="secondary" onClick={() => { setFailure(undefined); setAttempt(attempt + 1); }}>
+          <Button type="button" variant="outline" size="lg" onClick={() => { setFailure(undefined); setAttempt(attempt + 1); }}>
             Retry status
-          </button>
+          </Button>
         </>
       )}
     </section>
@@ -141,9 +144,13 @@ function prepareUpload({ file, key, format }: SelectedFile) {
   return { file, format, key };
 }
 
-export function Intake({ credential, onIndexed }: {
+export type ReplacementTarget = { key: string; format: "markdown" | "text" };
+
+export function Intake({ credential, onIndexed, replacement, cancelReplacement }: {
   credential?: string;
   onIndexed: () => void;
+  replacement?: ReplacementTarget;
+  cancelReplacement: () => void;
 }) {
   const { start: startRequest } = useLatestRequest();
   const fileInput = useRef<HTMLInputElement>(null);
@@ -155,11 +162,17 @@ export function Intake({ credential, onIndexed }: {
   const multiple = selected.length > 1;
   const uploadingIndex = batch?.files.findIndex(({ status }) => !status);
 
+  useEffect(() => {
+    if (fileInput.current) fileInput.current.value = "";
+    setSelected([]);
+    setIssue(undefined);
+  }, [replacement]);
+
   function selectFiles(files: FileList | null) {
     setSelected(Array.from(files ?? [], (file) => ({
       file,
       format: uploadFormat(file.name),
-      key: file.name.replace(/\.[^.]+$/, "").replace(/[^A-Za-z0-9_-]+/g, "-").slice(0, 128),
+      key: replacement?.key ?? file.name.replace(/\.[^.]+$/, "").replace(/[^A-Za-z0-9_-]+/g, "-").slice(0, 128),
     })));
     setIssue(undefined);
   }
@@ -182,7 +195,12 @@ export function Intake({ credential, onIndexed }: {
       return;
     }
 
-    const candidates = selected.map(prepareUpload);
+    if (replacement && (selected.length !== 1 || selected[0].format !== replacement.format)) {
+      setIssue(`Choose one ${replacement.format === "markdown" ? "Markdown" : "plain text"} replacement file.`);
+      return;
+    }
+
+    const candidates = selected.map((entry) => prepareUpload(replacement ? { ...entry, key: replacement.key } : entry));
     if (candidates.length === 1 && candidates[0].error) {
       setIssue(candidates[0].error);
       return;
@@ -257,13 +275,18 @@ export function Intake({ credential, onIndexed }: {
         }}
         onDrop={dropFiles}
       >
-        <h2 id="import-heading">Import a source</h2>
+        <h2 id="import-heading">{replacement ? "Replace source" : "Import a source"}</h2>
+        {replacement && (
+          <p>Replacing <strong>{replacement.key}</strong>.{" "}
+            <button type="button" className="brief-link" disabled={pending} onClick={cancelReplacement}>Cancel replacement</button>
+          </p>
+        )}
         <p className="muted" id="source-file-hint">
           Choose or drop Markdown, plain text, version-1 JSON exports, or Backstage YAML snapshots. Up to 2 MiB per file.
         </p>
         <form aria-labelledby="import-heading" onSubmit={submit}>
           <label htmlFor="source-file">Source file</label>
-          <input id="source-file" type="file" accept=".md,.markdown,.txt,.json,.yaml,.yml" multiple disabled={pending}
+          <input id="source-file" type="file" accept=".md,.markdown,.txt,.json,.yaml,.yml" multiple={!replacement} disabled={pending}
             ref={fileInput} aria-describedby="source-file-hint"
             onChange={(event) => selectFiles(event.currentTarget.files)}
           />
@@ -280,7 +303,7 @@ export function Intake({ credential, onIndexed }: {
                       Source key{multiple && <span className="sr-only"> for {file.name}</span>}
                     </label>
                     <input id={keyId} type="text" autoComplete="off" maxLength={128}
-                      value={key} disabled={pending} aria-describedby="key-tip"
+                      value={replacement?.key ?? key} disabled={pending || Boolean(replacement)} aria-describedby="key-tip"
                       onChange={(event) => {
                         const value = event.currentTarget.value;
                         setSelected((current) => current.map((entry, position) => (
@@ -298,9 +321,9 @@ export function Intake({ credential, onIndexed }: {
           {selected.some(({ format }) => format === "backstage_yaml") && (
             <p className="hint">A catalog snapshot replaces the previous snapshot for the catalog and environment named in its header.</p>
           )}
-          <button type="submit" className="secondary" disabled={pending}>
+          <Button type="submit" variant="outline" size="lg" disabled={pending}>
             {pending ? "Uploading…" : multiple ? "Import sources" : "Import source"}
-          </button>
+          </Button>
           <div role="status" className="sr-only">
             {pending ? "Uploading selected files" : multiple ? `${selected.length} files selected` : selected[0]?.file.name}
           </div>

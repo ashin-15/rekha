@@ -1,5 +1,4 @@
 export const themeKey = "rekha-theme";
-export const themePreference = "(prefers-color-scheme: dark)";
 
 export const initializeTheme = `(() => {
   const root = document.documentElement;
@@ -9,6 +8,6 @@ export const initializeTheme = `(() => {
     root.dataset.themeChoice = stored;
     root.dataset.theme = stored;
   } else {
-    root.dataset.theme = matchMedia("${themePreference}").matches ? "dark" : "light";
+    root.dataset.theme = "dark";
   }
 })();`;

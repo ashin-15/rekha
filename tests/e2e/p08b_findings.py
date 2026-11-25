@@ -25,7 +25,7 @@ def enter(page, base, credential=None):
     if credential is not None:
         connect(page, credential)
     with page.expect_response(ISSUES) as response:
-        page.get_by_role("button", name="Findings", exact=True).click()
+        page.get_by_role("button", name="Knowledge Health", exact=True).click()
     assert response.value.ok
     return page.get_by_role("region", name="Documentation findings")
 

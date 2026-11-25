@@ -1,33 +1,55 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { FileStack, LayoutDashboard, MessageSquareText, Network, Workflow, PanelLeftClose, PanelLeftOpen, Search, ShieldCheck } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
+import { deskFromPath, deskPaths, type Desk } from "../desk-routing";
 import { CREDENTIAL_PATTERN, ID_PATTERN } from "../contract";
-import type { JobAccepted } from "../contract";
+import type { IssueFilters, JobAccepted } from "../contract";
 import { useLatestRequest, WorkspaceError, workspaceRequest } from "./api";
 import { AccountSignOut } from "./account-controls";
+import { DocumentInventory } from "./document-inventory";
 import { EvidenceDialog } from "./evidence-dialog";
 import { FindingsDesk } from "./findings-desk";
 import { ImpactDesk } from "./impact-desk";
+import { KnowledgeGraph } from "./knowledge-graph";
 import { Intake, JobStatus } from "./intake";
+import type { ReplacementTarget } from "./intake";
+import { OverviewSummary } from "./overview-summary";
 import { QueryDesk } from "./query-desk";
 import { RekhaMark } from "./rekha-mark";
+import { WebDAVSettings } from "./webdav-settings";
 import { ThemeSwitch } from "./theme-switch";
 import type { CitationTarget } from "./evidence-dialog";
 
+const overviewActions = {
+  overview: "Overview",
+  query: "Ask a question",
+  graph: "Explore relationships",
+  impact: "Trace a change",
+  findings: "Review findings",
+  sources: "Import documents",
+};
+
 const desks = [
-  { id: "query", label: "Query", title: "Explore your sources", description: "Search source records or ask a question backed by exact passages.", icon: "M11 11l4 4M12 7.5a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z" },
-  { id: "sources", label: "Sources", title: "Sources", description: "Import documents and track their indexing status.", icon: "M3 3h9l3 3v9H3zM11 3v4h4M6 10h6M6 12.5h4" },
-  { id: "impact", label: "Trace impact", title: "Trace change impact", description: "Follow documented dependencies and find who owns the affected systems.", icon: "M6 9h3m0 0V4h3M9 9v5h3M2 7h4v4H2zM12 2h4v4h-4zM12 12h4v4h-4z" },
-  { id: "findings", label: "Findings", title: "Findings", description: "Compare source evidence and record a review decision.", icon: "M4 2h8l2 2v12H4zM7 6h4M7 9h4M7 12h3" },
+  { id: "overview", label: "Overview", title: "Overview", icon: LayoutDashboard },
+  { id: "query", label: "Ask Rekha", title: "Ask Rekha", icon: MessageSquareText },
+  { id: "graph", label: "Knowledge Graph", title: "Knowledge Graph", icon: Workflow },
+  { id: "impact", label: "Impact Studio", title: "Impact Studio", icon: Network },
+  { id: "findings", label: "Knowledge Health", title: "Knowledge Health", icon: ShieldCheck },
+  { id: "sources", label: "Knowledge Hub", title: "Knowledge Hub", icon: FileStack },
 ] as const;
 
-export function Workspace({ mode, accountEmail, demoCredentialLogin }: {
+export function Workspace({ mode, accountEmail, demoCredentialLogin, initialDesk }: {
   mode: "mock" | "live";
+  initialDesk: Desk;
   accountEmail?: string;
   demoCredentialLogin?: boolean;
 }) {
-  const [desk, setDesk] = useState<(typeof desks)[number]["id"]>("query");
+  const [desk, setDesk] = useState<Desk>(initialDesk);
+  const [findingKind, setFindingKind] = useState<IssueFilters["kind"]>();
+  const [replacement, setReplacement] = useState<ReplacementTarget>();
+  const [collapsed, setCollapsed] = useState(false);
   const [credential, setCredential] = useState<string>();
   const credentialInput = useRef<HTMLInputElement>(null);
   const deskHeading = useRef<HTMLHeadingElement>(null);
@@ -75,6 +97,30 @@ export function Workspace({ mode, accountEmail, demoCredentialLogin }: {
     setCleanupJob(result.job_id);
   }
 
+  useEffect(() => {
+    function restoreDesk() {
+      const next = deskFromPath(window.location.pathname);
+      if (!next) return;
+      citationTrigger.current = null;
+      setCitation(undefined);
+      setFindingKind(undefined);
+      setDesk(next);
+    }
+    window.addEventListener("popstate", restoreDesk);
+    return () => window.removeEventListener("popstate", restoreDesk);
+  }, []);
+
+  function navigate(next: Desk, replace = false) {
+    if (next !== desk) {
+      citationTrigger.current = null;
+      setCitation(undefined);
+      const path = deskPaths[next];
+      if (replace) window.history.replaceState(null, "", path);
+      else window.history.pushState(null, "", path);
+      setDesk(next);
+    }
+  }
+
   function connect(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -98,14 +144,25 @@ export function Workspace({ mode, accountEmail, demoCredentialLogin }: {
             <span>Rekha</span><span className="brand-malayalam" lang="ml">രേഖ</span>
           </div>
           <div className="connection">
+            {(!demoCredentialLogin || credential) && (
+              <button type="button" className="workspace-search inline-flex items-center gap-2" onClick={() => {
+                navigate("query");
+                requestAnimationFrame(() => {
+                  const tab = document.getElementById("query-tab-search");
+                  tab?.click();
+                  requestAnimationFrame(() => document.getElementById("query")?.focus());
+                });
+              }}><Search size={16} aria-hidden="true" /> Global search</button>
+            )}
             <span className={`mode-label ${mock ? "mock" : ""}`}><span>{mock ? "Mock workspace" : "Live API"}</span></span>
             {!mock && credential && (
               <button className="disconnect" type="button" onClick={() => {
                 cancelDeletion();
                 clearResults();
                 setCleanupJob(undefined);
+                setReplacement(undefined);
                 setCredential(undefined);
-                setDesk("query");
+                navigate("overview", true);
               }}>
                 Disconnect
               </button>
@@ -116,13 +173,18 @@ export function Workspace({ mode, accountEmail, demoCredentialLogin }: {
         </div>
       </header>
       {!demoCredentialLogin || credential ? (
-        <div className="workbench" data-desk={desk}>
+        <div className="workbench" data-desk={desk} data-collapsed={collapsed}>
           <nav className="desk-nav" aria-label="Workbench desks">
-            {desks.map(({ id, label, icon }) => (
-              <button key={id} type="button" aria-current={desk === id ? "page" : undefined}
-                onClick={() => setDesk(id)}>
-                <svg viewBox="0 0 18 18" aria-hidden="true"><path d={icon} /></svg>
-                {label}
+            <button className="sidebar-toggle" type="button" aria-expanded={!collapsed}
+              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              onClick={() => setCollapsed(!collapsed)}>
+              {collapsed ? <PanelLeftOpen aria-hidden="true" /> : <PanelLeftClose aria-hidden="true" />}
+            </button>
+            {desks.map(({ id, label, icon: Icon }) => (
+              <button key={id} type="button" aria-label={label} title={collapsed ? label : undefined}
+                aria-current={desk === id ? "page" : undefined} onClick={() => { setFindingKind(undefined); navigate(id); }}>
+                <Icon aria-hidden="true" />
+                <span>{label}</span>
               </button>
             ))}
           </nav>
@@ -131,20 +193,45 @@ export function Workspace({ mode, accountEmail, demoCredentialLogin }: {
               {mock && <p className="mock-banner">Synthetic mock results from OpenAPI 0.1.0. Uploads here simulate indexing.</p>}
               <header className="desk-header">
                 <h1 ref={deskHeading} tabIndex={-1}>{activeDesk.title}</h1>
-                <p>{activeDesk.description}</p>
               </header>
+              {desk === "overview" && <>
+                <OverviewSummary key={resultRevision} credential={credential} openFindings={(kind) => {
+                  setFindingKind(kind);
+                  navigate("findings");
+                  requestAnimationFrame(() => deskHeading.current?.focus());
+                }} />
+                <section className="overview-actions" aria-label="Workspace actions">
+                  {desks.filter(({ id }) => id !== "overview").map(({ id, icon: Icon }) => (
+                    <button key={id} type="button" onClick={() => { setFindingKind(undefined); navigate(id); }}>
+                      <Icon size={18} aria-hidden="true" /><span>{overviewActions[id]}</span>
+                    </button>
+                  ))}
+                </section>
+              </>}
               {cleanupJob && <JobStatus key={cleanupJob} id={cleanupJob} credential={credential} />}
               <div className="desk-panel" hidden={desk !== "query"}>
-                <QueryDesk key={resultRevision} credential={credential} open={openCitation} />
+                <QueryDesk key={resultRevision} live={!mock} active={desk === "query"} credential={credential} open={openCitation} />
               </div>
               <div className="desk-panel" hidden={desk !== "sources"}>
-                <Intake credential={credential} onIndexed={clearResults} />
+                {desk === "sources" && (
+                  <DocumentInventory key={resultRevision} credential={credential} remove={deleteSource}
+                    replace={(target) => {
+                      setReplacement(target);
+                      requestAnimationFrame(() => document.getElementById("source-file")?.focus());
+                    }} />
+                )}
+                {desk === "sources" && !mock && <WebDAVSettings credential={credential} onSynced={clearResults} />}
+                <Intake credential={credential} onIndexed={clearResults} replacement={replacement}
+                  cancelReplacement={() => setReplacement(undefined)} />
               </div>
+              {desk === "graph" && <div className="desk-panel">
+                <KnowledgeGraph key={resultRevision} credential={credential} open={openCitation} />
+              </div>}
               {desk === "impact" && <div className="desk-panel impact-panel">
                 <ImpactDesk key={resultRevision} credential={credential} mock={mock} open={openCitation} />
               </div>}
               {desk === "findings" && <div className="desk-panel">
-                <FindingsDesk key={resultRevision} credential={credential} open={openCitation} />
+                <FindingsDesk key={`${resultRevision}-${findingKind ?? "all"}`} initialKind={findingKind} credential={credential} open={openCitation} />
               </div>}
             </div>
           </main>

@@ -52,9 +52,9 @@ and the absence of the selector in Ask a question. The screenshot option
 also captures the filtered Search view.
 
 Run the Rekha workbench check against the same production-mode mock server.
-It covers desk navigation during indexing, the Change Brief evidence pane,
-keyboard graph selection, drawer focus return, and the layout at 390, 768,
-and 1440 pixels.
+It covers direct desk URLs and browser history, navigation during indexing,
+ownership-gap drill-down, graph expansion, keyboard selection, and citation
+focus return. The journey runs in both themes at 390, 768, and 1440 pixels.
 
 ```sh
 uv run --isolated --no-project --with playwright==1.65.2 \
@@ -62,7 +62,7 @@ uv run --isolated --no-project --with playwright==1.65.2 \
   --screenshots /tmp/rekha-workbench
 ```
 
-The theme check uses the same server and verifies the system preference,
+The theme check uses the same server and verifies the dark default,
 persistence before hydration, reduced motion, keyboard operation, and
 contrast for both token sets.
 
@@ -70,6 +70,38 @@ contrast for both token sets.
 uv run --isolated --no-project --with playwright==1.65.2 \
   python tests/e2e/rekha_theme.py --base http://127.0.0.1:3105
 ```
+
+## Live document inventory
+
+With a disposable database, API, and indexing worker running, point a live
+workspace with demo credential login enabled at the API. Set the synthetic
+engineering credential in the browser runner's environment, then run:
+
+```sh
+uv run --isolated --no-project --with playwright==1.65.2 \
+  python tests/e2e/rekha_inventory.py --base http://127.0.0.1:3152
+```
+
+The test imports a unique document, replaces it from Knowledge Hub, checks
+that the active version changes, and deletes the test document. Run `tests/e2e/rekha_conversations.py` with
+the same arguments and environment to verify saved answers across reloads
+and redaction after deleting the supporting source.
+
+## Live WebDAV administration
+
+Use the disposable R6 provider fixture and a demo-credential workspace with
+the API and worker configured for WebDAV administration. Set both synthetic
+workspace persona credentials in the browser runner's environment. Pass the
+fixture directory created by `r6_webdav_fixture.py init`:
+
+```sh
+uv run --isolated --no-project --with playwright==1.65.2 \
+  python tests/e2e/rekha_webdav_admin.py --base http://127.0.0.1:3152 \
+  --provider /tmp/path-to-private-fixture
+```
+
+The browser configures and tests the connection, runs a sync, verifies the
+indexed inventory, and checks that Support only sees its allowed documents.
 
 ## Live G1
 
@@ -101,6 +133,10 @@ Run the browser journey against the web origin in a second terminal.
 uv run --isolated --no-project --with playwright==1.65.2 \
   python tests/e2e/p05_workspace.py live --base http://127.0.0.1:3000
 ```
+
+Run `tests/e2e/rekha_graph.py` with the same `--base` and synthetic
+Engineering credential to verify live entity lookup, relationship expansion,
+and exact source citations from Knowledge Graph.
 
 The runner imports Markdown and JSON, polls both jobs, searches for the
 Ordering passage, runs the ten development-only G1 smoke questions, opens

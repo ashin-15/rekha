@@ -273,6 +273,7 @@ def main() -> None:
     once = parser.parse_args().once
     logging.basicConfig(level=logging.INFO)
     settings = Settings.from_env()
+    from p03.webdav_admin import process_one as process_webdav
     from p06.proposal_model import Ollama
     from p06.proposals import pin_model, process_one
 
@@ -284,12 +285,15 @@ def main() -> None:
             parser.error(str(error))
     next_embedding_attempt = 0.0
     while True:
+        connector_run = False
         try:
             from p03.deletion import claim_deletion
 
             lease = claim_deletion(settings) or claim(settings)
             if lease:
                 process(settings, lease)
+            else:
+                connector_run = process_webdav(settings)
         except psycopg.OperationalError:
             if once:
                 raise
@@ -326,7 +330,7 @@ def main() -> None:
                 LOGGER.warning("Proposal database unavailable. Retrying.")
         if once:
             return
-        if lease is None and not proposal:
+        if lease is None and not proposal and not connector_run:
             time.sleep(1)
 
 

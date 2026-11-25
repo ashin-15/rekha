@@ -40,8 +40,8 @@ def main():
         page.reload(wait_until="networkidle")
         expect(page.get_by_text("employee@work.example")).to_be_visible()
         assert page.request.get(proxy).ok
-        page.get_by_role("button", name="Sources", exact=True).click()
-        expect(page.get_by_role("heading", name="Sources", exact=True)).to_be_visible()
+        page.get_by_role("button", name="Knowledge Hub", exact=True).click()
+        expect(page.get_by_role("heading", name="Knowledge Hub", exact=True)).to_be_visible()
         import_file(
             page,
             {

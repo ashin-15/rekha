@@ -168,3 +168,34 @@ def read_job(settings: Settings, principal: Principal, job_id: UUID) -> dict | N
         "created_at": _timestamp(job["created_at"]),
         "updated_at": _timestamp(max(row["updated_at"] for row in rows)),
     }
+
+
+def recent_failed_ingestions(settings: Settings, principal: Principal) -> list[dict]:
+    with connect(settings) as conn:
+        rows = conn.execute(
+            """
+            SELECT j.id, max(i.updated_at) AS updated_at,
+                   count(*) FILTER (WHERE i.state = 'failed') AS failed_items
+            FROM ingestion_jobs j
+            JOIN ingestion_items i ON i.job_id = j.id
+            LEFT JOIN source_versions v ON v.id = i.version_id
+            LEFT JOIN document_grants g
+              ON g.document_id = v.document_id AND g.principal_id = j.principal_id
+            WHERE j.workspace = %s AND j.principal_id = %s
+              AND (i.version_id IS NULL OR g.document_id IS NOT NULL)
+            GROUP BY j.id
+            HAVING count(i.version_id) > 0
+               AND bool_or(i.state = 'failed') AND NOT bool_or(i.state = 'pending')
+            ORDER BY max(i.updated_at) DESC, j.id DESC
+            LIMIT 10
+            """,
+            (principal.workspace, principal.id),
+        ).fetchall()
+    return [
+        {
+            "id": str(row["id"]),
+            "updated_at": _timestamp(row["updated_at"]),
+            "failed_items": row["failed_items"],
+        }
+        for row in rows
+    ]
