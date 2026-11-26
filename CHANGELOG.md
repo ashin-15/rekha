@@ -13,6 +13,9 @@
 
 ### Added
 
+- Added word and exact-phrase highlighting for search passages, with
+  highlighting updated without another search.
+
 - Documented the mock preview and live local setup with screenshots of Impact
   Studio, Knowledge Graph, and the citation inspector.
 

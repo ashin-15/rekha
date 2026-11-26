@@ -17,7 +17,25 @@ const modes = [
 ] as const;
 type Mode = (typeof modes)[number]["id"];
 type SearchOrigin = NonNullable<RequestBody<"searchSources">["origin"]>;
+type HighlightMode = "words" | "phrase";
 type Result = { mode: "search"; data: SearchResult; origin?: SearchOrigin } | { mode: "question"; data: QuestionResult };
+
+function HighlightedPassage({ text, query, mode }: { text: string; query: string; mode: HighlightMode }) {
+  const terms = mode === "phrase" ? [query] : query.split(/\s+/);
+  const pattern = terms.filter(Boolean).sort((a, b) => b.length - a.length)
+    .map((term) => term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+  if (!pattern) return text;
+  const matches = text.matchAll(new RegExp(pattern, "gi"));
+  const parts = [];
+  let end = 0;
+  for (const match of matches) {
+    const start = match.index;
+    parts.push(text.slice(end, start), <mark key={start}>{match[0]}</mark>);
+    end = start + match[0].length;
+  }
+  parts.push(text.slice(end));
+  return parts;
+}
 
 // Match the source labels in the citation dialog.
 const originLabels: Record<Evidence["source"]["origin"], string> = {
@@ -28,10 +46,12 @@ const originLabels: Record<Evidence["source"]["origin"], string> = {
   catalog_import: "Backstage catalog",
 };
 
-function QueryResult({ result, open, searchPassages }: {
+function QueryResult({ result, open, searchPassages, query, highlightMode }: {
   result: Result;
   open: (target: CitationTarget, trigger: HTMLButtonElement) => void;
   searchPassages: () => void;
+  query: string;
+  highlightMode: HighlightMode;
 }) {
   if (result.mode === "search") {
     const { hits } = result.data;
@@ -46,7 +66,7 @@ function QueryResult({ result, open, searchPassages }: {
             <div>
               <h3>{evidence.source.title}</h3>
               <p className="hit-origin">{originLabels[evidence.source.origin]}</p>
-              <p className="passage">{evidence.quote}</p>
+              <p className="passage"><HighlightedPassage text={evidence.quote} query={query} mode={highlightMode} /></p>
               <CitationButton evidence={evidence} open={open} />
             </div>
           </li>
@@ -63,6 +83,7 @@ export function QueryDesk({ credential, open, live, active }: { credential?: str
   const [input, setInput] = useState("");
   const [origin, setOrigin] = useState<SearchOrigin | "">("");
   const [lastQuery, setLastQuery] = useState("");
+  const [highlightMode, setHighlightMode] = useState<HighlightMode>("words");
   const [result, setResult] = useState<Result>();
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState<string>();
@@ -196,6 +217,13 @@ export function QueryDesk({ credential, open, live, active }: { credential?: str
               {result.data.hits.length} {result.data.hits.length === 1 ? "match" : "matches"}
             </span>}
           </div>
+          {searching && <fieldset className="highlight-options">
+            <legend>Highlight matches</legend>
+            <label><input type="radio" name="highlight-mode" value="words" checked={highlightMode === "words"}
+              onChange={() => setHighlightMode("words")} /> Each word</label>
+            <label><input type="radio" name="highlight-mode" value="phrase" checked={highlightMode === "phrase"}
+              onChange={() => setHighlightMode("phrase")} /> Exact phrase</label>
+          </fieldset>}
           <div role="status" aria-live="polite">
             {pending && <p className="empty">{searching ? "Searching sources…" : "Finding supporting evidence…"}</p>}
             {!result && !failure && !pending && (
@@ -204,7 +232,7 @@ export function QueryDesk({ credential, open, live, active }: { credential?: str
             {result && <span className="sr-only">{`Result for ${lastQuery} is ready.`}</span>}
           </div>
           {failure && <p className="error" role="alert">{failure}</p>}
-          <div aria-busy={pending}>{result && <QueryResult result={result} open={open} searchPassages={searchPassages} />}</div>
+          <div aria-busy={pending}>{result && <QueryResult result={result} open={open} searchPassages={searchPassages} query={lastQuery} highlightMode={highlightMode} />}</div>
         </section>
         </>}
       </div>

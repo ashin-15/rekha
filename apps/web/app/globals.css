@@ -113,6 +113,10 @@ input[type="file"]::file-selector-button { border: 0; padding: .45rem; color: va
 .results-header { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
 .results-header { border-bottom: 1px solid var(--border-subtle); padding-bottom: .7rem; }
 .results-header span { font-family: var(--font-mono); font-size: 12.5px; color: var(--text-secondary); }
+.highlight-options { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; border: 0; margin: .9rem 0 0; padding: 0; }
+.highlight-options legend { font-size: .875rem; font-weight: 650; color: var(--text-primary); }
+.highlight-options label { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; margin: 0; font-weight: 500; }
+.highlight-options input { accent-color: var(--evidence-link); }
 .empty { margin-block: 1rem 0; color: var(--text-secondary); }
 .empty p { margin: .25rem 0 0; }
 .abstention h3 { font-size: 1rem; color: var(--text-primary); }
@@ -134,6 +138,7 @@ input[type="file"]::file-selector-button { border: 0; padding: .45rem; color: va
 .hit-origin { margin: .2rem 0 0; font-size: .8125rem; color: var(--text-secondary); }
 .rank { font-variant-numeric: tabular-nums; font-size: 12.5px; color: var(--chip-text); background: var(--surface-muted); align-self: start; padding: .25rem; text-align: center; border-radius: var(--radius-ui); }
 .passage, .answer-claim p { max-width: 72ch; margin: .5rem 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.passage mark { background: #ffe47a; color: #241b00; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .12em; }
 .citation { display: inline-flex; align-items: center; gap: .35rem; max-width: 100%; color: var(--chip-text); background: var(--chip-bg); border: 1px solid var(--chip-border); border-radius: var(--radius-pill); font: 550 12.5px/1.4 var(--font-mono); padding: .35rem .75rem; min-height: 44px; text-align: start; }
 .citation:hover { background: var(--chip-bg); text-decoration: underline; text-underline-offset: .2em; }
 .claim-citations { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; }
