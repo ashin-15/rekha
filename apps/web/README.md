@@ -65,6 +65,9 @@ offers Markdown upload, Plain text upload, Ticket export, and Message export.
 **Search source passages** opens an unfiltered Search draft for the submitted
 question. In mock mode, try `ordering checkout` with Markdown upload, then
 with Ticket export for an empty result. Live filtering requires the R3 API.
+Search passages highlight each submitted word by default, including matches
+inside longer words. Choose **Exact phrase** to highlight only the full
+submitted phrase; the choice updates existing results without a new search.
 
 To switch accounts, sign out and sign in with the other account. For a
 synthetic run using the demo credential mode, use **Disconnect** to switch

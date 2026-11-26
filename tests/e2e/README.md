@@ -36,6 +36,8 @@ job completion and partial failures, retry after a poll error, empty and
 pending search, grounded answers and abstention, exact-version citations,
 permission-safe errors, keyboard focus, and the narrow layout. Add
 `--screenshot /tmp/p05-citation.png` to capture citation and mobile views.
+It also checks literal search highlights across multiple passages, switching
+between each word and the exact phrase, and preserving the submitted query.
 
 The R2 checks use a 390-pixel viewport. They hold the answer request open
 while the user edits the question, then verify that **Search source passages**

@@ -303,6 +303,55 @@ def check_mock_passage_search(page):
             assert not hits
 
 
+def check_highlighting(page):
+    example = json_file(EXAMPLES / "searchSources-response-ok.json")["hits"][0]
+    quotes = ["Order checkout, ORDER checkout and ordering. <script>",
+              "Checkout then order. C++ C++", "A related passage without matches."]
+    hits = [
+        {**example, "rank": index + 1, "evidence": {
+            **example["evidence"], "id": f"highlight-{index}", "quote": text
+        }} for index, text in enumerate(quotes)
+    ]
+    requests = []
+
+    def respond(route):
+        requests.append(route.request.post_data_json["query"])
+        route.fulfill(json={"hits": hits})
+
+    page.route("**/api/workspace/search", respond)
+    try:
+        results = search(page, "order checkout")
+        rows = results.get_by_role("listitem")
+        expect(rows).to_have_count(3)
+        expect(page.get_by_label("Each word")).to_be_checked()
+        expect(rows.nth(0).locator("mark")).to_have_count(5)
+        expect(rows.nth(1).locator("mark")).to_have_count(2)
+        expect(rows.nth(2).locator("mark")).to_have_count(0)
+        expect(rows.nth(0).locator(".passage")).to_have_text(quotes[0])
+        expect(rows.nth(0).locator("script")).to_have_count(0)
+        page.get_by_label("Search terms").fill("edited")
+        expect(rows.nth(0).locator("mark")).to_have_count(5)
+        exact = page.get_by_label("Exact phrase")
+        page.get_by_label("Each word").focus()
+        page.keyboard.press("ArrowRight")
+        expect(exact).to_be_checked()
+        expect(rows.nth(0).locator("mark")).to_have_count(2)
+        expect(rows.nth(1).locator("mark")).to_have_count(0)
+        assert requests == ["order checkout"]
+        theme = page.get_by_role("switch", name="Dark mode")
+        for _ in range(2):
+            mark = rows.nth(0).locator("mark").first
+            expect(mark).to_have_css("color", "rgb(36, 27, 0)")
+            expect(mark).to_have_css("background-color", "rgb(255, 228, 122)")
+            theme.click()
+        page.get_by_label("Each word").check()
+        search(page, "C++")
+        expect(rows.nth(1).locator("mark")).to_have_count(2)
+        assert requests == ["order checkout", "C++"]
+    finally:
+        page.unroute("**/api/workspace/search", respond)
+
+
 def check_mock(page, screenshot):
     expect(page.get_by_text("Mock workspace", exact=True)).to_be_visible()
     expect(
@@ -489,7 +538,9 @@ def check_mock(page, screenshot):
         answer.get_by_role("button", name="Open citation", exact=False)
     ).to_have_count(0)
 
+    check_highlighting(page)
     page.set_viewport_size({"width": 390, "height": 844})
+    check_highlighting(page)
     check_mock_passage_search(page)
     check_mock_origin_search(page, screenshot)
     assert page.locator("body").evaluate(
