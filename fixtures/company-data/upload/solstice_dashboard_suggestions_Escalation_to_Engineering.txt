@@ -1,0 +1,6 @@
+Synthetic Solstice sample — dashboard_suggestions
+
+dashboard_name: Escalation to Engineering
+primary_persona: support_lead
+core_tables: support_tickets,tasks,slack_threads,pull_requests,deployments
+key_questions: Which customer issues create the most engineering follow-through?

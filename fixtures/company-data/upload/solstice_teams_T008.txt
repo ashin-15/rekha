@@ -1,0 +1,8 @@
+Synthetic Solstice sample — teams
+
+team_id: T008
+team_name: Site Reliability
+department: ops
+org_leader_id: E008
+cost_center: CC-T008
+primary_system: jira

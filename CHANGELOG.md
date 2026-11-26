@@ -13,9 +13,9 @@
 
 ### Added
 
-- Started a pinned and attributed synthetic company dataset inventory, with
-  candidate records across nine EnterpriseRAG source types and 32 Solstice tables.
-  Relationship review and import preparation remain open.
+- Prepared an attributed synthetic company test dataset spanning nine
+  EnterpriseRAG source types and 32 Solstice tables. Relationship review and
+  live import verification remain open.
 
 - Added word and exact-phrase highlighting for search passages, with
   highlighting updated without another search.

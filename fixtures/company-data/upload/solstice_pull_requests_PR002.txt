@@ -1,0 +1,12 @@
+Synthetic Solstice sample — pull_requests
+
+pr_id: PR002
+repo_id: R002
+linked_task_id: TASK002
+author_employee_id: E012
+reviewer_employee_id: E011
+status: approved
+created_at: 2025-01-16T13:00:00
+merged_at:
+files_changed: 9
+risk_label: medium

@@ -1,0 +1,10 @@
+Synthetic Solstice sample — postmortems
+
+postmortem_id: PM002
+incident_id: INC002
+owner_employee_id: E023
+document_id: DOC005
+published_at: 2025-01-24T09:00:00
+root_cause_summary: Billing export regression was amplified by incomplete migration checks.
+action_items_count: 2
+followup_status: open

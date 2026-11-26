@@ -1,0 +1,10 @@
+Synthetic Solstice sample — epics
+
+epic_id: EP001
+project_id: P001
+epic_name: Workflow hotfix readiness
+owner_team_id: T001
+status: active
+priority: high
+linked_account_id:
+linked_service_id: S001

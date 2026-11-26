@@ -1,0 +1,12 @@
+Synthetic Solstice sample — employees
+
+employee_id: E023
+full_name_synthetic: Emerson Myers
+department: ops
+team_id: T008
+role_title: Site Reliability Engineer
+manager_id: E008
+location: Denver
+seniority_band: senior
+start_date: 2024-04-16
+employment_status: active

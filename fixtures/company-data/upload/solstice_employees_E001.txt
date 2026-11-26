@@ -1,0 +1,12 @@
+Synthetic Solstice sample — employees
+
+employee_id: E001
+full_name_synthetic: Jordan Parker
+department: engineering
+team_id: T001
+role_title: Director
+manager_id:
+location: Austin
+seniority_band: director
+start_date: 2024-03-05
+employment_status: active

@@ -1,0 +1,9 @@
+Synthetic Solstice sample — services
+
+service_id: S002
+service_name: Customer Workspace
+service_domain: customer_platform
+owner_team_id: T002
+criticality_tier: critical
+customer_visible_flag: True
+runbook_document_id: DOC-RUN-S002

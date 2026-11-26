@@ -1,6 +1,7 @@
 # Company test data inventory
 
-Status: **selection in progress; no records are ready to import**. The two
+Status: **preliminary upload files prepared; relationship review and live
+import verification remain open**. The two
 datasets describe separate fictional companies and must not be joined as if
 their entities were the same. This inventory is preparation for the approved
 100–200-record collection, not a claim that either dataset is fully covered.
@@ -44,8 +45,8 @@ pinned Solstice revision. A promising connected selection starts with incident
 `DOC-RUN-S001` and team `T001`; `DEP001` to pull request `PR001`; `PR001` to
 `TASK001`; and `TASK001` to project `P001` and ticket `TKT001`. Thread `TH001`
 links the incident, task, account and ticket; postmortem `PM001` links the
-incident and document `DOC002`. These remain candidates until their complete
-rows and the rest of the selected graph are reviewed. In particular, `INC001`
+incident and document `DOC002`. The source rows confirm those ID links, but
+the broader selected graph has not been reviewed. In particular, `INC001`
 opens before the linked deployment's recorded time, so do not present the
 deployment as a verified chronological cause without resolving that mismatch.
 
@@ -60,13 +61,15 @@ not itself proof that its contents match the release.
 [solstice-candidates.json](solstice-candidates.json) lists the first two rows
 of each of the 32 pinned tables, recording identifiers and canonical row
 hashes. These rows provide an initial coverage audit, not a reviewed graph or
-an assertion that their links resolve within the candidate set.
+an assertion that their links resolve within the candidate set. The
+[manifest](manifest.json) maps 135 prepared sources to originals, including
+eight additional Solstice rows selected to improve the `INC001` incident chain. The files in
+`upload/` are derived from those candidates, with tickets and messages grouped
+into a JSON export and other records kept as individual text documents.
 
 ## Outstanding work
 
-Review and revise the candidate records for linked scenarios, record their
-evidence and unresolved references, add license notices and a final
-per-record manifest, and verify all nine source types and 32 table types
-against the pinned data. No selected record or dependency has yet been
-verified end to end. Prepare uploadable files only after the inventory task is
-completed, committed and pushed.
+Review and revise the candidates for linked scenarios, record their evidence
+and unresolved references, and verify the prepared set in a live workspace.
+No dependency has yet been verified end to end through the application. The
+candidate inventory was committed and pushed before preparation began.

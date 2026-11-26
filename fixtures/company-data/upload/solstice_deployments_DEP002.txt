@@ -1,0 +1,11 @@
+Synthetic Solstice sample — deployments
+
+deployment_id: DEP002
+repo_id: R001
+service_id: S001
+pr_id: PR001
+environment: prod
+deployed_at: 2025-01-10T11:00:00
+deployment_status: success
+rollback_flag: False
+change_failure_risk: medium

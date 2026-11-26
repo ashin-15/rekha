@@ -1,0 +1,26 @@
+ArgusWard Health Intelligence
+
+POC initially promising — EMR summarization + triage assistant. Security review became blocker mid-December. Procurement insists on vendor SOC2 Type II + ISO27001 or equivalent third-party audit evidence.
+- 12/05: Security questionnaire submitted (standard Redwood security FAQ).
+- 12/18: InfoSec call with CISO and procurement; asked for SOC2 Type II report and penetration test summary.
+- 01/08: Legal requested data residency guarantees and KMS/HSM diagram.
+- 01/20: Received informal response: 'We do not share SOC2 reports for vendors due to legal NDAs with our auditors' — red flag.
+- 01/27: Internal champion (Dir. of AI Ops, Javier Morales) put project on hold citing budget reprioritization; later changed to 'unable to justify without independent audit evidence'.
+- 02/03: Final procurement decision — rejected Redwood; selected HealthAI Cloud citing certified SOC2 + on-prem appliance option.
+- AE notes: candidate showed strong technical fit and liked caching/batching recommendations, but security evidence gap and unwillingness to share audit materials were decisive.
+- Quote from CISO: 'We need proof, not promises — without SOC2/ISO artifacts the vendor is a non-starter.'
+- Quote from Javier: 'If Redwood can provide a signed SOC2 report or a completed ISO gap plan with timelines we can re-open conversation in the future.'
+Failed security gating: ArgusWard's procurement required vendor SOC2 Type II + ISO27001 or equivalent evidence. ArgusWard's policy prevented sharing third-party audit artifacts; procurement would not accept attestations alone. Competitor had certs and an on-prem option. Budget reprioritization + lost internal champion accelerated closed-lost.
+2025-11-12: Account created after intro at HealthTech Summit (Maya Chen).
+2025-11-20: Discovery call — requirements capture (EMR ingest, PHI handling, 200 req/sec).
+2025-12-05: Security questionnaire submitted (link on Drive).
+2025-12-18: InfoSec deep-dive call; asked for SOC2 Type II and penetration test summary.
+2026-01-08: Legal requested KMS/HSM architecture and encryption key lifecycle details.
+2026-01-20: Internal champion escalated budget uncertainty; project deprioritized.
+2026-02-03: Procurement final decision — selected competitor due to auditable compliance artifacts.
+2026-02-10: AE logged closed-lost and updated CRM; recommended re-engage after compliance milestones.
+Closed-lost recorded; recommend archive and re-engage after security posture improvements or after new internal champion surfaces (6-9 months).
+- Flag as compliance-driven loss.
+- Add to re-engage list after Redwood publishes updated SOC2 evidence or customer-accessible audit artifacts.
+- Suggested collateral: redacted SOC2 bridge letter, SOC2 carve-outs, ISO gap remediation timeline, third-party pen test summary (redacted).
+- Owner (AE) to set 6-month cadence for outreach.

@@ -1,0 +1,9 @@
+Synthetic Solstice sample — services
+
+service_id: S001
+service_name: Workflow API
+service_domain: backend
+owner_team_id: T001
+criticality_tier: critical
+customer_visible_flag: True
+runbook_document_id: DOC-RUN-S001

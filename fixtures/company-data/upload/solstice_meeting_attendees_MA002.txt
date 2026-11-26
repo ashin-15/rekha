@@ -1,0 +1,6 @@
+Synthetic Solstice sample — meeting_attendees
+
+meeting_attendee_id: MA002
+meeting_id: MT001
+employee_id: E010
+attendance_role: participant

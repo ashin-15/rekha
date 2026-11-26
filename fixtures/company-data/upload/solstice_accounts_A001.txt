@@ -1,0 +1,11 @@
+Synthetic Solstice sample — accounts
+
+account_id: A001
+account_name_synthetic: NorthRiver Energy
+industry: oil_and_gas
+company_size_band: enterprise
+annual_contract_value_band: high
+region: Central
+risk_tier: high
+support_tier: strategic
+status: customer

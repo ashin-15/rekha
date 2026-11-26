@@ -1,0 +1,11 @@
+Synthetic Solstice sample — accounts
+
+account_id: A002
+account_name_synthetic: Red Mesa Logistics
+industry: logistics
+company_size_band: mid_market
+annual_contract_value_band: medium
+region: West
+risk_tier: medium
+support_tier: premium
+status: customer

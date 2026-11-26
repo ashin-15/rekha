@@ -1,0 +1,6 @@
+Synthetic Solstice sample — thread_participants
+
+thread_participant_id: TP001
+thread_id: TH001
+employee_id: E017
+participant_role: initiator

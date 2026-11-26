@@ -1,0 +1,9 @@
+Synthetic Solstice sample — renewals
+
+renewal_id: REN001
+account_id: A001
+renewal_due_date: 2025-04-04
+renewal_status: at_risk
+arr_before_usd: 140000.0
+arr_after_usd:
+primary_risk_driver: incident_history

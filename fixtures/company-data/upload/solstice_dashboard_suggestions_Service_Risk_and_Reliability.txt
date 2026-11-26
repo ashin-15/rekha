@@ -1,0 +1,6 @@
+Synthetic Solstice sample — dashboard_suggestions
+
+dashboard_name: Service Risk and Reliability
+primary_persona: engineering_manager
+core_tables: services,deployments,incidents,postmortems
+key_questions: Which services are generating rollback risk and incidents?

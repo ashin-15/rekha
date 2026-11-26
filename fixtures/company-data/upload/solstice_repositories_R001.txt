@@ -1,0 +1,8 @@
+Synthetic Solstice sample — repositories
+
+repo_id: R001
+repo_name: workflow-api
+service_id: S001
+owner_team_id: T001
+language_primary: python
+criticality_tier: critical

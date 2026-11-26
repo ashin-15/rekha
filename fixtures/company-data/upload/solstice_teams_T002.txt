@@ -1,0 +1,8 @@
+Synthetic Solstice sample — teams
+
+team_id: T002
+team_name: Customer Platform
+department: engineering
+org_leader_id: E002
+cost_center: CC-T002
+primary_system: jira

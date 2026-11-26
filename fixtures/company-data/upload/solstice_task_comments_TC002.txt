@@ -1,0 +1,8 @@
+Synthetic Solstice sample — task_comments
+
+comment_id: TC002
+task_id: TASK001
+author_employee_id: E010
+comment_timestamp: 2025-01-08T10:00:00
+comment_type: decision
+comment_text: Hotfix approved after customer escalation review.

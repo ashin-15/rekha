@@ -1,0 +1,9 @@
+Synthetic Solstice sample — commits
+
+commit_id: CMT002
+pr_id: PR001
+repo_id: R001
+author_employee_id: E010
+timestamp: 2025-01-08T10:00:00
+change_type: config
+diff_size_band: large

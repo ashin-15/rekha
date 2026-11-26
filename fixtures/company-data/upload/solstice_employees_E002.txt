@@ -1,0 +1,12 @@
+Synthetic Solstice sample — employees
+
+employee_id: E002
+full_name_synthetic: Morgan Diaz
+department: engineering
+team_id: T002
+role_title: Director
+manager_id:
+location: Houston
+seniority_band: director
+start_date: 2024-02-27
+employment_status: active
