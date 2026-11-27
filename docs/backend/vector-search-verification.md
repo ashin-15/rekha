@@ -127,19 +127,8 @@ approximate vector indexing remain open. The existing visible-graph snapshot
 loads the demo graph before bounded expansion. Prior frozen G4 results do not
 automatically qualify this new retrieval configuration.
 
-## Ownership and next work
-
-`python3 scripts/check_ownership.py --owner backend-api --base origin/main --worktree`
-flags only `CHANGELOG.md`, the explicit user-authorized exception. Inventory
-also reports pre-existing unassigned `DESIGN.md`, `neon.ts`, `package.json` and
-`package-lock.json`; all four already exist in `origin/main` and were untouched.
-The ownership policy/checker was not modified.
-
-Review and apply the exact [shared documentation requests](vector-search-shared-requests.md)
-through the owning integration/product lanes. Archived research remains intact.
-The completed [VEC-05 kickoff](feature-prompts/VEC-05.md) records the task scope.
-No next implementation feature is agreed; qualification work is listed above
-for prioritization rather than assigned as an additional feature.
+The current [architecture guide](../ARCHITECTURE.md) and
+[vector setup guide](vector-search.md) describe the integrated retrieval modes.
 
 ## Independent merge review of b73d193
 

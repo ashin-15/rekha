@@ -2,9 +2,9 @@
 
 The demo follows a proposed retirement of legacy session tokens on the
 Production Auth API. Use the P02 synthetic corpus and a disposable
-workspace with the Milestone 4 application and OpenAPI `0.1.0`. Pin the
-same candidate for the clean boots, rehearsals, and recorded backup.
-The hosted production release has its own verification record.
+workspace with OpenAPI `0.1.0`. For a rehearsal, pin the same candidate for
+the clean boots, walkthroughs, and recorded backup. The Milestone 4
+production deployment has its own verification record.
 [Production release](../product/milestone-4-production.md)
 
 For a separate upload-first walkthrough, use the
@@ -39,7 +39,7 @@ For a separate upload-first walkthrough, use the
    ```
 
    Leave the Neon Auth settings unset for this synthetic rehearsal. Open
-   <http://localhost:3000> and connect with the Engineering credential.
+   <http://127.0.0.1:3000> and connect with the Engineering credential.
 
 ### Configure the model-backed candidate
 
@@ -71,15 +71,16 @@ Record whether the model was warmed before each timed walkthrough.
 
 ## Walk through the change
 
-1. **Sources.** Open **Sources** and upload
+1. **Import a source.** Open **Knowledge Hub** and select
    [the Ordering checkout runbook](../../fixtures/p02a/02-ordering.md)
-   as Markdown with source key `ordering`. Wait for the job to complete.
+   as Markdown with source key `ordering`. Select **Import sources** and wait
+   for **Import complete**.
    This is a repeat upload of a seeded fixture.
-2. **Cited answer.** Open **Query**, choose **Ask a question**, and ask
+2. **Cited answer.** Open **Ask Rekha**, choose **Ask a question**, and ask
    “What does Ordering request before confirming a
    production checkout?” Open a source citation and point out the exact
    version, quote, and line range.
-3. **Impact.** Choose **Trace impact**, find `Production Auth API`, and
+3. **Impact.** Open **Impact Studio**, find `Production Auth API`, and
    select it. Enter `Retire legacy token issuance.` as the proposed
    change, **Production** as the environment, **2026-11-20 12:00 UTC** as
    the effective time, and **3** as the hop limit. Choose **Analyze change**
@@ -90,10 +91,11 @@ Record whether the model was warmed before each timed walkthrough.
 4. **Cited findings.** In the Change Brief, choose **Load open findings**.
    Open both cited passages for the legacy token lifetime conflict. Note the
    coverage message for findings whose connection to the change is unverified.
-   To record a review with a synthetic reason, open the separate **Findings**
+   To record a review with a synthetic reason, open the **Knowledge Health**
    desk, filter to conflicts, and refresh after recording the decision.
-5. **Permissions.** Switch to the Support session and reload findings. Show
-   that Support sees only granted evidence and cannot record a review.
+5. **Permissions.** Select **Disconnect**, connect with the Support credential,
+   and reload findings. Show that Support sees only granted evidence and
+   cannot record a review.
 
 Use the [browser acceptance guide](../../tests/e2e/README.md) for live
 regression checks, including source replacement and deletion.

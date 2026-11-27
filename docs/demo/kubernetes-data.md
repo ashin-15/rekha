@@ -4,7 +4,7 @@ Use this five-file corpus to show how Rekha turns operational documents into cit
 
 ## Upload the data
 
-Follow the [live demo setup](README.md#start-the-live-demo) to start PostgreSQL, the API, the worker, and the live workbench. Skip the P05 seed for this walkthrough. Connect with the Engineering credential and upload each file from **Sources** as Markdown. Wait for **Import complete** after each upload.
+Follow the [live demo setup](README.md#start-the-live-demo) to start PostgreSQL, the API, the worker, and the live workbench. Skip the P05 seed for this walkthrough. Connect with the Engineering credential and upload each file from **Knowledge Hub** as Markdown. Wait for **Import complete** after each upload.
 
 | Upload | Source key | Evidence |
 | --- | --- | --- |
@@ -18,10 +18,10 @@ The Kubernetes documentation is published under [CC BY 4.0](https://creativecomm
 
 ## Walk through the evidence
 
-1. In **Query**, ask “What does CoreDNS watch?” Open the citation and show the passage about watching Service objects through the Kubernetes API. Ask “Who owns Production Etcd?” to show the fictional team, Platform Operations.
-2. In **Trace impact**, select `Production Etcd`. Enter `Schedule etcd maintenance.` as the proposed change. Choose **Production**, the current UTC time after indexing, and **3** hops. The direct dependent is `Production Kubernetes API Server`. The indirect dependents are `Production CoreDNS` and `Production Report Worker`, in that order. Open a dependency citation and an owner citation.
-3. In **Findings**, filter to conflicts. Compare the 15-minute policy and the 30-minute runbook. Record a review with the reason `Confirm the approved refresh interval with Platform Operations.` Refresh the findings to see the persisted review.
-4. In **Query**, ask “What is Northstar's annual infrastructure budget?” The corpus has no evidence for an answer, so Rekha abstains.
+1. In **Ask Rekha**, choose **Ask a question** and ask “What does CoreDNS watch?” Open the citation and show the passage about watching Service objects through the Kubernetes API. Ask “Who owns Production Etcd?” to show the fictional team, Platform Operations.
+2. In **Impact Studio**, select `Production Etcd`. Enter `Schedule etcd maintenance.` as the proposed change. Choose **Production**, the current UTC time after indexing, and **3** hops. The direct dependent is `Production Kubernetes API Server`. The indirect dependents are `Production CoreDNS` and `Production Report Worker`, in that order. Open a dependency citation and an owner citation.
+3. In **Knowledge Health**, filter to conflicts. Compare the 15-minute policy and the 30-minute runbook. Record a review with the reason `Confirm the approved refresh interval with Platform Operations.` Refresh the findings to see the persisted review.
+4. In **Ask Rekha**, choose **Ask a question** and ask “What is Northstar's annual infrastructure budget?” The corpus has no evidence for an answer, so Rekha abstains.
 
 ## Verification
 

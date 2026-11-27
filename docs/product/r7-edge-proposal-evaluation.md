@@ -110,4 +110,4 @@ Human review duration, precision beyond this development sample, and
 performance at production scale remain unmeasured.
 
 [Reproduction commands](../../tests/e2e/README.md#r7-reviewed-edge-proposal-browser-acceptance) ·
-[R8 targets and corpus procedure](feature-prompts/R8.md)
+[R8 qualification targets](r8-ranking-evaluation.md#qualification-targets)

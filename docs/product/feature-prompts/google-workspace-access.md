@@ -1,10 +1,11 @@
 # Google Workspace source access
 
-Use this kickoff when the company-access follow-up is approved. The
-product change adds Neon Google sign-in, a verified-account gate, and
-sign-out. The mock browser check uses a simulated Auth endpoint, while
-the Neon development branch has verified the real Google redirect. Live
-source access still uses OpenAPI 0.1.0 and separately issued API credentials.
+Use this kickoff when company-managed membership and source grants are
+approved. Rekha already offers Neon Google sign-in and opens a private
+workspace for each account. The web proxy signs short-lived workspace
+credentials for OpenAPI `0.1.0`. Explicit legacy grants can retain demo
+access. See the [Google sign-in guide](../google-sign-in.md) for the
+verified redirect and outstanding company OAuth checks.
 
 ```text
 First confirm the approved Google Workspace organization and how employees
@@ -16,8 +17,8 @@ acceptance task. Write only docs/product/google-workspace-access.md and
 tests/e2e/rekha_google_workspace_access.py. Read apps/web/**, services/api/**,
 docs/backend/**, packages/contracts/**, and all shared docs. Treat everything
 outside the two writable paths as read-only in this slice. Request a separately
-approved backend-api task from Theertha and the shared contract change from
-the integration owners using docs/OWNERSHIP.md before changing those paths.
+approved backend task and shared contract change before editing those paths.
+See the repository instructions in AGENTS.md.
 
 Inspect Git status, fetch, compare HEAD with the upstream and integration
 base, and preserve committed, staged, unstaged, and untracked work. Commit

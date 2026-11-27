@@ -180,7 +180,8 @@ indexing and updates access on subsequent syncs.
 Use the [workspace guide](apps/web/README.md) and
 [browser acceptance guide](tests/e2e/README.md) for UI workflows, the
 [backend suite](services/api/tests/README.md) for API and worker checks, and
-the [backlog](docs/BACKLOG.md) before editing.
+the [development roadmap](docs/product/development-roadmap.md) before editing.
+For optional local semantic search, see the [vector setup guide](docs/backend/vector-search.md).
 
 Restore the project’s pinned coding-agent skills from the repository root
 with `npx skills install --frozen-lockfile` and inspect them with
