@@ -1,15 +1,16 @@
-# TODO: Improve Rekha’s change-impact workflow
+# Competitor research and delivered change-impact improvements
 
-- **Status:** Planned, November 22, 2026
+R1, R4, R5, and R7 delivered the changes below. R8 and R9 followed in
+[Milestone 4](development-roadmap.md#milestone-4---qualify-model-assistance).
 - **First owner:** Ashin, `ashin-product`
 - **Current API contract:** OpenAPI `0.1.0`
-- **Related work:** [Glean-inspired search TODO](glean-inspired-search-todo.md)
+- **Related work:** [Glean search research](glean-inspired-search-todo.md)
 
 ## Product study
 
 | Product | Method supported by the evidence | Application to Rekha |
 | --- | --- | --- |
-| Atlassian Rovo | Teamwork Graph maps provider records to typed objects and distinguishes canonical, activity, and inferred relationships. Rovo Search and Chat expose a subset of the graph’s object types. Synced, live, and Smart Link connectors have distinct access models. [Object types](https://developer.atlassian.com/platform/teamwork-graph/object-types/) · [Relationships](https://developer.atlassian.com/platform/teamwork-graph/relationships/) · [Connectors](https://support.atlassian.com/organization-administration/docs/manage-rovo-connectors/) | Associate change tickets, decisions, and runbook passages with canonical entities. Keep contextual associations separate from operational dependency edges. Reuse the connector work in the Glean TODO. |
+| Atlassian Rovo | Teamwork Graph maps provider records to typed objects and distinguishes canonical, activity, and inferred relationships. Rovo Search and Chat expose a subset of the graph’s object types. Synced, live, and Smart Link connectors have distinct access models. [Object types](https://developer.atlassian.com/platform/teamwork-graph/object-types/) · [Relationships](https://developer.atlassian.com/platform/teamwork-graph/relationships/) · [Connectors](https://support.atlassian.com/organization-administration/docs/manage-rovo-connectors/) | Associate change tickets, decisions, and runbook passages with canonical entities. Keep contextual associations separate from operational dependency edges. Reuse the connector work in the Glean research. |
 | ServiceNow | Its Australia-release Now Assist documentation describes resolving a configuration item and change description, building dependency topology with three-phase breadth-first search, then using an LLM to assess likely impact per item. The result includes reasons and links to affected records. [Impact analysis workflow](https://www.servicenow.com/docs/r/servicenow-platform/now-assist-for-configuration-management-database-cmdb/na-cmdb-skill-impact-analysis-use.html) | Start with an affected-system summary and link every possible impact to its paths and cited evidence. Retain Rekha’s bounded traversal as the authority for path membership. |
 | Ardoq | Its documented Dependency Map starts from a context component, follows incoming or outgoing references across multiple degrees, and groups results. The cited guide describes the legacy view. [Dependency Map](https://help.ardoq.com/en/articles/44007-dependency-map) | Organize the existing impact map by distance and affected system. Keep the root, environment, effective time, and any cutoff visible. |
 | Backstage | The catalog validates typed descriptors, resolves entity references, and emits paired relationships for ownership, dependencies, and API providers and consumers. [Descriptor format](https://backstage.io/docs/features/software-catalog/descriptor-format/) · [Pinned catalog processor](https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/plugins/catalog-backend/src/processors/BuiltinKindsEntityProcessor.ts#L105-L195) | Pilot versioned catalog snapshots for explicit ownership and dependencies. Preserve the descriptor field and original source location behind each edge. |
@@ -26,7 +27,7 @@ Rekha already has bounded breadth-first impact traversal over accepted, authoriz
 - [x] Show the visible documented owners and their existing citations. Use **No documented owner in this view** when the response has no owner for an entity. Let users focus an affected system from the list or map to reveal its existing paths and per-hop citations. Provide a clear-selection action.
 - [x] Keep the proposed change, environment, effective time, and cutoff beside the summary. Refer to possible impacts within the returned results. Keep the empty state scoped to the visible corpus. Build the summary from the existing `POST /v1/impact-analyses` response. Fetch the exact passage through the evidence route when a system is selected.
 - [x] Extend `p07b_impact.py` with a synthetic converging-path case and a case with both a direct and indirect route to the same entity. Verify a single row per ID, alternate routes, shortest-hop labeling, correct owner links, keyboard operation, focus return, and the narrow viewport. Re-run the existing live impact cases and confirm that Support sees only authorized system names, counts, owners, and citations. Cover empty and truncated results. [Browser acceptance guide](../../tests/e2e/README.md#p07b-impact-analysis)
-- [x] Run the upstream check, web typecheck and production build, then the mock and live impact journeys. Record outcomes and prepare the next product kickoff, [R2](feature-prompts/R2.md).
+- [x] Run the upstream check, web typecheck and production build, then the mock and live impact journeys. Record outcomes in the [Milestone 1 closeout](development-roadmap.md#milestone-1-closeout).
 
 ## 2. Import declared dependencies and link related work
 
@@ -34,14 +35,14 @@ Rekha already has bounded breadth-first impact traversal over accepted, authoriz
 
 - [x] Pilot one synthetic Backstage descriptor bundle through versioned intake. Map explicit `spec.dependsOn` to consumer-to-prerequisite edges and `spec.owner` Group references to ownership. Resolve identities using catalog instance, kind, namespace, name, and separately supplied Rekha environment. Start with Component and API records plus Group ownership references. Preserve source version and the original field location for each assertion.
 - [x] Treat `consumesApis`, `providesApis`, and Rovo-style links to tickets and decisions as typed context until a traversal rule is explicitly agreed. Keep unresolved references out of impact. For related work, expose only links backed by current visible evidence and a canonical entity ID. Check that ticket assignments and shared owners cannot create dependency paths.
-- [x] Test repeat import, unresolved references, duplicate names across namespaces or environments, conflicting ownership, and replacement or deletion of a descriptor. Verify that access grants govern the imported records and their citations. Validate shared contract examples before updating web consumers. [Shared change procedure](../OWNERSHIP.md#shared-change-procedure)
+- [x] Test repeat import, unresolved references, duplicate names across namespaces or environments, conflicting ownership, and replacement or deletion of a descriptor. Verify that access grants govern the imported records and their citations. Validate shared contract examples before updating web consumers. [Repository instructions](../../AGENTS.md)
 
 ## 3. Qualify model-proposed graph edges
 
 - [x] Run the disabled-by-default local extractor alongside the deterministic grammar. Bind directed typed proposals to exact evidence and current workspace scope, then require review before impact or graph-assisted retrieval.
 - [x] Verify separate decisions for two supports, surviving evidence after source replacement, permission-scoped visibility, and removal of the last visible path. Backend tests cover worker retry and interruption.
 - [x] Compare the candidate and deterministic grammar on the frozen six-source sample. The candidate recovered one of two labeled new edges. The browser exercised two scripted acceptances and one rejection. [R7 evaluation](r7-edge-proposal-evaluation.md)
-- [ ] Qualify a ranking candidate before evaluating model-assisted change briefs. [R8 targets](feature-prompts/R8.md)
+- [x] Qualify the focused lexical ranking candidate and verify the read-only cited change brief. [R8 evaluation](r8-ranking-evaluation.md) · [R9 release decision](development-roadmap.md#r9-release-decision)
 
 ## Evidence and limits
 

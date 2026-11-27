@@ -1,4 +1,8 @@
-# Roadmap for November 19 to December 13, 2026
+# Hackathon roadmap and verification gates
+
+This document records the original November 19 to December 13, 2026 plan.
+See the [development roadmap](product/development-roadmap.md) for subsequent
+milestones and the [workspace guide](../apps/web/README.md) for current setup.
 
 Dates are internal targets in India local time. Confirm the organizer's
 deadline and format separately. Plan assumes four focused hours per person
@@ -32,7 +36,7 @@ and rollback. Existing clients can continue to use their current endpoints.
 See the [workspace guide](../apps/web/README.md) and
 [browser acceptance journeys](../tests/e2e/README.md) for local verification.
 
-## Schedule
+## Original schedule
 
 | Date | Ashin | Theertha | Integration exit |
 | --- | --- | --- | --- |

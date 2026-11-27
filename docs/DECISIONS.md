@@ -1,4 +1,7 @@
-# Decisions and open questions
+# Original project decisions
+
+This record covers setup and the P01 contract freeze. See the current
+[architecture guide](ARCHITECTURE.md) for later implementation decisions.
 
 | Decision | Reason |
 | --- | --- |
@@ -35,7 +38,7 @@ require a consumer migration plan.
 | Findings and reviews | Conflict candidates compare two active claims with matching subject, property and environment and overlapping validity intervals. Date intervals include the start and exclude the end, with null for an open bound. Freshness reports a named rule and visible active evidence. Supersession findings cite the active replacement. Proposed edge review uses an `edge_review` issue. Accepting it enables traversal while evidence remains active. Rejecting it excludes the edge. A review records a server-derived reviewer ID, decision, reason and UTC timestamp. |
 | Errors and pages | Return `code`, `message`, `request_id` and `details` for errors. Details contain safe field names and generic messages. Paginate entity and issue lists with an opaque cursor bound to the session, equivalent filters and current grants. Request timestamps use UTC with a `Z` suffix. |
 
-## Open implementation questions
+## Questions recorded at setup
 
 - Confirm provider/model IDs, token and spend caps, and the deployment
   PostgreSQL version and pgvector plan. Local PostgreSQL startup,

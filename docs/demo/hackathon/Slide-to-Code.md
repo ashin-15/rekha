@@ -1,6 +1,6 @@
 # Slide-to-code traceability
 
-The deck uses OpenAPI `0.1.0` and source snapshot `aa62c63`. Speaker notes are embedded on every slide. The suggested delivery times total about 6 minutes 34 seconds.
+This historical traceability record uses OpenAPI `0.1.0` and source snapshot `aa62c63`. Speaker notes are embedded on every slide. The suggested delivery times total about 6 minutes 34 seconds.
 
 | Slide | Claim or visual | Source of truth |
 | --- | --- | --- |
@@ -19,11 +19,10 @@ The deck uses OpenAPI `0.1.0` and source snapshot `aa62c63`. Speaker notes are e
 
 ## Rekha presentation
 
-[Rekha-Hackathon.pptx](Rekha-Hackathon.pptx) follows the sign-in team from
-its plan to retire an old token through the change review in seven slides.
-It uses the same OpenAPI `0.1.0` baseline and sample scenario, and follows
-the [PDF layout reference](../../../reference.pdf) and
-[Rekha design guidelines](../../../DESIGN.md).
+An earlier seven-slide cut followed the sign-in team from its plan to
+retire an old token through the change review. It used the same OpenAPI
+`0.1.0` baseline and sample scenario. The slide mapping below records
+that cut.
 
 | Rekha slide | Visual or story beat | Original slide sources above |
 | --- | --- | --- |

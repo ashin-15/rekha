@@ -1,9 +1,11 @@
 # Architecture
 
 Next.js and TypeScript render source intake, search, cited answers, evidence,
-and impact paths. The browser sends its demo session credential to a
-same-origin route that forwards allowlisted operations to FastAPI. The API
-maps the credential to a server-defined principal and checks source grants.
+and impact paths. The browser requests a same-origin route that forwards
+allowlisted operations to FastAPI. For a Neon account, the web server signs
+a short-lived credential for that account's workspace. The synthetic demo
+uses preissued persona credentials. FastAPI resolves the principal and
+workspace and checks source grants.
 
 FastAPI and Pydantic handle authorization and domain logic. A separate
 Python worker claims leased ingestion jobs from PostgreSQL. PostgreSQL
@@ -18,7 +20,9 @@ assertions. Raw bytes live in a private, content-addressed directory. The
    preserves exact line and character locations, renews job leases, bounds
    retries, and activates an indexed version atomically.
 2. Retrieval filters for active, authorized evidence before scoring with
-   PostgreSQL full-text and trigram search. The local extractive answerer
+   PostgreSQL full-text and trigram search. With optional pgvector and local
+   MiniLM, search can fuse lexical, vector, and authorized graph rankings.
+   The default extractive answerer
    cites allowed evidence and abstains when support is insufficient.
    [Retrieval behavior and limits](../services/api/retrieval.md)
 3. The graph extractor uses a deterministic grammar to create typed
@@ -35,27 +39,31 @@ assertions. Raw bytes live in a private, content-addressed directory. The
 
 The [approved contract](../packages/contracts/openapi.yaml) defines the
 operations below. The [versioned examples](../packages/contracts/README.md)
-describe their expected payloads. The [roadmap](ROADMAP.md) tracks remaining
+describe their expected payloads. The [product roadmap](product/development-roadmap.md) records milestone
 verification.
 
 | Operation | Status on main |
 | --- | --- |
-| `POST /v1/ingestions` | Implemented. Validates Markdown/text uploads and ticket/message JSON exports. |
+| `POST /v1/ingestions` | Implemented. Validates Markdown/text uploads plus ticket/message JSON exports and Backstage snapshots. |
 | `GET /v1/jobs/{id}` | Implemented. Returns ingestion state, counts, and safe row errors. |
 | `POST /v1/search` | Implemented. Returns ranked snippets with versioned citations. |
 | `POST /v1/questions` | Implemented. Returns cited extractive answers or scoped abstentions. |
 | `GET /v1/entities` | Implemented. Searches visible entities and aliases. |
-| `GET /v1/entities/{id}/graph` | Implemented in the API. Returns a bounded neighborhood with supporting evidence. |
+| `GET /v1/entities/{id}/graph` | Implemented. Returns a bounded neighborhood with supporting evidence. |
 | `POST /v1/impact-analyses` | Implemented in the API and web workspace. Returns possible impact paths and limits. |
 | `GET /v1/evidence/{id}` | Implemented. Returns an authorized exact-version passage and location. |
-| `GET /v1/issues` | Planned for P08a. Returns scoped conflict and freshness findings. |
-| `POST /v1/issues/{id}/reviews` | Planned for P08a. Records a human review decision. |
-| `DELETE /v1/documents/{id}` | Planned. Tombstones the document and schedules physical cleanup. |
+| `GET /v1/issues` | Implemented. Returns scoped conflicts, freshness findings, ownership gaps, and edge proposals. |
+| `POST /v1/issues/{id}/reviews` | Implemented. Records a human review decision. |
+| `DELETE /v1/documents/{id}` | Implemented. Tombstones the document and schedules physical cleanup. |
 
 Active-version and grant checks govern citation and graph visibility.
 The contract uses opaque IDs, UTC timestamps, and safe errors shaped as
 `{code, message, request_id, details}`.
 
-Provider-backed generation and vector retrieval remain design options.
-See [decisions](DECISIONS.md) for open choices and the
-[architecture research](research/03-architecture.md) for the original proposal.
+The contract also includes workspace summaries, saved conversations,
+document inventory, related work, and WebDAV management. See the
+[OpenAPI specification](../packages/contracts/openapi.yaml) for operation details.
+
+[Vector setup](backend/vector-search.md) ·
+[Vector verification](backend/vector-search-verification.md) ·
+[Original architecture research](research/03-architecture.md)
