@@ -13,6 +13,9 @@
 
 ### Added
 
+- Verified each synthetic company sample independently and made the browser
+  check require an explicit dataset selection.
+
 - Documented separate synthetic sample datasets and manual upload steps for
   application testing.
 

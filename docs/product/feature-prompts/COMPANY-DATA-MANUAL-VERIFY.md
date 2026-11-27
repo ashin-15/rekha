@@ -1,5 +1,9 @@
 # COMPANY-DATA-MANUAL-VERIFY — separate sample verification
 
+Status: completed. The two separate fresh-workspace browser runs passed;
+see `fixtures/company-data/VERIFICATION.md`. Source provenance and broader
+relationship review remain open; no subsequent feature is agreed yet.
+
 Lane: `ashin-product`; inspect Git status, preserve existing changes, and run
 the required upstream check. Commit or push only when explicitly instructed.
 Writable: `fixtures/**`, `tests/e2e/**`, `apps/web/**`, `docs/product/**`,

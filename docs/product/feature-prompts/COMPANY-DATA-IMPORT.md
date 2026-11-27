@@ -23,7 +23,8 @@ inventory. Do not assert a causal dependency from that link.
 The original mixed layout's live import, source counts, two searches and
 citations were checked; see `fixtures/company-data/VERIFICATION.md` for the
 historical result and limitations. Separate upload folders are now prepared.
-The immediate next task is [COMPANY-DATA-MANUAL-VERIFY](COMPANY-DATA-MANUAL-VERIFY.md).
+The separate-layout browser task [COMPANY-DATA-MANUAL-VERIFY](COMPANY-DATA-MANUAL-VERIFY.md)
+also passed with a fresh workspace per dataset.
 Remaining work: verify source provenance and linked scenarios, finish selection
 review, and test a supported impact or related-work path only when source
 evidence supports it. Report unresolved
