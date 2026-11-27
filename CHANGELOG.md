@@ -13,6 +13,9 @@
 
 ### Added
 
+- Separated the synthetic company datasets into clearly named upload files,
+  preserving source provenance for 135 records.
+
 - Prepared an attributed synthetic company test dataset spanning nine
   EnterpriseRAG source types and 32 Solstice tables.
 
