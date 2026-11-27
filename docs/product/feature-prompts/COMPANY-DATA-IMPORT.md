@@ -20,8 +20,10 @@ accepted its files locally; source relationships remain incompletely reviewed.
 `INC001` has a timestamp inconsistency described in the
 inventory. Do not assert a causal dependency from that link.
 
-The live import, source counts, two searches and citations have been checked;
-see `fixtures/company-data/VERIFICATION.md` for commands and limitations.
+The original mixed layout's live import, source counts, two searches and
+citations were checked; see `fixtures/company-data/VERIFICATION.md` for the
+historical result and limitations. Separate upload folders are now prepared.
+The immediate next task is [COMPANY-DATA-MANUAL-VERIFY](COMPANY-DATA-MANUAL-VERIFY.md).
 Remaining work: verify source provenance and linked scenarios, finish selection
 review, and test a supported impact or related-work path only when source
 evidence supports it. Report unresolved

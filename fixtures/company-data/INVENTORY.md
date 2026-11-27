@@ -63,9 +63,9 @@ of each of the 32 pinned tables, recording identifiers and canonical row
 hashes. These rows provide an initial coverage audit, not a reviewed graph or
 an assertion that their links resolve within the candidate set. The
 [manifest](manifest.json) maps 135 prepared sources to originals, including
-eight additional Solstice rows selected to improve the `INC001` incident chain. The files in
-`upload/` are derived from those candidates, with tickets and messages grouped
-into a JSON export and other records kept as individual text documents.
+eight additional Solstice rows selected to improve the `INC001` incident chain.
+The `enterprise-rag/` and `solstice/` sample folders each contain their own
+ticket and message export and individual text documents.
 
 ## Outstanding work
 

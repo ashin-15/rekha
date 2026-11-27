@@ -13,6 +13,9 @@
 
 ### Added
 
+- Documented separate synthetic sample datasets and manual upload steps for
+  application testing.
+
 - Separated the synthetic company datasets into clearly named upload files,
   preserving source provenance for 135 records.
 

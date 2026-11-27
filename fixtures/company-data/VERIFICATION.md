@@ -1,6 +1,6 @@
 # Company data live verification
 
-On 2026-11-27, branch commit `91dd3d1` was checked with OpenAPI `0.1.0`,
+Historical result: on 2026-11-27, branch commit `91dd3d1` was checked with OpenAPI `0.1.0`,
 PostgreSQL 18.7, a disposable database and source directory, the local API and
 worker, and a production webpack build of the live web app. Semantic retrieval
 was disabled. The two datasets were uploaded into the same disposable test
@@ -17,24 +17,11 @@ and `INC001 DEP001 A001` returned the intended EnterpriseRAG and Solstice
 records respectively; both exact-version citation dialogs opened with source
 text. This is a smoke check, not a retrieval quality evaluation.
 
-## Repeat the browser check
-
-Use the disposable live database, API, worker, and demo-credential web setup
-in [browser acceptance](../../tests/e2e/README.md#live-g1), with semantic
-retrieval disabled. Build the web app and start it in live mode. Set the
-synthetic Engineering credential in the runner environment and run:
-
-```sh
-uv run --isolated --no-project --with playwright==1.65.2 \
-  python tests/e2e/company_data_import.py --base http://127.0.0.1:3152
-```
-
-The runner uploads batches of ten and fails if any file does not report the
-manifest's source count, or either citation cannot be opened. It prints each
-file's status; save its output for the run record. The verification used the
-same command with `--base http://127.0.0.1:13152`. `npm run build -- --webpack`
-passed; the default Turbopack build failed because its build process could not
-bind a local port in this environment.
+The earlier browser runner imported both datasets and applies to the former
+mixed layout only. Separate-dataset browser verification is the next task;
+do not use that runner on the current layout until it is updated. The earlier
+`npm run build -- --webpack` passed; the default Turbopack build failed because
+its build process could not bind a local port in that environment.
 
 ## Reviewed references and limits
 

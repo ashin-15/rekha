@@ -1,7 +1,26 @@
-# Preliminary synthetic company data
+# Sample datasets for testing the application
 
-The `upload/` directory contains 108 files representing 135 synthetic source
-records. The [manifest](manifest.json) records original locations, hashes,
+These synthetic samples are for testing the application. Choose **one** of
+the following separate fictional companies:
+
+- [EnterpriseRAG sample](enterprise-rag/): 43 upload files, 63 source records.
+- [Solstice sample](solstice/): 66 upload files, 72 source records.
+
+The files are included in the project checkout. To test an import, start the
+live app with a disposable workspace using the [live setup](../../tests/e2e/README.md#live-g1).
+In **Knowledge Hub**, use the source file picker to select the files inside
+one folder (select multiple files or use Ctrl+A), then choose **Import
+sources**. Wait for every file to finish indexing. Nothing is imported when
+the application starts. Use a separate disposable workspace for the other
+dataset so the fictional companies remain separate.
+
+The web app suggests source keys from text filenames. To reuse the original
+stable keys when replacing sources imported under the previous layout, look
+up each file's `source_key` in the [manifest](manifest.json) and enter it in
+the corresponding source key field before import. The JSON exports already
+contain their original keys.
+
+The [manifest](manifest.json) records original locations, hashes,
 source types and stable keys. These are preliminary candidates, not a verified
 enterprise dependency graph; see [the inventory](INVENTORY.md) for selection
 limits and the incident timestamp inconsistency.

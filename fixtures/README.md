@@ -2,8 +2,8 @@
 
 - [Markdown smoke fixtures](#markdown-smoke-fixtures) provide four files for
   manual upload, search, citation, and replacement checks.
-- [Company test data](company-data/README.md) provides preliminary attributed
-  sources from two synthetic company datasets; live verification remains open.
+- [Company test data](company-data/README.md) provides two separate synthetic
+  sample datasets for manual application testing.
 - [Kubernetes change demo](../docs/demo/kubernetes-data.md) provides five
   uploadable documents with attributed public facts and fictional policies.
 - [P02a source passages](p02a/) provide the starting Auth migration story.
