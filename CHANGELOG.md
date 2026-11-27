@@ -14,8 +14,11 @@
 ### Added
 
 - Prepared an attributed synthetic company test dataset spanning nine
-  EnterpriseRAG source types and 32 Solstice tables. Relationship review and
-  live import verification remain open.
+  EnterpriseRAG source types and 32 Solstice tables.
+
+- COMPANY-DATA-IMPORT: verified all 108 prepared files through live Knowledge
+  Hub import and opened representative citations from both datasets; broader
+  provenance and relationship review remains open.
 
 - Added word and exact-phrase highlighting for search passages, with
   highlighting updated without another search.

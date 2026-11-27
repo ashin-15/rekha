@@ -19,5 +19,6 @@ exports; the original field names and values are retained, with trailing
 whitespace in text files normalized. Source IDs remain
 dataset-specific and the companies must not be treated as one organization.
 
-The live import workflow and its results will be documented in the next task.
-The current preparation has not been verified through the live application.
+The [verification record](VERIFICATION.md) documents the live batch import,
+two searches and citations, repeatable browser command, and remaining review
+limits. The selected relationships are not a verified dependency graph.

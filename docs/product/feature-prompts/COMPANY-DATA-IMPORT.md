@@ -16,15 +16,15 @@ pushed. Read `fixtures/company-data/README.md`, `INVENTORY.md` and
 `manifest.json`; review `apps/web/README.md` and `tests/e2e/README.md` for
 current live setup. The prepared set contains 135 candidate sources from nine
 EnterpriseRAG source types and 32 Solstice tables. The API intake parser
-accepted its files locally; source relationships and live indexing have not
-been verified. `INC001` has a timestamp inconsistency described in the
+accepted its files locally; source relationships remain incompletely reviewed.
+`INC001` has a timestamp inconsistency described in the
 inventory. Do not assert a causal dependency from that link.
 
+The live import, source counts, two searches and citations have been checked;
+see `fixtures/company-data/VERIFICATION.md` for commands and limitations.
 Remaining work: verify source provenance and linked scenarios, finish selection
-review, import the files through Knowledge Hub in a disposable live workspace,
-record job and source outcomes, and document a repeatable batch workflow. Test
-representative searches and citations in both datasets and a supported impact
-or related-work path only when source evidence supports it. Report unresolved
+review, and test a supported impact or related-work path only when source
+evidence supports it. Report unresolved
 links, failed rows, limitations and any cross-scope requests; do not present
 unverified relationships as graph ground truth. Update the applicable product
 and fixture guides and status records in the lane. Provide or refresh the next

@@ -1,7 +1,7 @@
 # Company test data inventory
 
-Status: **preliminary upload files prepared; relationship review and live
-import verification remain open**. The two
+Status: **live import and representative citations verified; broader
+relationship and provenance review remain open**. The two
 datasets describe separate fictional companies and must not be joined as if
 their entities were the same. This inventory is preparation for the approved
 100–200-record collection, not a claim that either dataset is fully covered.
@@ -69,7 +69,7 @@ into a JSON export and other records kept as individual text documents.
 
 ## Outstanding work
 
-Review and revise the candidates for linked scenarios, record their evidence
-and unresolved references, and verify the prepared set in a live workspace.
-No dependency has yet been verified end to end through the application. The
-candidate inventory was committed and pushed before preparation began.
+Continue the provenance and relationship review described in the
+[verification record](VERIFICATION.md). No dependency has yet been verified
+end to end through the application. The candidate inventory was committed
+and pushed before preparation began.
