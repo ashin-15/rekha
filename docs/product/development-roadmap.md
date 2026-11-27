@@ -3,7 +3,7 @@
 Ashin owns and approves all work in this roadmap. Each task uses the product,
 backend, or integration lane for the paths it changes. The order below is
 proposed. Delivery is gated by verification.
-[File ownership](../OWNERSHIP.md)
+[Repository instructions](../../AGENTS.md)
 
 ## Starting point
 
@@ -50,8 +50,7 @@ Both modes used `next start` from the same build. The live runs used the
 extractive API and a separate indexing worker with disposable PostgreSQL
 18.7, seeded through the API with 56 synthetic source versions and 38
 Support grants. The expanded R1 assertions reran against the same build.
-[Browser commands](../../tests/e2e/README.md) ·
-[R3 product handoff](feature-prompts/R3.md)
+[Browser commands](../../tests/e2e/README.md)
 
 [Impact checklist](competitor-inspired-impact-todo.md#1-summarize-affected-systems-from-the-existing-impact-response) ·
 [Search checklist](glean-inspired-search-todo.md#1-connect-abstained-answers-to-source-search)
@@ -92,7 +91,6 @@ development cases. [Browser setup](../../tests/e2e/README.md)
 
 For each contract change, Ashin approves the exact shared paths, compatibility
 plan, and examples before backend and web work proceed in their own lanes.
-[R3 product kickoff](feature-prompts/R3.md) ·
 [Source filter checklist](glean-inspired-search-todo.md#2-add-server-side-source-filtering) ·
 [Catalog and related-work checklist](competitor-inspired-impact-todo.md#2-import-declared-dependencies-and-link-related-work)
 
@@ -130,7 +128,7 @@ migration 008, a separate worker, and the production web build passed the
 live checks for masked roots, grant revocation, stale pagination recovery,
 source replacement, and deletion. All 61 contract examples passed.
 [Browser verification](../../tests/e2e/README.md#r5-related-work-browser-acceptance) ·
-[R6 connector kickoff](feature-prompts/R6.md)
+[WebDAV setup](../backend/r6-connector-pilot.md)
 
 ## Milestone 3 - Synchronize one source
 
@@ -177,7 +175,7 @@ three synthetic files and two mapped persona grants.
 | R8 **Qualify ranking changes** | `backend-api` for candidates and `ashin-product` for evaluation | Compare the current baseline and candidate on matched questions, corpus, and context budgets. Measure retrieval relevance, factual support, abstention, latency, and provider-reported tokens for model-backed calls. Set acceptance targets before tuning and reserve holdout cases for final evaluation. Confirm zero permission regressions and exact citation resolution. |
 | R9 **Cited change brief** | `ashin-product` for the workflow, with scoped backend or integration tasks if needed | After R7 and R8 pass and the source freshness and permission checks are satisfied, pilot a read-only brief for the proposed change. Build it from returned impact paths, visible owners, and open findings. Every factual claim opens its cited evidence. Show missing evidence, disagreement, and truncated coverage in the brief. |
 
-[R7 kickoff](../backend/feature-prompts/R7.md) ·
+[R7 worker setup](../backend/r7-edge-proposals.md) ·
 [Graph extraction checklist](competitor-inspired-impact-todo.md#3-qualify-model-proposed-graph-edges) ·
 [Ranking and brief checklist](glean-inspired-search-todo.md#4-evaluate-ranking-and-workflow-extensions) ·
 [P10 matched comparison](g5-verification.md#matched-model-comparison)
@@ -192,7 +190,7 @@ The evaluation records the initial empty result, model tokens, worker time,
 and scripted review counts. R8 targets and holdout handling are specified
 before ranking tuning.
 [Edge proposal evaluation](r7-edge-proposal-evaluation.md) ·
-[R8 kickoff](feature-prompts/R8.md)
+[R8 ranking evaluation](r8-ranking-evaluation.md)
 
 ### R8 ranking decision
 
@@ -239,7 +237,7 @@ Run the same script with `mock` against a mock server and substitute
 Use fresh disposable seeds for tests that import or review sources.
 [Live seed instructions](../demo/README.md#start-the-live-demo)
 
-**Milestone 4 is deployed.** Release `m4-8c438e8a` went live on EC2 on
+**Milestone 4 deployment record.** Release `m4-8c438e8a` went live on EC2 on
 2026-11-23 with R8 focused lexical search enabled and the R9 cited brief
 available. The production smoke checks covered service health, both persona
 sessions, an exact active citation, and masked restricted evidence.

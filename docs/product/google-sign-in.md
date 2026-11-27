@@ -53,8 +53,8 @@ personal workspace for each Neon account.
   If a company domain is configured, try an account outside it and confirm
   that the workspace and proxy deny access.
 - In live mode, configure the shared server signing secret as described in
-  the [email signup guide](email-sign-in.md). Sign in, open **Sources**,
-  import a synthetic document, and retrieve it under **Query** after indexing.
+  the [email signup guide](email-sign-in.md). Sign in, import a synthetic
+  document in **Knowledge Hub**, then retrieve it in **Ask Rekha** after indexing.
   Confirm a second account cannot read the first account's sources.
 - Select **Sign out**, revisit `/`, and repeat the signed-out API check.
 

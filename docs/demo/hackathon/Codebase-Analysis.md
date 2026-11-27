@@ -1,6 +1,6 @@
 # Aignite codebase analysis
 
-Baseline `aa62c633d78dd4824a6db179ec11bdea72dbc37a` on `main`, aligned with the fetched `origin/main`. Contract `0.1.0`. This report and deck are product-lane deliverables under `docs/demo/hackathon/`.
+Historical hackathon review of revision `aa62c633d78dd4824a6db179ec11bdea72dbc37a` under OpenAPI `0.1.0`. For current behavior and setup, see the [workspace guide](../../../apps/web/README.md).
 
 Aignite is an evidence-backed change investigation workspace. An operator can import sources, ask a question, inspect a cited passage, trace downstream dependencies and documented owners, and review conflicts. The presentation follows a legacy-token retirement scenario from the synthetic corpus in [the demo runbook](../README.md).
 

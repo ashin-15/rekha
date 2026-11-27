@@ -11,7 +11,9 @@ otherwise it retains lexical search.
 
 The backend implements OpenAPI 0.1.0 intake, job polling, managed document
 deletion, search, cited answers, evidence lookup, entity search, graph
-inspection, impact analysis, and findings/reviews through P09a. Start the API
+inspection, impact analysis, and findings and reviews. It also serves workspace
+summaries, saved conversations, document inventory, and WebDAV administration.
+Start the API
 and worker from `services/api` with Python 3.12 or newer, uv, and PostgreSQL with the
 `pg_trgm` extension available in `public`. The migration role can install
 it if granted permission. Keep database files and uploads outside Git.
@@ -21,7 +23,7 @@ variables. Use an absolute storage path to share uploads across working
 directories. See [environment settings](../../services/api/.env.example)
 and [migration instructions](../../services/api/migrations/README.md).
 
-Set distinct opaque `AIGNITE_ENGINEERING_CREDENTIAL` and
+For the synthetic demo, set distinct opaque `AIGNITE_ENGINEERING_CREDENTIAL` and
 `AIGNITE_SUPPORT_CREDENTIAL` values in the API environment. An unset
 credential disables that persona. The API determines the principal and
 workspace from the bearer token. Engineering can ingest. The importer grants
@@ -84,8 +86,8 @@ is required. Keep the API on a private listener.
 
 R4 imports one complete catalog and environment pair as a versioned source
 under OpenAPI `0.1.0`. Apply migration 007 before starting the API and worker.
-Use a disposable database for the pilot until web consumers support
-`catalog_import`. The
+Use a disposable database for the synthetic pilot. The web workspace
+can import snapshots and filter search by `catalog_import`. The
 [contract guide](../../packages/contracts/README.md#r4-synthetic-backstage-catalog-snapshot)
 describes the supported descriptor subset and field locations.
 
@@ -168,7 +170,7 @@ The search starts from authorized, active source versions of the selected
 origin. Full-text, trigram, and vector scoring and graph expansion all use
 that scope before applying their limits. Search rechecks the origin, active
 version, and grant before returning evidence. Citations retain their exact
-version IDs. Deploy the API update before clients send the field.
+version IDs.
 
 For the R3 HTTP conformance checks, run from `services/api` with
 `AIGNITE_TEST_DATABASE_URL` set to a disposable PostgreSQL instance. Provision
@@ -245,8 +247,8 @@ and the analysis describes possible impact from available evidence.
 ## Findings and reviews
 
 `GET /v1/issues` returns currently visible conflict candidates, explicit
-review-date and supersession findings, and proposed graph edges awaiting
-review. Conflict candidates require the same parsed subject, property, and
+review-date and supersession findings, ownership gaps, and proposed graph
+edges awaiting review. Conflict candidates require the same parsed subject, property, and
 environment, different values, and overlapping effective intervals. The
 current claim parser recognizes a small deterministic set of sentence forms
 used by the synthetic corpus; it does not claim to detect arbitrary

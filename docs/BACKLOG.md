@@ -1,4 +1,7 @@
-# Development backlog
+# Prototype backlog
+
+This is the completed P01 to P10 backlog. See the
+[development roadmap](product/development-roadmap.md) for later milestones.
 
 P01–P09b are integrated, including setup tasks P02a and P03a. G2 and G3
 passed on the integrated candidate. P10 is complete and G5 passed for the
@@ -29,11 +32,4 @@ original dependencies and acceptance criteria.
 | P09b | Ashin, `fixtures/**`, `apps/web/**`, `tests/e2e/**` | P02, P05, P09a for live checks | Exercise persona switch and changed/deleted sources. Verify visible metadata, counts and citations reveal zero restricted information. |
 | P10 | Ashin, `fixtures/**`, `tests/e2e/**`, `docs/product/**`, `docs/demo/**` | P02, integrated P05/P07b/P08b/P09b | Record full/holdout denominators, measured latency/tokens, comparison and limits. Verify two clean automated boots and two uninterrupted timed live browser walkthroughs. Route API fixes through separately owned tasks. |
 
-Integrate one small slice daily with one happy-path and one negative check.
-Report what changed, what now works and what blocks the other owner.
-After each completed feature, link a paste-ready kickoff prompt for the next
-actionable task. Prepare or refresh it when queueing that task for an agent.
-Follow the [feature handoff prompt rules](../AGENTS.md#feature-handoff-prompts)
-for where to save it and what to include.
-Use the [shared change procedure](OWNERSHIP.md#shared-change-procedure) when a
-task needs edits outside its listed paths.
+See the [repository instructions](../AGENTS.md) for current task handoffs.

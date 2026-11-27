@@ -75,12 +75,37 @@ For the final reserved comparison, add `--holdout holdout-v2` to both runs and
 use distinct report paths. The runner creates reports with mode 0600. Keep
 reserved reports out of Git and tuning.
 
+## Qualification targets
+
+The following targets were set before R8 tuning. Answer and model metrics
+applied to candidates that changed those paths.
+
+- Primary retrieval target is an improvement of at least one case in exact
+  supporting passage recall@10 on the matched development set, with no loss
+  of case-level recall for queries that already found their expected passage.
+  Record per-case expected and returned evidence IDs and reciprocal rank.
+- Answer grade, when ranking feeds answers, must meet or exceed the matched
+  baseline for correct answer or abstention and cited supporting claim count.
+  Require all displayed citations to resolve to the expected active version
+  and recorded span. Record regressions by case and claim before deciding.
+- Require zero permission breaches, including known-ID probes, revoked and
+  deleted evidence, and hidden-source graph expansions. Run the same
+  Engineering and Support regression cases for both modes.
+- Measure warmed API p50 and p95 across matched repeated requests and report
+  cold runs separately. Require warmed p95 within 10% of baseline unless the
+  release owner approves a written latency trade-off before tuning. Record
+  actual provider-reported input and output token counts per model call, model
+  and version, and invocation counts. Graph-assisted work must keep the
+  matched model and context budget fixed. Report token changes directly.
+- Repeat the paired grading on the sealed holdout once, with the candidate
+  frozen. Block promotion on a security or citation failure or a case-level
+  regression on the sealed split. Keep trial status explicit if a target fails.
+
 ## Scope and grading
 
 The live retrieval evaluator is
 [tests/e2e/r8_ranking.py](../../tests/e2e/r8_ranking.py) and this report.
-[Existing R8 targets](feature-prompts/R8.md#targets-to-freeze-before-tuning)
-still apply. The evaluator submits the original question as a search query
+The evaluator submits the original question as a search query
 with limit ten and the labeled persona. It counts a passage only when the
 returned span contains the exact labeled character range and quote in the
 active, permitted source version. Each hit is reopened through the API and
@@ -125,5 +150,5 @@ Fixture SHA-256 values:
 The historical baseline used the original P02 development split only.
 Use the runner from `0b90aab` if reproducing that earlier result.
 
-[R8 backend scope](../backend/feature-prompts/R8.md) ·
-[R9 handoff](feature-prompts/R9.md)
+[Focused search configuration](../backend/README.md#opt-in-focused-lexical-search) ·
+[R9 release decision](development-roadmap.md#r9-release-decision)
