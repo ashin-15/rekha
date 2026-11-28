@@ -1,0 +1,12 @@
+Synthetic Solstice sample — slack_threads
+
+thread_id: TH001
+channel_id: CH003
+thread_topic: Workflow API latency impacting NorthRiver
+created_by_employee_id: E017
+created_at: 2025-01-08T09:25:00
+linked_task_id: TASK001
+linked_account_id: A001
+linked_incident_id: INC001
+linked_ticket_id: TKT001
+urgency_band: critical

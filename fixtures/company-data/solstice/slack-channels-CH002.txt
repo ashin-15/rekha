@@ -1,0 +1,7 @@
+Synthetic Solstice sample — slack_channels
+
+channel_id: CH002
+channel_name: acct-northriver
+channel_type: account
+owner_team_id: T005
+visibility: private_internal

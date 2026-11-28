@@ -1,0 +1,49 @@
+MinuteForge Labs
+
+Context: MinuteForge builds a low-latency personalization layer used by trading desks and customer-facing assistants. They are extremely cost- and tail-latency sensitive; current infra is a mix of in-house TF serving + cloud endpoints.
+
+Most recent interactions:
+- 2024-11-18: inbound demo request (AE outreach). AE: Samantha R. Intro call booked.
+- 2024-11-22: discovery call (Fireflies ff_2024-11-22_minuteforge_intro). CTO (Anya Patel) "can't tolerate tail >120ms for chat; must hit 95th <150ms across geo." SE present (Ethan) did high-level arch review.
+- 2024-11-26: sent initial perf questionnaire + token-cost model template. Asked for sample traffic histogram (seq len distribution).
+- 2024-11-29: received traffic sample (avg seq 64, 90th 240). Peak baseline 220 rps, expected 350 rps during market open.
+- 2024-12-01: sync w/ infra lead re: on-prem GPU footprint. Customer has 8x A100 equivalents and OpenShift cluster; wants Redwood Private eval + Optimize recommendations.
+
+Use-case & requirements (customer-specified):
+- Workloads: real-time chat for traders (tight latency), reranking for feed personalization (high qps), embedding lookups for fast search.
+- Perf targets: p50 < 40ms, p95 < 150ms (hard), p99 < 300ms (aspirational). Burst capacity to 600 rps for 30m windows.
+- Cost targets: reduce per-million-token bill by 30% vs current cloud; goal: <= $450 / 1M tokens (inclusive of infra ops).
+- Model preferences: prefer open Llama-variants for fine-tuning; willing to evaluate quantized 4-bit variants if quality delta < 1.5% on eval set.
+- Routing/fallback: primary private endpoints (VPC/on-prem), fallback to hosted API in specific regions only; require deterministic routing based on SLO tier.
+- Batching & caching: heavy interest in Redwood Optimize suggestions — automatic batching policies, KV/prefix caching to cut repeated prompt costs. Need guidance: optimal batch windows for seq dist above.
+- Quantization: trial requested for Q4_ggml/4-bit and GPTQ style; want perf vs quality benchmarks.
+- Benchmarking ask: 3-day bench with 3 model variants (fp16 base, 8-bit, 4-bit int8/4bit) across p95/p99 and token-cost. Include continuous-batching enabled/disabled runs.
+- Observability: require per-token cost breakdown, tail-latency traces, audit logs sent to their SIEM for 90 days.
+
+Notes from calls (shorthand):
+- "If cost savings means more headcount for infra, CIO signs off" — Anya P.
+- SE: recommended starting with Redwood Dedicated private control plane, then pilot quantization on non-critical reranking flows.
+- Legal: wants SOC2 + encryption at rest + KMS + SLA 99.9%.
+
+Active POC plan (tentative):
+- Day 1: infra discovery + sample dataset ingestion. confirm network egress, certs, KMS integration.
+- Day 2: perf bench — run 3 model configs under 3 synthetic traffic patterns (steady, diurnal spike, micro-bursts).
+- Day 3: audit & billing report + Optimize suggestions (batching cache tunings, quantization config).
+
+Immediate asks from customer:
+- Exact perf anchor numbers for p95 on similar seq distributions (any Redwood references).
+- Example QB for quantized Llama-variant showing quality delta on their reranking eval set.
+
+Next logistics: SE to provision bench cluster w/ customer ops (Ethan -> ticket RDW-1129). Schedule bench kickoff 2024-12-09.
+
+CRM quick fragments:
+- spending sensitivity: high
+- interested in long-term contract w/ reserved capacity if POC passes
+- decision influencers: CTO (Anya Patel), Head of Trading Systems (Marco Ruiz), Procurement (Lena Vaughn)
+
+Relevant links provided by customer:
+- sample traffic CSV: drive:/minuteforge/samples/traffic_nov.csv
+- rerank eval set (small): drive:/minuteforge/eval/rerank_1000.json
+
+Summary: High-value potential account; tight latency/cost constraints map well to Redwood Optimize + Dedicated/Private offering. Main risk is legal/data residency approvals and p95 tail on on-prem hardware. POC is the critical path.
+Evaluation POC planned. Customer cares about batching/caching/quantization. Target p95 <150ms, cost cut target ~30%. SE and AE coordinated; legal sign-off pending.

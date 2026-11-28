@@ -75,6 +75,10 @@ uv run --isolated --no-project --with playwright==1.65.2 \
 
 ## Live document inventory
 
+For isolated manual sample datasets and a browser check that imports one
+explicitly selected dataset, see the [company sample guide](../../fixtures/company-data/README.md)
+and [verification record](../../fixtures/company-data/VERIFICATION.md#separate-sample-verification).
+
 With a disposable database, API, and indexing worker running, point a live
 workspace with demo credential login enabled at the API. Set the synthetic
 engineering credential in the browser runner's environment, then run:

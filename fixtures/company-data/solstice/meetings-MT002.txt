@@ -1,0 +1,11 @@
+Synthetic Solstice sample — meetings
+
+meeting_id: MT002
+meeting_type: customer_sync
+title: NorthRiver weekly implementation sync
+held_at: 2025-01-16T11:00:00
+owner_employee_id: E020
+linked_project_id: P002
+linked_account_id: A001
+linked_incident_id:
+notes_document_id: DOC001

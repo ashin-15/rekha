@@ -1,0 +1,511 @@
+{
+  "status": "candidate-not-reviewed",
+  "dataset_release": "v1.0.0",
+  "selection": "Seven preliminary topical filename matches per source type; not verified as connected projects. Review the content and links before use.",
+  "records": [
+    {
+      "archive": "confluence_slice_0002.zip",
+      "archive_sha256": "ecb4e395f710f0eef8332b1e27182c00223da847945a010c10078b3e0c693024",
+      "source_type": "confluence",
+      "source_path": "confluence/dsid_0771b119d60346c2903084d9069b6fe3__incident-taxonomy-and-ownership-mapping-kickoff.txt",
+      "document_id": "dsid_0771b119d60346c2903084d9069b6fe3",
+      "sha256": "745533673f21090e00c4840e2321285783b4989b2c92601ca3293b99c9830ffd"
+    },
+    {
+      "archive": "confluence_slice_0002.zip",
+      "archive_sha256": "ecb4e395f710f0eef8332b1e27182c00223da847945a010c10078b3e0c693024",
+      "source_type": "confluence",
+      "source_path": "confluence/dsid_11b4dc5c498c472b9827a245f5a0720e__equitable-onboarding-and-role-access-playbook-2028.txt",
+      "document_id": "dsid_11b4dc5c498c472b9827a245f5a0720e",
+      "sha256": "0bc825f378880230ca1f84b7de6ed4bdb114795ae94f241bc7a6ecfd5f83b6ed"
+    },
+    {
+      "archive": "confluence_slice_0002.zip",
+      "archive_sha256": "ecb4e395f710f0eef8332b1e27182c00223da847945a010c10078b3e0c693024",
+      "source_type": "confluence",
+      "source_path": "confluence/dsid_2e68d05fc83445089e06629cf853034e__serving-incident-orchestration-for-model-degradations-2027.txt",
+      "document_id": "dsid_2e68d05fc83445089e06629cf853034e",
+      "sha256": "441dd6a7dd2c0702929029db0d1c380be1949c95170ffc18eb4208a2a9400906"
+    },
+    {
+      "archive": "confluence_slice_0002.zip",
+      "archive_sha256": "ecb4e395f710f0eef8332b1e27182c00223da847945a010c10078b3e0c693024",
+      "source_type": "confluence",
+      "source_path": "confluence/dsid_47005089782e41a0b9bf91402d4a55a6__error-budget-breach-incident-process.txt",
+      "document_id": "dsid_47005089782e41a0b9bf91402d4a55a6",
+      "sha256": "974cec36a274ebc98883590ddf2c056c4beb400d074676b0e24759760070e476"
+    },
+    {
+      "archive": "confluence_slice_0002.zip",
+      "archive_sha256": "ecb4e395f710f0eef8332b1e27182c00223da847945a010c10078b3e0c693024",
+      "source_type": "confluence",
+      "source_path": "confluence/dsid_6fb7558659de4e439da2368d6ad82db0__deferred-onboarding-and-role-reskilling-playbook-2026.txt",
+      "document_id": "dsid_6fb7558659de4e439da2368d6ad82db0",
+      "sha256": "63cefd161f4fe728ca7e6c347d819ae85bd6924e66561d4d8c92357dea9cb22b"
+    },
+    {
+      "archive": "confluence_slice_0002.zip",
+      "archive_sha256": "ecb4e395f710f0eef8332b1e27182c00223da847945a010c10078b3e0c693024",
+      "source_type": "confluence",
+      "source_path": "confluence/dsid_8acd787b4e0645e49caf3a0bead09a8f__contributor-onboarding-and-role-alignment-roadmap-2024.txt",
+      "document_id": "dsid_8acd787b4e0645e49caf3a0bead09a8f",
+      "sha256": "3c2c14c2111bf8f88c71535cbef38c1d7847da6aa6debb73c018eb2f365ea1a5"
+    },
+    {
+      "archive": "confluence_slice_0002.zip",
+      "archive_sha256": "ecb4e395f710f0eef8332b1e27182c00223da847945a010c10078b3e0c693024",
+      "source_type": "confluence",
+      "source_path": "confluence/dsid_92bc3577d2624a9cb294ab827ae60131__onboarding-escalation-and-triage-playbook.txt",
+      "document_id": "dsid_92bc3577d2624a9cb294ab827ae60131",
+      "sha256": "ce81209188a24734659e49317afc44bbeb3bbdd97fa2f3bab0145029b64dea13"
+    },
+    {
+      "archive": "fireflies_slice_0003.zip",
+      "archive_sha256": "8dc60fee2a18713655d52b2d31ae27fb542d787a57e1b660b50045a1590570bd",
+      "source_type": "fireflies",
+      "source_path": "fireflies/dsid_16b919af5ffa4f19bcef80495a11e622__2027-10-19-procurement-security-onboarding-timing-and-pricing-checkpoint.txt",
+      "document_id": "dsid_16b919af5ffa4f19bcef80495a11e622",
+      "sha256": "578d6be493152b96526a73faec60b118d138773a71107ff21b52e9a6610ee46a"
+    },
+    {
+      "archive": "fireflies_slice_0003.zip",
+      "archive_sha256": "8dc60fee2a18713655d52b2d31ae27fb542d787a57e1b660b50045a1590570bd",
+      "source_type": "fireflies",
+      "source_path": "fireflies/dsid_52abc281e6c3484fabec2c1503f39296__2027-01-05-garnet-enterprises-onboarding-ignition-huddle.txt",
+      "document_id": "dsid_52abc281e6c3484fabec2c1503f39296",
+      "sha256": "0e043f09524639aed3b494f9c420e749e448a292a2792c44130c3d80a65b1335"
+    },
+    {
+      "archive": "fireflies_slice_0003.zip",
+      "archive_sha256": "8dc60fee2a18713655d52b2d31ae27fb542d787a57e1b660b50045a1590570bd",
+      "source_type": "fireflies",
+      "source_path": "fireflies/dsid_04a6827d36c840cd96a4617005c64522__2025-02-12-acme-customer-story-podcast.txt",
+      "document_id": "dsid_04a6827d36c840cd96a4617005c64522",
+      "sha256": "b7d80feaaa6d8b6c8df197e4f21bcebf12571586d864b94dd6fd0f7f1f033ff8"
+    },
+    {
+      "archive": "fireflies_slice_0003.zip",
+      "archive_sha256": "8dc60fee2a18713655d52b2d31ae27fb542d787a57e1b660b50045a1590570bd",
+      "source_type": "fireflies",
+      "source_path": "fireflies/dsid_09e8c2aee39040838e9ba9045b7fd86f__2025-12-18-orionworks-runtime-compatibility-checkin.txt",
+      "document_id": "dsid_09e8c2aee39040838e9ba9045b7fd86f",
+      "sha256": "897e53ffba9934b654c257203f23b9e14fe012fad67269fcfb5ba15300cdf441"
+    },
+    {
+      "archive": "fireflies_slice_0003.zip",
+      "archive_sha256": "8dc60fee2a18713655d52b2d31ae27fb542d787a57e1b660b50045a1590570bd",
+      "source_type": "fireflies",
+      "source_path": "fireflies/dsid_0a52fd3234d9403690f0936ac0958377__2026-10-01-ironcrest-weekly-pulse-bench-debrief.txt",
+      "document_id": "dsid_0a52fd3234d9403690f0936ac0958377",
+      "sha256": "aaeee84e35b486bb9ef8cc99153f950f88f5b6563289512859065d4ee9ed6e93"
+    },
+    {
+      "archive": "fireflies_slice_0003.zip",
+      "archive_sha256": "8dc60fee2a18713655d52b2d31ae27fb542d787a57e1b660b50045a1590570bd",
+      "source_type": "fireflies",
+      "source_path": "fireflies/dsid_0ad307d2e6f84db1897088363306c4e9__2026-11-09-prompt-drift-lift-and-ab-compare-demo-orchid-tech.txt",
+      "document_id": "dsid_0ad307d2e6f84db1897088363306c4e9",
+      "sha256": "57b21e8693db691ab13e81b4f8f25f793841f7376f21bae3c6c1b9caf1af667f"
+    },
+    {
+      "archive": "fireflies_slice_0003.zip",
+      "archive_sha256": "8dc60fee2a18713655d52b2d31ae27fb542d787a57e1b660b50045a1590570bd",
+      "source_type": "fireflies",
+      "source_path": "fireflies/dsid_0cfe1a14a8a242fdafefd2c67210aa23__2027-01-11-helio-core-vpc-onramp-readiness-discovery.txt",
+      "document_id": "dsid_0cfe1a14a8a242fdafefd2c67210aa23",
+      "sha256": "89a1e4b219e63c0d6309585306421990f2bf669e1391443d717e05da76b1f89d"
+    },
+    {
+      "archive": "github_slice_0002.zip",
+      "archive_sha256": "34e039f2359b36fee11ab212c981de567a7b21eee5bbe10af43c2d41960d1a12",
+      "source_type": "github",
+      "source_path": "github/dsid_008098aa040941fcb7666955e2ffb5e9__pr-31277-package-signing-ubuntu-focal-runtime-support.txt",
+      "document_id": "dsid_008098aa040941fcb7666955e2ffb5e9",
+      "sha256": "2a44e12c0097f9ac782d1d197ac97a595d01f8164369dea98696468e51348429"
+    },
+    {
+      "archive": "github_slice_0002.zip",
+      "archive_sha256": "34e039f2359b36fee11ab212c981de567a7b21eee5bbe10af43c2d41960d1a12",
+      "source_type": "github",
+      "source_path": "github/dsid_0bbb26eab0a243e5b55d5a8600470e06__pr-1860-feature-flag-incident-bot-v2.txt",
+      "document_id": "dsid_0bbb26eab0a243e5b55d5a8600470e06",
+      "sha256": "61deb3c19f352084b68d4027e4a80ede928d9fd096906cc5eaaa3ec6051d25b6"
+    },
+    {
+      "archive": "github_slice_0002.zip",
+      "archive_sha256": "34e039f2359b36fee11ab212c981de567a7b21eee5bbe10af43c2d41960d1a12",
+      "source_type": "github",
+      "source_path": "github/dsid_0c3ca98d3502477c993515db63107196__pr-28431-add-activation-events-for-onboarding-funnel.txt",
+      "document_id": "dsid_0c3ca98d3502477c993515db63107196",
+      "sha256": "068b50b2a8e8d0c6d461c737411780e24fed30d681d4d418add7af02456e5eff"
+    },
+    {
+      "archive": "github_slice_0002.zip",
+      "archive_sha256": "34e039f2359b36fee11ab212c981de567a7b21eee5bbe10af43c2d41960d1a12",
+      "source_type": "github",
+      "source_path": "github/dsid_125a66e8bb2c4a01b7cdc87c3680261f__pr-25011-wire-signed-bundle-metadata-into-support-bundle.txt",
+      "document_id": "dsid_125a66e8bb2c4a01b7cdc87c3680261f",
+      "sha256": "bfc32ffc40d1cf71d9f213722e76287c76a44de107777dc21a0601bec0c92680"
+    },
+    {
+      "archive": "github_slice_0002.zip",
+      "archive_sha256": "34e039f2359b36fee11ab212c981de567a7b21eee5bbe10af43c2d41960d1a12",
+      "source_type": "github",
+      "source_path": "github/dsid_125f0b07c4ab4616a6b1d4dd7a744daf__pr-497-support-airgapped-backup-artifact-import.txt",
+      "document_id": "dsid_125f0b07c4ab4616a6b1d4dd7a744daf",
+      "sha256": "0e2078ad8f8ed8c15fdec5ba5fedef953e91e36e53f7faae287e7ec3a60327b8"
+    },
+    {
+      "archive": "github_slice_0002.zip",
+      "archive_sha256": "34e039f2359b36fee11ab212c981de567a7b21eee5bbe10af43c2d41960d1a12",
+      "source_type": "github",
+      "source_path": "github/dsid_1778f5441bd544edaed2846002587405__pr-1862-add-e2e-tests-for-incidents-channel.txt",
+      "document_id": "dsid_1778f5441bd544edaed2846002587405",
+      "sha256": "bf7ca7da1421c0800763701a8c560b2be426d5cb496750f467b44923327a6dd2"
+    },
+    {
+      "archive": "github_slice_0002.zip",
+      "archive_sha256": "34e039f2359b36fee11ab212c981de567a7b21eee5bbe10af43c2d41960d1a12",
+      "source_type": "github",
+      "source_path": "github/dsid_1aa2bf49e67b4bee8907f87dfad863c7__pr-28488-add-incident-owner-mapping-config-to-control-plane.txt",
+      "document_id": "dsid_1aa2bf49e67b4bee8907f87dfad863c7",
+      "sha256": "e958142f7e2af356538fa307ff44458997e50109418f5d15ac47cf3fd58f2cb3"
+    },
+    {
+      "archive": "gmail_slice_0025.zip",
+      "archive_sha256": "dca8d0a13c0a5a66e712e10654afdb63497ddbe826cd6e7aa5ddb4d3ae9fafa3",
+      "source_type": "gmail",
+      "source_path": "gmail/dsid_05becf3d146548f2bf2b5abace2f2f2c__20270908-vendor-onboard-invoice-timing-priority-disbursement-request.txt",
+      "document_id": "dsid_05becf3d146548f2bf2b5abace2f2f2c",
+      "sha256": "3de2592f666a790eee82b6f71603cd3d61c7ae7379177d597357fe24142a33ea"
+    },
+    {
+      "archive": "gmail_slice_0025.zip",
+      "archive_sha256": "dca8d0a13c0a5a66e712e10654afdb63497ddbe826cd6e7aa5ddb4d3ae9fafa3",
+      "source_type": "gmail",
+      "source_path": "gmail/dsid_0736b59d2d054a41a5dedb9a76702700__20280830-observability-onboarding-stakeholder-roster-and-action-deck.txt",
+      "document_id": "dsid_0736b59d2d054a41a5dedb9a76702700",
+      "sha256": "568ca0ae20fd136db068925b6a625a6ca264348099ffdda56d3476ed564a68cc"
+    },
+    {
+      "archive": "gmail_slice_0025.zip",
+      "archive_sha256": "dca8d0a13c0a5a66e712e10654afdb63497ddbe826cd6e7aa5ddb4d3ae9fafa3",
+      "source_type": "gmail",
+      "source_path": "gmail/dsid_0a584cbfd9174321b83ec18ab314fc42__20260610-saasify-onboard-po-assignation-line-item-splits.txt",
+      "document_id": "dsid_0a584cbfd9174321b83ec18ab314fc42",
+      "sha256": "b66042264d1a301daa3e09409bd4f743f85efd27a1ea36a93aa685cec2ad6597"
+    },
+    {
+      "archive": "gmail_slice_0025.zip",
+      "archive_sha256": "dca8d0a13c0a5a66e712e10654afdb63497ddbe826cd6e7aa5ddb4d3ae9fafa3",
+      "source_type": "gmail",
+      "source_path": "gmail/dsid_0a6c216eabf94ac1abe7a9e88403da48__20261020-project-surge-onboarding-and-term-amendment.txt",
+      "document_id": "dsid_0a6c216eabf94ac1abe7a9e88403da48",
+      "sha256": "aa09b2f72298976f222a272f78a794215827d93c0abd33ba589926c973876bd6"
+    },
+    {
+      "archive": "gmail_slice_0025.zip",
+      "archive_sha256": "dca8d0a13c0a5a66e712e10654afdb63497ddbe826cd6e7aa5ddb4d3ae9fafa3",
+      "source_type": "gmail",
+      "source_path": "gmail/dsid_0a81360ba841492c927aaf76becc8db4__20260711-corehealth-security-onboard-asks.txt",
+      "document_id": "dsid_0a81360ba841492c927aaf76becc8db4",
+      "sha256": "429f927759be0e1fa1e756f48bbc3738f08710835995947d57cbba790a039301"
+    },
+    {
+      "archive": "gmail_slice_0025.zip",
+      "archive_sha256": "dca8d0a13c0a5a66e712e10654afdb63497ddbe826cd6e7aa5ddb4d3ae9fafa3",
+      "source_type": "gmail",
+      "source_path": "gmail/dsid_0ffd391f1f6541359ecbc11de8fdd0b9__20280301-map-and-ops-rituals-streaming-tools-onboarding.txt",
+      "document_id": "dsid_0ffd391f1f6541359ecbc11de8fdd0b9",
+      "sha256": "8ccbd3880bcff0f879584d01ebf2054ece3bf8b07326056b06329e23a546a2b3"
+    },
+    {
+      "archive": "gmail_slice_0025.zip",
+      "archive_sha256": "dca8d0a13c0a5a66e712e10654afdb63497ddbe826cd6e7aa5ddb4d3ae9fafa3",
+      "source_type": "gmail",
+      "source_path": "gmail/dsid_135dc91f6f2c475297f9b8fbea65d459__20280604-trial-deployment-onboarding-commitments.txt",
+      "document_id": "dsid_135dc91f6f2c475297f9b8fbea65d459",
+      "sha256": "5e83f90238dcda887ab5e442ea4ff5e1e136f37d9383a3f4ca15844626fbb8a8"
+    },
+    {
+      "archive": "google_drive_slice_0006.zip",
+      "archive_sha256": "40c103102662add6840d5cc7c5c235d50b4b81f2c303c1194fa09518f824ddaa",
+      "source_type": "google_drive",
+      "source_path": "google_drive/dsid_701f79540c064fd3b4454f3abee6258b__aurora-payments-onboard-eval-playbook.txt",
+      "document_id": "dsid_701f79540c064fd3b4454f3abee6258b",
+      "sha256": "939ee2bcf0b6e32cd1291ea8cb74729fa763a442629ea919fcd5ab9cf004665c"
+    },
+    {
+      "archive": "google_drive_slice_0006.zip",
+      "archive_sha256": "40c103102662add6840d5cc7c5c235d50b4b81f2c303c1194fa09518f824ddaa",
+      "source_type": "google_drive",
+      "source_path": "google_drive/dsid_af73e59f33474cf1b29332e6df377b38__developer-onboarding-hero-scripts.txt",
+      "document_id": "dsid_af73e59f33474cf1b29332e6df377b38",
+      "sha256": "7dda50128807b3353eb2094f7ec015754bb6f00869e3a87092b5d9e30d7fff57"
+    },
+    {
+      "archive": "google_drive_slice_0006.zip",
+      "archive_sha256": "40c103102662add6840d5cc7c5c235d50b4b81f2c303c1194fa09518f824ddaa",
+      "source_type": "google_drive",
+      "source_path": "google_drive/dsid_c91f88ec99124565a982f5efddec773a__private-deploy-onboarding-orchestration-wizard-ux-scenarios.txt",
+      "document_id": "dsid_c91f88ec99124565a982f5efddec773a",
+      "sha256": "d52d461f6a99d924f5c08268c69ffc3d0f10fa169921a0811466321aa9a6bff6"
+    },
+    {
+      "archive": "google_drive_slice_0006.zip",
+      "archive_sha256": "40c103102662add6840d5cc7c5c235d50b4b81f2c303c1194fa09518f824ddaa",
+      "source_type": "google_drive",
+      "source_path": "google_drive/dsid_d5446394cb974165be7e81db50542bff__incident-triage-pocket-guide-log-translation.txt",
+      "document_id": "dsid_d5446394cb974165be7e81db50542bff",
+      "sha256": "d1e3e8ed31aa32aba1c3f7cc4a6d049d7ebde3f5687eb6368b3d715e4d411732"
+    },
+    {
+      "archive": "google_drive_slice_0006.zip",
+      "archive_sha256": "40c103102662add6840d5cc7c5c235d50b4b81f2c303c1194fa09518f824ddaa",
+      "source_type": "google_drive",
+      "source_path": "google_drive/dsid_001f07f80ab44a13a2723cbb96cbfb10__monteverde-diagnostics-onramp-scratchbook.txt",
+      "document_id": "dsid_001f07f80ab44a13a2723cbb96cbfb10",
+      "sha256": "38ae1ccbce718af31a0be85dfdf013c5a662f76842cc785b808acf2ede3a64df"
+    },
+    {
+      "archive": "google_drive_slice_0006.zip",
+      "archive_sha256": "40c103102662add6840d5cc7c5c235d50b4b81f2c303c1194fa09518f824ddaa",
+      "source_type": "google_drive",
+      "source_path": "google_drive/dsid_06d09f73bfc0443282b51f08ce247037__ship-with-confidence-core-narrative.txt",
+      "document_id": "dsid_06d09f73bfc0443282b51f08ce247037",
+      "sha256": "12a2d19bc8d555b708a34726bc3b0724ab6a5f2babceb4545283cc17ec4b3124"
+    },
+    {
+      "archive": "google_drive_slice_0006.zip",
+      "archive_sha256": "40c103102662add6840d5cc7c5c235d50b4b81f2c303c1194fa09518f824ddaa",
+      "source_type": "google_drive",
+      "source_path": "google_drive/dsid_071547b5936c4a2388288d46da81d97e__catalyst-logistics-concurrency-scaling-experiment-2028-02.txt",
+      "document_id": "dsid_071547b5936c4a2388288d46da81d97e",
+      "sha256": "b19cf9697b1441e345eac023a84d6ef23ccc556cfaec545448af6bd7bf9df4ed"
+    },
+    {
+      "archive": "hubspot_slice_0004.zip",
+      "archive_sha256": "8b5e445475236cbec764bb9846bc26c53b62cccc5382554a5feda4bea5486445",
+      "source_type": "hubspot",
+      "source_path": "hubspot/dsid_12e7c5fbedb940948a81e9f0237f2f09__company-silverpine-wealthtech.txt",
+      "document_id": "dsid_12e7c5fbedb940948a81e9f0237f2f09",
+      "sha256": "289430747991a4a0667dc4a3a7c76eb3e96b938418559f4f21662a30a440afc2"
+    },
+    {
+      "archive": "hubspot_slice_0004.zip",
+      "archive_sha256": "8b5e445475236cbec764bb9846bc26c53b62cccc5382554a5feda4bea5486445",
+      "source_type": "hubspot",
+      "source_path": "hubspot/dsid_13ee9e2090cb452694c0aabe1750643b__company-sable-horizon-industrial-automation.txt",
+      "document_id": "dsid_13ee9e2090cb452694c0aabe1750643b",
+      "sha256": "0a095eb475554c54deb708db18cd3cc6fadf0df5568b28df2f0a63ca942b8eaf"
+    },
+    {
+      "archive": "hubspot_slice_0004.zip",
+      "archive_sha256": "8b5e445475236cbec764bb9846bc26c53b62cccc5382554a5feda4bea5486445",
+      "source_type": "hubspot",
+      "source_path": "hubspot/dsid_287e7c717894487ab19f3f48b73610f2__company-ironwood-retail-intelligence.txt",
+      "document_id": "dsid_287e7c717894487ab19f3f48b73610f2",
+      "sha256": "5fafd4d52ca2fd3827a46e04dd52cd023ac8d69b83d8aebf48ff9d9921f81ca2"
+    },
+    {
+      "archive": "hubspot_slice_0004.zip",
+      "archive_sha256": "8b5e445475236cbec764bb9846bc26c53b62cccc5382554a5feda4bea5486445",
+      "source_type": "hubspot",
+      "source_path": "hubspot/dsid_31fc7082c6324a049e8f3e65c1855d76__company-maplebridge-cognitive-inference.txt",
+      "document_id": "dsid_31fc7082c6324a049e8f3e65c1855d76",
+      "sha256": "fcc8b261d7e8d4f26aacf5666141cd7dc12bc245dc537156ae7b3e4517b91236"
+    },
+    {
+      "archive": "hubspot_slice_0004.zip",
+      "archive_sha256": "8b5e445475236cbec764bb9846bc26c53b62cccc5382554a5feda4bea5486445",
+      "source_type": "hubspot",
+      "source_path": "hubspot/dsid_3679e3bd73c2470693bbb59d6e37cc84__company-argusward-health-intelligence.txt",
+      "document_id": "dsid_3679e3bd73c2470693bbb59d6e37cc84",
+      "sha256": "05385ee83ab7e387d7761659b2e71282683dcc9d9b8fc74cd97b6878c626e549"
+    },
+    {
+      "archive": "hubspot_slice_0004.zip",
+      "archive_sha256": "8b5e445475236cbec764bb9846bc26c53b62cccc5382554a5feda4bea5486445",
+      "source_type": "hubspot",
+      "source_path": "hubspot/dsid_39f58dc0a4fb491c9c4f6708d77531c5__company-minute-forge-latency-economics.txt",
+      "document_id": "dsid_39f58dc0a4fb491c9c4f6708d77531c5",
+      "sha256": "433fe4cb859700d692ffd427c3469908501a4235ec3360a9a782fd742d8598f9"
+    },
+    {
+      "archive": "hubspot_slice_0004.zip",
+      "archive_sha256": "8b5e445475236cbec764bb9846bc26c53b62cccc5382554a5feda4bea5486445",
+      "source_type": "hubspot",
+      "source_path": "hubspot/dsid_3d81d40367d64dae801a79b36c027cff__company-ironbloom-market-intel.txt",
+      "document_id": "dsid_3d81d40367d64dae801a79b36c027cff",
+      "sha256": "fd2f9b5d83d2bab8ed19c088c0f7ebba89bcc3780c640c86bf3fe56a30448969"
+    },
+    {
+      "archive": "jira_slice_0002.zip",
+      "archive_sha256": "345e37bd3b6f473eba43115014ea6b7df3de6d1dcf72dfc2f39e1b93cfaa1a14",
+      "source_type": "jira",
+      "source_path": "jira/dsid_0033ac3442c643d7941ca90fb74dcd89__INT-100901-environment-access-tag-stripping-blocks-ops-onboard-script.txt",
+      "document_id": "dsid_0033ac3442c643d7941ca90fb74dcd89",
+      "sha256": "4bb7f568bc3c93f2fb258e46f2eb1aa2627f3f7539be9833be608571324d1faf"
+    },
+    {
+      "archive": "jira_slice_0002.zip",
+      "archive_sha256": "345e37bd3b6f473eba43115014ea6b7df3de6d1dcf72dfc2f39e1b93cfaa1a14",
+      "source_type": "jira",
+      "source_path": "jira/dsid_04f6e3f0adb24624aa0eeafb3e45be90__INT-246800-new-manager-onboarding-service-account-transfer-desk-key-policy-question.txt",
+      "document_id": "dsid_04f6e3f0adb24624aa0eeafb3e45be90",
+      "sha256": "28a6c8cacb1f6be8607d64816ab0addfb1a87754ba415734f90a4f763588b070"
+    },
+    {
+      "archive": "jira_slice_0002.zip",
+      "archive_sha256": "345e37bd3b6f473eba43115014ea6b7df3de6d1dcf72dfc2f39e1b93cfaa1a14",
+      "source_type": "jira",
+      "source_path": "jira/dsid_072bc19f90ba4fd694aadaef17e99c67__INT-14789-posthog-procurement-cloud-seats-onboarding-request.txt",
+      "document_id": "dsid_072bc19f90ba4fd694aadaef17e99c67",
+      "sha256": "f9bffdda6fcebf35516fb43775b14f2dc2d67b5cfb188571723337f40eab990d"
+    },
+    {
+      "archive": "jira_slice_0002.zip",
+      "archive_sha256": "345e37bd3b6f473eba43115014ea6b7df3de6d1dcf72dfc2f39e1b93cfaa1a14",
+      "source_type": "jira",
+      "source_path": "jira/dsid_0879c13d7ffc4edd824c92dd22cd2952__INT-703214-conflicting-group-roles-block-support-tool-access.txt",
+      "document_id": "dsid_0879c13d7ffc4edd824c92dd22cd2952",
+      "sha256": "39c84bba9a3f10d6e3a72ec2539927e137409d785f80222d670adf72988992a4"
+    },
+    {
+      "archive": "jira_slice_0002.zip",
+      "archive_sha256": "345e37bd3b6f473eba43115014ea6b7df3de6d1dcf72dfc2f39e1b93cfaa1a14",
+      "source_type": "jira",
+      "source_path": "jira/dsid_087b702afa5849fc95c2e37687a34729__INT-314159-ephemeral-seat-pool-prorated-renewal-and-vendor-onboarding-checklist.txt",
+      "document_id": "dsid_087b702afa5849fc95c2e37687a34729",
+      "sha256": "04d1129abdd13e21b6da80a43bb91e219abb0b0e4fb056041be92c8bb4245f98"
+    },
+    {
+      "archive": "jira_slice_0002.zip",
+      "archive_sha256": "345e37bd3b6f473eba43115014ea6b7df3de6d1dcf72dfc2f39e1b93cfaa1a14",
+      "source_type": "jira",
+      "source_path": "jira/dsid_0b345477005b40f9899352b8797962e1__SUP-563210-valencebio-maintenance-failover-heartbeat-storm-duplicate-completions-postincident.txt",
+      "document_id": "dsid_0b345477005b40f9899352b8797962e1",
+      "sha256": "0b7ed2e7907b0dbf558c76e2545a8ca5ef579c5caac57c850b630dc25aae2c1a"
+    },
+    {
+      "archive": "jira_slice_0002.zip",
+      "archive_sha256": "345e37bd3b6f473eba43115014ea6b7df3de6d1dcf72dfc2f39e1b93cfaa1a14",
+      "source_type": "jira",
+      "source_path": "jira/dsid_13ff87483f0a4bf085943336e16e65de__SUP-84721-streaming-audit-handoff-and-soc-onboarding-evidence-request.txt",
+      "document_id": "dsid_13ff87483f0a4bf085943336e16e65de",
+      "sha256": "2ff0f9bf6d68df6afb92de8ce22299e3a9d28d340c353a9ee73aa38422b769f7"
+    },
+    {
+      "archive": "linear_slice_0008.zip",
+      "archive_sha256": "7c9538e46975706aefa5886cb22d408bc049026d24f74931cdb7be26f0940cb1",
+      "source_type": "linear",
+      "source_path": "linear/dsid_3dd03381e8d045d2bafa91528f6f6da3__PM-991001-encode-incident-heatmap-into-prd-gates.txt",
+      "document_id": "dsid_3dd03381e8d045d2bafa91528f6f6da3",
+      "sha256": "40b3dd3f66955057876538fa86f3cb0e8f41e8c5868708df48a4570105ec23be"
+    },
+    {
+      "archive": "linear_slice_0008.zip",
+      "archive_sha256": "7c9538e46975706aefa5886cb22d408bc049026d24f74931cdb7be26f0940cb1",
+      "source_type": "linear",
+      "source_path": "linear/dsid_52b7dd63679840d59fd015f52fb18d41__ENG-55678-profiling-adapter-for-model-onboarding-with-seed-bank.txt",
+      "document_id": "dsid_52b7dd63679840d59fd015f52fb18d41",
+      "sha256": "686a2a31224f981276698999bc7785f0da0ddd4c950b021391c4fae03422e2e6"
+    },
+    {
+      "archive": "linear_slice_0008.zip",
+      "archive_sha256": "7c9538e46975706aefa5886cb22d408bc049026d24f74931cdb7be26f0940cb1",
+      "source_type": "linear",
+      "source_path": "linear/dsid_6a8cecb28e4e4a4b93593a8b2fae774c__PM-274582-structured-entry-fee-plus-elastic-support-pilot.txt",
+      "document_id": "dsid_6a8cecb28e4e4a4b93593a8b2fae774c",
+      "sha256": "cc9d3c531f634691ba6bba1336782fd9247e13c9cfed696d5e04d48f54c78c92"
+    },
+    {
+      "archive": "linear_slice_0008.zip",
+      "archive_sha256": "7c9538e46975706aefa5886cb22d408bc049026d24f74931cdb7be26f0940cb1",
+      "source_type": "linear",
+      "source_path": "linear/dsid_7a57bb551d8644b784cfcc2cf1c8686d__PM-27641-dedicated-edge-region-onboarding-and-release-notes-orchestration.txt",
+      "document_id": "dsid_7a57bb551d8644b784cfcc2cf1c8686d",
+      "sha256": "7fd97492fa46ed961b2fd3be86174ab5a23b381a0d42dc1471340d4bdf72ebd5"
+    },
+    {
+      "archive": "linear_slice_0008.zip",
+      "archive_sha256": "7c9538e46975706aefa5886cb22d408bc049026d24f74931cdb7be26f0940cb1",
+      "source_type": "linear",
+      "source_path": "linear/dsid_7a734d163bf7471ea7ae8f5faf46ae4c__ENG-5941-policy-engine-support-for-stage-gates.txt",
+      "document_id": "dsid_7a734d163bf7471ea7ae8f5faf46ae4c",
+      "sha256": "a22e0520173e1a9cc57d30b7389ec39b524dfc39ea7aa55cad9521dc8d99b534"
+    },
+    {
+      "archive": "linear_slice_0008.zip",
+      "archive_sha256": "7c9538e46975706aefa5886cb22d408bc049026d24f74931cdb7be26f0940cb1",
+      "source_type": "linear",
+      "source_path": "linear/dsid_7ab5c728a6d648b09ad449a352d3713c__PM-227654-custom-session-buckets-and-sq-onboarding-trigger.txt",
+      "document_id": "dsid_7ab5c728a6d648b09ad449a352d3713c",
+      "sha256": "29277fb6f7e9b3493dfff59cf7c56e7f0e02e05fdb275e74ea1ea369dec014ad"
+    },
+    {
+      "archive": "linear_slice_0008.zip",
+      "archive_sha256": "7c9538e46975706aefa5886cb22d408bc049026d24f74931cdb7be26f0940cb1",
+      "source_type": "linear",
+      "source_path": "linear/dsid_9fc2fc63ebb447bdbd2c5ef22c086060__ENG-605210-lexical-canonicalization-and-role-quarantine-for-onboarding.txt",
+      "document_id": "dsid_9fc2fc63ebb447bdbd2c5ef22c086060",
+      "sha256": "008a895485831fb05faaae05540bb2109916cf3c7683682ebcaddac263d586ec"
+    },
+    {
+      "archive": "slack_slice_0058.zip",
+      "archive_sha256": "3d82683bd260c80d6f94a4babbbef0a08cd44916eb1b9284092bafe45e4b27fa",
+      "source_type": "slack",
+      "source_path": "slack/dsid_0a707b1f7add4d44b0eccd00d3a62c36__2145678901-cutlass-triton-probe-hysteresis-incident.txt",
+      "document_id": "dsid_0a707b1f7add4d44b0eccd00d3a62c36",
+      "sha256": "9060975165d68a582249465bd552f1e5ce1e52aa84bc187344fc533a70c10257"
+    },
+    {
+      "archive": "slack_slice_0058.zip",
+      "archive_sha256": "3d82683bd260c80d6f94a4babbbef0a08cd44916eb1b9284092bafe45e4b27fa",
+      "source_type": "slack",
+      "source_path": "slack/dsid_18cd92abcb4a480e846bbf7ede768a97__1769004321-enterprise-export-truncation-incident.txt",
+      "document_id": "dsid_18cd92abcb4a480e846bbf7ede768a97",
+      "sha256": "e6a5c6416701897e6492d004a142775c1698e793f472020b9731d53b3d632711"
+    },
+    {
+      "archive": "slack_slice_0058.zip",
+      "archive_sha256": "3d82683bd260c80d6f94a4babbbef0a08cd44916eb1b9284092bafe45e4b27fa",
+      "source_type": "slack",
+      "source_path": "slack/dsid_1ae4df8c4929448f9b30859e0aad6096__1772103456-15min-incident-standup-schedule.txt",
+      "document_id": "dsid_1ae4df8c4929448f9b30859e0aad6096",
+      "sha256": "4189809c09b0b0becbaec82aed201d6678f1607bf5fcaede005a51239979798b"
+    },
+    {
+      "archive": "slack_slice_0058.zip",
+      "archive_sha256": "3d82683bd260c80d6f94a4babbbef0a08cd44916eb1b9284092bafe45e4b27fa",
+      "source_type": "slack",
+      "source_path": "slack/dsid_2ac0d0a554db45f18e6d715c326ff20b__6599990000-cs-onboard-incident-ops-educational-handoff.txt",
+      "document_id": "dsid_2ac0d0a554db45f18e6d715c326ff20b",
+      "sha256": "8977bb5970338a7cf4ec36fa9d09c12be554e5e6cf5620a2cd0de2dc22d5778e"
+    },
+    {
+      "archive": "slack_slice_0058.zip",
+      "archive_sha256": "3d82683bd260c80d6f94a4babbbef0a08cd44916eb1b9284092bafe45e4b27fa",
+      "source_type": "slack",
+      "source_path": "slack/dsid_479bb5b9c517424d8f4fa59a432eda53__1751627890-meridian-onboard-network-iam-kms.txt",
+      "document_id": "dsid_479bb5b9c517424d8f4fa59a432eda53",
+      "sha256": "9cf2e6d27b121f0faf280c1b9bf3054f59375cc63b0364ccb7e7feb81af33af7"
+    },
+    {
+      "archive": "slack_slice_0058.zip",
+      "archive_sha256": "3d82683bd260c80d6f94a4babbbef0a08cd44916eb1b9284092bafe45e4b27fa",
+      "source_type": "slack",
+      "source_path": "slack/dsid_4f4cd66d7193462aa16ba54b402d47e3__3701122334-eu-byok-onboarding-options.txt",
+      "document_id": "dsid_4f4cd66d7193462aa16ba54b402d47e3",
+      "sha256": "aa145dde59ed4c8df50faf0a964bd044e75e61094eb859e69987b38eee814a36"
+    },
+    {
+      "archive": "slack_slice_0058.zip",
+      "archive_sha256": "3d82683bd260c80d6f94a4babbbef0a08cd44916eb1b9284092bafe45e4b27fa",
+      "source_type": "slack",
+      "source_path": "slack/dsid_622515f5f707411ea12fde8818bcba57__3333333333-keystore-vpce-onboard-audit-costspike.txt",
+      "document_id": "dsid_622515f5f707411ea12fde8818bcba57",
+      "sha256": "08f2a0a7a19f4509d15aade2ee2e9db3d76bfc82bbea4c7ffc5fb5c3859369fb"
+    }
+  ]
+}

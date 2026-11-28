@@ -1,0 +1,10 @@
+Synthetic Solstice sample — postmortems
+
+postmortem_id: PM001
+incident_id: INC001
+owner_employee_id: E023
+document_id: DOC002
+published_at: 2025-01-11T10:00:00
+root_cause_summary: Rollback triggered after queue saturation from an unsafe workflow hotfix.
+action_items_count: 3
+followup_status: in_progress

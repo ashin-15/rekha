@@ -1,0 +1,10 @@
+Synthetic Solstice sample — epics
+
+epic_id: EP002
+project_id: P002
+epic_name: NorthRiver onboarding blockers
+owner_team_id: T005
+status: active
+priority: critical
+linked_account_id: A001
+linked_service_id: S002

@@ -1,0 +1,13 @@
+Synthetic Solstice sample — projects
+
+project_id: P001
+project_name: Q1 Workflow Reliability
+project_type: roadmap
+owner_team_id: T004
+linked_account_id:
+status: active
+priority: high
+start_date: 2025-01-06
+target_end_date: 2025-03-02
+actual_end_date:
+strategic_theme: platform_reliability

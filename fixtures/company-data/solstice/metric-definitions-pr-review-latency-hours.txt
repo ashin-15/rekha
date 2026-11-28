@@ -1,0 +1,6 @@
+Synthetic Solstice sample — metric_definitions
+
+metric_name: pr_review_latency_hours
+metric_category: engineering
+grain: pull_request
+definition: Time between pull request open and merge or approval.

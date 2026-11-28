@@ -1,0 +1,7 @@
+Synthetic Solstice sample — document_links
+
+document_link_id: DL001
+document_id: DOC-RUN-S001
+target_type: service
+target_id: S001
+link_role: runbook_for

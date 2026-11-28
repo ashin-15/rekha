@@ -1,0 +1,13 @@
+Synthetic Solstice sample — projects
+
+project_id: P002
+project_name: NorthRiver Expansion Rollout
+project_type: customer_implementation
+owner_team_id: T005
+linked_account_id: A001
+status: active
+priority: critical
+start_date: 2025-01-08
+target_end_date: 2025-02-20
+actual_end_date:
+strategic_theme: enterprise_expansion

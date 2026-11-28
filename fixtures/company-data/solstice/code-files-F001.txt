@@ -1,0 +1,10 @@
+Synthetic Solstice sample — code_files
+
+file_id: F001
+repo_id: R001
+service_id: S001
+file_path: src/workflow_api/api.py
+module_type: api
+language: python
+active_flag: True
+last_modified_pr_id: PR001

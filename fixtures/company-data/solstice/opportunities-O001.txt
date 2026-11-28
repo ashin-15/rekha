@@ -1,0 +1,11 @@
+Synthetic Solstice sample — opportunities
+
+opportunity_id: O001
+account_id: A001
+owner_employee_id: E007
+stage: closed_won
+pipeline_type: renewal
+expected_close_date: 2025-02-01
+contract_value_usd: 115000.0
+win_probability: 0.98
+implementation_complexity_band: high

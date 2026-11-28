@@ -1,0 +1,10 @@
+Synthetic Solstice sample — account_health_daily
+
+account_health_id: AH-A001-2025-01-07
+account_id: A001
+date: 2025-01-07
+health_score: 0.58
+renewal_risk_band: medium
+support_burden_band: medium
+product_adoption_band: medium
+open_critical_ticket_count: 0

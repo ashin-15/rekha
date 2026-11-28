@@ -1,0 +1,11 @@
+Synthetic Solstice sample — incidents
+
+incident_id: INC002
+service_id: S005
+severity: sev2
+opened_at: 2025-01-20T14:30:00
+resolved_at: 2025-01-23T12:00:00
+root_cause_category: config
+customer_impact_band: broad
+linked_deployment_id:
+primary_account_id: A005
