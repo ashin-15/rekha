@@ -242,7 +242,21 @@ Use fresh disposable seeds for tests that import or review sources.
 available. The production smoke checks covered service health, both persona
 sessions, an exact active citation, and masked restricted evidence.
 The seeded Auth conflict and freshness acceptance results above come from
-the synthetic workspace. No next feature is agreed.
+the synthetic workspace.
+
+## Bulk import recovery
+
+The product candidate bounds Knowledge Hub to one upload at a time, four
+accepted jobs to track, and two concurrent status checks per open workspace.
+Temporary status failures recover automatically. The flow uses OpenAPI
+`0.1.0` and the existing durable worker queue.
+
+The 24-file simulated failure run verified throttling, status recovery, and
+per-file errors. The 100-file live browser run finished in 56.5 seconds on
+disposable PostgreSQL 18.7. All files indexed, three sampled files appeared
+in Search, and the browser peaked at one upload and two status requests.
+Production rollout and verification remain open. No next feature is agreed.
+[Browser checks](../../tests/e2e/README.md#bulk-import-backpressure)
 [Production release and operational checks](milestone-4-production.md)
 
 ## Verification and handoff

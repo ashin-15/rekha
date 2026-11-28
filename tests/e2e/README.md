@@ -32,7 +32,7 @@ uv run --isolated --no-project --with playwright==1.65.2 \
 
 The browser checks single and batch drops, the multi-file picker, per-file
 progress and errors, duplicate source keys, size and format validation,
-job completion and partial failures, retry after a poll error, empty and
+job completion and partial failures, automatic recovery after a poll error, empty and
 pending search, grounded answers and abstention, exact-version citations,
 permission-safe errors, keyboard focus, and the narrow layout. Add
 `--screenshot /tmp/p05-citation.png` to capture citation and mobile views.
@@ -72,6 +72,24 @@ contrast for both token sets.
 uv run --isolated --no-project --with playwright==1.65.2 \
   python tests/e2e/rekha_theme.py --base http://127.0.0.1:3105
 ```
+
+## Bulk import backpressure
+
+Run the simulated failure cases against the mock workspace. The browser
+submits 24 files, holds status requests open to check the queue limits, and
+verifies recovery after throttling, temporary unavailability, and connection
+loss. It also checks that an upload with unknown acceptance is sent once.
+
+```sh
+uv run --isolated --no-project --with playwright==1.65.2 \
+  python tests/e2e/rekha_bulk_import.py mock --base http://127.0.0.1:3105
+```
+
+Run the same script with `live` and the live workspace URL to import 100
+synthetic files through a disposable API, indexing worker, and PostgreSQL
+database. Set `AIGNITE_ENGINEERING_CREDENTIAL` to the synthetic engineering
+credential. The runner checks completion, measures peak request concurrency,
+searches for three imported files, and verifies that disconnect stops retries.
 
 ## Live document inventory
 
