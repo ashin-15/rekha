@@ -79,14 +79,18 @@ configure, test, and sync WebDAV from the **WebDAV integration** panel when
 the API and worker are configured for administration. Mock mode
 shows a sample inventory.
 
-In **Knowledge Hub**, drop files onto **Import a source** or select
-them with the file picker. Review the source keys and choose **Import sources**
-to upload a batch. Each file has its own progress and errors. Markdown and text
-files in a batch need distinct keys. To replace a source, import it using the
-same source key and format.
-Indexing continues when you switch desks. An import that indexed changes
-clears the current investigation results so the next request resolves the
-active versions.
+In **Knowledge Hub**, drop files onto **Import a source** or select them with the
+file picker. Review the source keys and choose **Import sources**. Rekha limits
+how many files are uploading and awaiting indexing, then starts more as jobs
+finish. The batch count includes each file that finished or needs attention.
+Markdown and text files in a batch need distinct keys. To replace a source,
+import it using the same source key and format.
+
+Rekha retries temporary status failures automatically. If an upload reports
+**Upload acceptance unknown**, check the source inventory before trying that
+file again. Imports continue when you switch desks. Keep the tab open until
+all files are submitted. Refreshing or closing the tab discards files that
+are still waiting in the browser. The server continues indexing accepted files.
 
 In live mode, open a citation and choose **Delete this source** to confirm
 deleting the whole source and its versions. The API decides whether the

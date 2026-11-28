@@ -448,7 +448,7 @@ def check_mock(page, screenshot):
     )
     expect(latest.get_by_role("status")).to_contain_text("1 of 2 sources ready")
 
-    # A rejected status poll can be retried without resubmitting the source.
+    # A connection failure recovers without resubmitting the source.
     page.route("**/api/workspace/jobs/**", lambda route: route.abort(), times=1)
     latest = import_file(
         page,
@@ -458,9 +458,13 @@ def check_mock(page, screenshot):
             "buffer": b"# Synthetic indexing failure",
         },
     )
-    expect(latest.get_by_role("alert")).to_contain_text("Check your connection")
-    latest.get_by_role("button", name="Retry status").click()
-    expect(latest.get_by_role("status")).to_contain_text("Import failed")
+    expect(
+        upload_panel.get_by_text("Reconnecting to check import status.", exact=False)
+    ).to_be_visible()
+    expect(latest.get_by_role("button", name="Retry status")).to_have_count(0)
+    expect(latest.get_by_role("status")).to_contain_text(
+        "Import failed", timeout=10_000
+    )
     expect(latest.get_by_text("Source 1: Indexing failed", exact=True)).to_be_visible()
 
     results = search(page, "unrepresented-kangaroo")

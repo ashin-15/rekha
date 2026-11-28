@@ -20,9 +20,9 @@ const codes: Readonly<Record<number, ErrorCode>> = {
   503: "unavailable",
 };
 
-export function errorResponse(status: number, message: string) {
+export function errorResponse(status: number, message: string, retryAfter?: string | null) {
   return Response.json(
     { code: codes[status] ?? "unavailable", message, request_id: crypto.randomUUID(), details: [] },
-    { status, headers: noStore },
+    { status, headers: retryAfter ? { ...noStore, "Retry-After": retryAfter } : noStore },
   );
 }

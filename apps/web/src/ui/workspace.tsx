@@ -221,7 +221,7 @@ export function Workspace({ mode, accountEmail, demoCredentialLogin, initialDesk
                     }} />
                 )}
                 {desk === "sources" && !mock && <WebDAVSettings credential={credential} onSynced={clearResults} />}
-                <Intake credential={credential} onIndexed={clearResults} replacement={replacement}
+                <Intake credential={credential} onIndexed={mock ? undefined : clearResults} replacement={replacement}
                   cancelReplacement={() => setReplacement(undefined)} />
               </div>
               {desk === "graph" && <div className="desk-panel">
