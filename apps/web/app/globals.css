@@ -31,7 +31,7 @@ button, input, select, textarea { font: inherit; }
 }
 .theme-moon, :root[data-theme="dark"] .theme-sun { opacity: 0; transform: scale(.75); }
 :root[data-theme="dark"] .theme-moon { opacity: 1; transform: none; }
-::selection { background: var(--chip-bg); color: var(--text-primary); }
+::selection { background: #A8D0FF; color: #0D1117; }
 :where(input, textarea) { caret-color: var(--chip-text); accent-color: var(--evidence-link); }
 :where(input[type="text"], input[type="password"], input[type="file"], input[type="datetime-local"], select, textarea):not(:focus-visible) { outline: 1px solid var(--control-outline); outline-offset: -2px; }
 ::placeholder { color: var(--text-secondary); opacity: 1; }

@@ -4,6 +4,8 @@
 
 ### Fixed
 
+- Improved text selection visibility in light and dark modes.
+
 - Open a personal workspace immediately after Neon signup or sign-in.
   Browser checks with two accounts verified private upload, indexing, search,
   and citation access.
