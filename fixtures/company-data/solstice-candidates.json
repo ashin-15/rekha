@@ -1,0 +1,583 @@
+{
+  "status": "candidate-not-reviewed",
+  "revision": "7bfaa7560c89f2c7f89b893401092d74a1da0c92",
+  "selection": "first two rows of each table; candidates only, requires relationship review",
+  "tables": [
+    {
+      "table": "account_health_daily",
+      "source_path": "data/account_health_daily/train.csv",
+      "rows": [
+        {
+          "row_number": 2,
+          "identifier_field": "account_health_id",
+          "identifier": "AH-A001-2025-01-06",
+          "canonical_sha256": "e536dd98375e598c8679c8caf1b31148fc4723c14e3ac6b219a76e613a922b9d"
+        },
+        {
+          "row_number": 3,
+          "identifier_field": "account_health_id",
+          "identifier": "AH-A001-2025-01-07",
+          "canonical_sha256": "1d4a54189fa1267ac2727bc4b85930d981cc6f16017fd9fc706727c67103e56a"
+        }
+      ]
+    },
+    {
+      "table": "accounts",
+      "source_path": "data/accounts/train.csv",
+      "rows": [
+        {
+          "row_number": 2,
+          "identifier_field": "account_id",
+          "identifier": "A001",
+          "canonical_sha256": "1b9fe6dedad84ad6ea000c11d4dc7fffe0cb5e66a68a92939b78c2666e3275dc"
+        },
+        {
+          "row_number": 3,
+          "identifier_field": "account_id",
+          "identifier": "A002",
+          "canonical_sha256": "419cd874a50579f2a8d321ca692c967705ab2178b5007e6121ddc2b55d547d71"
+        }
+      ]
+    },
+    {
+      "table": "channel_memberships",
+      "source_path": "data/channel_memberships/train.csv",
+      "rows": [
+        {
+          "row_number": 2,
+          "identifier_field": "channel_membership_id",
+          "identifier": "CM001",
+          "canonical_sha256": "44120845769260b111f4085bf900ee493cafd5d5a560d4cd0ab989c99f7f6c1f"
+        },
+        {
+          "row_number": 3,
+          "identifier_field": "channel_membership_id",
+          "identifier": "CM002",
+          "canonical_sha256": "a7ef106a195c83ffb6cd51d805e81a88d4027f08079a34113a7a08abb242b5c6"
+        }
+      ]
+    },
+    {
+      "table": "code_files",
+      "source_path": "data/code_files/train.csv",
+      "rows": [
+        {
+          "row_number": 2,
+          "identifier_field": "file_id",
+          "identifier": "F001",
+          "canonical_sha256": "0ef7876ca9f8f1a4b1587378bfaeea7f015f4dc5960a51785caeb016ae106227"
+        },
+        {
+          "row_number": 3,
+          "identifier_field": "file_id",
+          "identifier": "F002",
+          "canonical_sha256": "9ef88e715763002112e4b9555442986a54404e799a14ff24569935756538165d"
+        }
+      ]
+    },
+    {
+      "table": "commits",
+      "source_path": "data/commits/train.csv",
+      "rows": [
+        {
+          "row_number": 2,
+          "identifier_field": "commit_id",
+          "identifier": "CMT001",
+          "canonical_sha256": "63ab6405975baaace75d9692a62ff4a8596fd693063ee39358480d6638f018c7"
+        },
+        {
+          "row_number": 3,
+          "identifier_field": "commit_id",
+          "identifier": "CMT002",
+          "canonical_sha256": "8c6ac24e7e582ab16c25798ccf50d56f0fd2a9d1688b9482cb9356c5a248b46e"
+        }
+      ]
+    },
+    {
+      "table": "crm_activities",
+      "source_path": "data/crm_activities/train.csv",
+      "rows": [
+        {
+          "row_number": 2,
+          "identifier_field": "activity_id",
+          "identifier": "CA001-1",
+          "canonical_sha256": "1b53dd06728bb723159123da92a317108972973b3a4f6203d86e5a9288ccf2cd"
+        },
+        {
+          "row_number": 3,
+          "identifier_field": "activity_id",
+          "identifier": "CA001-2",
+          "canonical_sha256": "87ff921d8417d3266b08eb98ea4c0d0639501d6925c10f721cadd6e655558135"
+        }
+      ]
+    },
+    {
+      "table": "dashboard_suggestions",
+      "source_path": "data/dashboard_suggestions/train.csv",
+      "rows": [
+        {
+          "row_number": 2,
+          "identifier_field": "dashboard_name",
+          "identifier": "Escalation to Engineering",
+          "canonical_sha256": "1a7fabcdafeb618115e3afb09f526ee1a5efe1295de3209bf845c1d8b52f89ba"
+        },
+        {
+          "row_number": 3,
+          "identifier_field": "dashboard_name",
+          "identifier": "Service Risk and Reliability",
+          "canonical_sha256": "79460e531c49641d6185053bc987f972afb59fe0eecd217a687eb6bab83b5449"
+        }
+      ]
+    },
+    {
+      "table": "deployments",
+      "source_path": "data/deployments/train.csv",
+      "rows": [
+        {
+          "row_number": 2,
+          "identifier_field": "deployment_id",
+          "identifier": "DEP001",
+          "canonical_sha256": "ca8c420e3402f2545a4d20c4488d269a13f90859a405b177d83ea942ec042fd4"
+        },
+        {
+          "row_number": 3,
+          "identifier_field": "deployment_id",
+          "identifier": "DEP002",
+          "canonical_sha256": "baf820ae192f90e4b94877937dddb226ec9c30e193f8dd00e997b579a53b2a1c"
+        }
+      ]
+    },
+    {
+      "table": "document_links",
+      "source_path": "data/document_links/train.csv",
+      "rows": [
+        {
+          "row_number": 2,
+          "identifier_field": "document_link_id",
+          "identifier": "DL001",
+          "canonical_sha256": "d8f34eaf489af36cb50e737f74fbe0d1c36eda8d4098069c34f282a51d713fea"
+        },
+        {
+          "row_number": 3,
+          "identifier_field": "document_link_id",
+          "identifier": "DL002",
+          "canonical_sha256": "06f6c54732f102d5f9d8275e67db4556c271c3253efc31d3301bc07bbb918c49"
+        }
+      ]
+    },
+    {
+      "table": "documents",
+      "source_path": "data/documents/train.csv",
+      "rows": [
+        {
+          "row_number": 2,
+          "identifier_field": "document_id",
+          "identifier": "DOC-RUN-S001",
+          "canonical_sha256": "3118c7f94292326b15b436088cb49e8bf5847c5a0c63bfe32e8843d986ee26e5"
+        },
+        {
+          "row_number": 3,
+          "identifier_field": "document_id",
+          "identifier": "DOC001",
+          "canonical_sha256": "adf33803017e017b8a68cf018a2952cc5d7049fa142dca348387108f3951f35f"
+        }
+      ]
+    },
+    {
+      "table": "employees",
+      "source_path": "data/employees/train.csv",
+      "rows": [
+        {
+          "row_number": 2,
+          "identifier_field": "employee_id",
+          "identifier": "E001",
+          "canonical_sha256": "c36c2d60be5848c46777e2c307e93f1581fd6c4f09159743e237c0f726de4693"
+        },
+        {
+          "row_number": 3,
+          "identifier_field": "employee_id",
+          "identifier": "E002",
+          "canonical_sha256": "4f6c0b3db2a75d7f520a074127c2f194394c8c8cea0b8bab3c8de5e9f4c53a3b"
+        }
+      ]
+    },
+    {
+      "table": "epics",
+      "source_path": "data/epics/train.csv",
+      "rows": [
+        {
+          "row_number": 2,
+          "identifier_field": "epic_id",
+          "identifier": "EP001",
+          "canonical_sha256": "2fede632068e5b0bd224fafef894344797c13a574fbb35d23699c6ad92d762da"
+        },
+        {
+          "row_number": 3,
+          "identifier_field": "epic_id",
+          "identifier": "EP002",
+          "canonical_sha256": "ca83ee7f8b1438ceaff0ca61f94185d7ddaa8e9d7adf8fd318ef3d469bd621e6"
+        }
+      ]
+    },
+    {
+      "table": "incidents",
+      "source_path": "data/incidents/train.csv",
+      "rows": [
+        {
+          "row_number": 2,
+          "identifier_field": "incident_id",
+          "identifier": "INC001",
+          "canonical_sha256": "c2d195dfda7f19c2442a39e73fb7f5ece47e735994a31d3c0718b74ef8adecb3"
+        },
+        {
+          "row_number": 3,
+          "identifier_field": "incident_id",
+          "identifier": "INC002",
+          "canonical_sha256": "3932cd26e3e0398ef6b5528f13cd6eeff7cd2738763dcc278bd60749c19cba8d"
+        }
+      ]
+    },
+    {
+      "table": "meeting_attendees",
+      "source_path": "data/meeting_attendees/train.csv",
+      "rows": [
+        {
+          "row_number": 2,
+          "identifier_field": "meeting_attendee_id",
+          "identifier": "MA001",
+          "canonical_sha256": "313da23c333f82bf01e7d3c227dcf3de6885058c0ac3e20442c0f2739abdbc23"
+        },
+        {
+          "row_number": 3,
+          "identifier_field": "meeting_attendee_id",
+          "identifier": "MA002",
+          "canonical_sha256": "a927663351c3d8dc3bc658a66a64edf522a8fa7bd292fa9c0e5a3d9cf0e2fdb4"
+        }
+      ]
+    },
+    {
+      "table": "meetings",
+      "source_path": "data/meetings/train.csv",
+      "rows": [
+        {
+          "row_number": 2,
+          "identifier_field": "meeting_id",
+          "identifier": "MT001",
+          "canonical_sha256": "7c5b0e524340b69d03d678f4f586f6739717fdc69c03595ca675c645f2d6f9f0"
+        },
+        {
+          "row_number": 3,
+          "identifier_field": "meeting_id",
+          "identifier": "MT002",
+          "canonical_sha256": "1b90658df6f7a0f3124eca6efe65ec73abbd82e2dd85db816b99288b4543b25f"
+        }
+      ]
+    },
+    {
+      "table": "metric_definitions",
+      "source_path": "data/metric_definitions/train.csv",
+      "rows": [
+        {
+          "row_number": 2,
+          "identifier_field": "metric_name",
+          "identifier": "pr_review_latency_hours",
+          "canonical_sha256": "dad450931459527209ba4748279e0dbee1902aa6afafd7153831426fcda5c57e"
+        },
+        {
+          "row_number": 3,
+          "identifier_field": "metric_name",
+          "identifier": "incident_to_postmortem_hours",
+          "canonical_sha256": "fc594b541afa13d614872d64c310f8f826eae54fada2cbb30b3bc8ab0b4941a1"
+        }
+      ]
+    },
+    {
+      "table": "opportunities",
+      "source_path": "data/opportunities/train.csv",
+      "rows": [
+        {
+          "row_number": 2,
+          "identifier_field": "opportunity_id",
+          "identifier": "O001",
+          "canonical_sha256": "ab876085bf6c06cd73a62760fb5fcc17cff822f0805222ff48dd4ebb40cbbf8e"
+        },
+        {
+          "row_number": 3,
+          "identifier_field": "opportunity_id",
+          "identifier": "O002",
+          "canonical_sha256": "52f2565f3535161d9e76ae61b9798039d434e0da91cf12e91763f7163edd546c"
+        }
+      ]
+    },
+    {
+      "table": "postmortems",
+      "source_path": "data/postmortems/train.csv",
+      "rows": [
+        {
+          "row_number": 2,
+          "identifier_field": "postmortem_id",
+          "identifier": "PM001",
+          "canonical_sha256": "a84f01367116ca084495eaf9c7ac74ba859101437fc1d61bbeb09bb9298b3934"
+        },
+        {
+          "row_number": 3,
+          "identifier_field": "postmortem_id",
+          "identifier": "PM002",
+          "canonical_sha256": "fe153b0ffe5c83718b5385912bfc0ab2ee96a730d70b13f75a3dfc339217bcc4"
+        }
+      ]
+    },
+    {
+      "table": "projects",
+      "source_path": "data/projects/train.csv",
+      "rows": [
+        {
+          "row_number": 2,
+          "identifier_field": "project_id",
+          "identifier": "P001",
+          "canonical_sha256": "b7aad6ff1cf25892e457c09d7f44ca08f00340902e20ea9aea6821311b4ce7cb"
+        },
+        {
+          "row_number": 3,
+          "identifier_field": "project_id",
+          "identifier": "P002",
+          "canonical_sha256": "9a642635f29fab82d8edd8fd9c617b57b3f50771d599ac6ac09164cb9620f1bd"
+        }
+      ]
+    },
+    {
+      "table": "pull_requests",
+      "source_path": "data/pull_requests/train.csv",
+      "rows": [
+        {
+          "row_number": 2,
+          "identifier_field": "pr_id",
+          "identifier": "PR001",
+          "canonical_sha256": "d01fb7b439a04f043761eba438025bd1c833a7903bf56068c0bc364070296f93"
+        },
+        {
+          "row_number": 3,
+          "identifier_field": "pr_id",
+          "identifier": "PR002",
+          "canonical_sha256": "411c30815d0829581744883fa5306341d393f7a9f9620c73333c829e9f8c7a5f"
+        }
+      ]
+    },
+    {
+      "table": "renewals",
+      "source_path": "data/renewals/train.csv",
+      "rows": [
+        {
+          "row_number": 2,
+          "identifier_field": "renewal_id",
+          "identifier": "REN001",
+          "canonical_sha256": "475c10fd66d806444751c2454d100f2ac477405845f926ff36026c332e01ecf5"
+        },
+        {
+          "row_number": 3,
+          "identifier_field": "renewal_id",
+          "identifier": "REN002",
+          "canonical_sha256": "5b0e216bba8a8f974cb57616c4d383ccce27a467cd3a41cf76cf7f4da9602883"
+        }
+      ]
+    },
+    {
+      "table": "repositories",
+      "source_path": "data/repositories/train.csv",
+      "rows": [
+        {
+          "row_number": 2,
+          "identifier_field": "repo_id",
+          "identifier": "R001",
+          "canonical_sha256": "deb38241d41e132a2ef93fb01bb1dfa761868a4f0c512dd9be4a2e29b656bda5"
+        },
+        {
+          "row_number": 3,
+          "identifier_field": "repo_id",
+          "identifier": "R002",
+          "canonical_sha256": "f6225c19573b05cb6337a4163fd5ce13cc436d4b8740dcf1489fd5a5729aae59"
+        }
+      ]
+    },
+    {
+      "table": "services",
+      "source_path": "data/services/train.csv",
+      "rows": [
+        {
+          "row_number": 2,
+          "identifier_field": "service_id",
+          "identifier": "S001",
+          "canonical_sha256": "a0dd16059c401892c4088d43da55bb374583eb42f33928a44295f775d7a3ff9e"
+        },
+        {
+          "row_number": 3,
+          "identifier_field": "service_id",
+          "identifier": "S002",
+          "canonical_sha256": "7f22a851b0ffb093e2e79095beae13f66471adbf5c95a6f36c6726a248761479"
+        }
+      ]
+    },
+    {
+      "table": "slack_channels",
+      "source_path": "data/slack_channels/train.csv",
+      "rows": [
+        {
+          "row_number": 2,
+          "identifier_field": "channel_id",
+          "identifier": "CH001",
+          "canonical_sha256": "52e0c40f1a36fcd95d533a5ceebba361886cbb8fa732e570ee349b497ce454a7"
+        },
+        {
+          "row_number": 3,
+          "identifier_field": "channel_id",
+          "identifier": "CH002",
+          "canonical_sha256": "f0f5a7d04718cbd445755554570e4dda843ec752070c7f94d15f4487c9b6f2de"
+        }
+      ]
+    },
+    {
+      "table": "slack_messages",
+      "source_path": "data/slack_messages/train.csv",
+      "rows": [
+        {
+          "row_number": 2,
+          "identifier_field": "message_id",
+          "identifier": "MSG001",
+          "canonical_sha256": "7083f55841d0fc713cad4d2f88e50a40fea31817e4b85faa4bfb95be01646c74"
+        },
+        {
+          "row_number": 3,
+          "identifier_field": "message_id",
+          "identifier": "MSG002",
+          "canonical_sha256": "dcd92bd193b7e0d17fc20ce9cf79d7a0575a4d6f40aa2840f4fa8cb71a9c2064"
+        }
+      ]
+    },
+    {
+      "table": "slack_threads",
+      "source_path": "data/slack_threads/train.csv",
+      "rows": [
+        {
+          "row_number": 2,
+          "identifier_field": "thread_id",
+          "identifier": "TH001",
+          "canonical_sha256": "b5aacd3dc78367f1da771f947a1ef1258d2914d8c4ff091eb35a277ee9a2cfe4"
+        },
+        {
+          "row_number": 3,
+          "identifier_field": "thread_id",
+          "identifier": "TH002",
+          "canonical_sha256": "6353a8d6be8399fc7305fe2d3bc32a45f1b1f72dd32aa5a984c9cd7dc2f455bc"
+        }
+      ]
+    },
+    {
+      "table": "support_tickets",
+      "source_path": "data/support_tickets/train.csv",
+      "rows": [
+        {
+          "row_number": 2,
+          "identifier_field": "ticket_id",
+          "identifier": "TKT001",
+          "canonical_sha256": "05b5d19c559c0e79ef08d81137be5ba5cfc743a7388d4c71bc43611427d58fdd"
+        },
+        {
+          "row_number": 3,
+          "identifier_field": "ticket_id",
+          "identifier": "TKT002",
+          "canonical_sha256": "467fc3ec20069271126f7a1c6223dae1df4caf7c6fcb02393dca18f2028e0393"
+        }
+      ]
+    },
+    {
+      "table": "task_comments",
+      "source_path": "data/task_comments/train.csv",
+      "rows": [
+        {
+          "row_number": 2,
+          "identifier_field": "comment_id",
+          "identifier": "TC001",
+          "canonical_sha256": "99419744f82b456f01f29ca1a485bb00105492cffd84a91e0801b4cb41cb156a"
+        },
+        {
+          "row_number": 3,
+          "identifier_field": "comment_id",
+          "identifier": "TC002",
+          "canonical_sha256": "539ff3851943edba14c07ea9e7ab027467bdf4300aa8f5f3ccfe1c3164cec50d"
+        }
+      ]
+    },
+    {
+      "table": "task_status_history",
+      "source_path": "data/task_status_history/train.csv",
+      "rows": [
+        {
+          "row_number": 2,
+          "identifier_field": "status_event_id",
+          "identifier": "TSH001",
+          "canonical_sha256": "10f48e50e8a3cf2802d66de15676699641c29807b91df926a2597ef1ad467f6c"
+        },
+        {
+          "row_number": 3,
+          "identifier_field": "status_event_id",
+          "identifier": "TSH002",
+          "canonical_sha256": "cf8010ffff8c3406f1e56137cbdc35a4cc18bfe07de5db258bc6dc310405d474"
+        }
+      ]
+    },
+    {
+      "table": "tasks",
+      "source_path": "data/tasks/train.csv",
+      "rows": [
+        {
+          "row_number": 2,
+          "identifier_field": "task_id",
+          "identifier": "TASK001",
+          "canonical_sha256": "feac3b5b79aa67ff4b13f295c80e5671dd897da20801fc9e6ca840e9eae7c0d0"
+        },
+        {
+          "row_number": 3,
+          "identifier_field": "task_id",
+          "identifier": "TASK002",
+          "canonical_sha256": "bedeccfeec3175fc7aafc44c53db5f22e80c1f64e9ac43f7f9aecd26972a6c12"
+        }
+      ]
+    },
+    {
+      "table": "teams",
+      "source_path": "data/teams/train.csv",
+      "rows": [
+        {
+          "row_number": 2,
+          "identifier_field": "team_id",
+          "identifier": "T001",
+          "canonical_sha256": "2f26b8309473cb7191e58bcff9471b3e8727af2e267cf5d6e262a5878bcab14b"
+        },
+        {
+          "row_number": 3,
+          "identifier_field": "team_id",
+          "identifier": "T002",
+          "canonical_sha256": "6393cf4fe6553840e9ec6bee097baed468e78ef12e21915afa925855d971f5c1"
+        }
+      ]
+    },
+    {
+      "table": "thread_participants",
+      "source_path": "data/thread_participants/train.csv",
+      "rows": [
+        {
+          "row_number": 2,
+          "identifier_field": "thread_participant_id",
+          "identifier": "TP001",
+          "canonical_sha256": "861f72859606ec8f7b6b76c9f4068fcc63017f57f8bb417c3644b2bf105edd80"
+        },
+        {
+          "row_number": 3,
+          "identifier_field": "thread_participant_id",
+          "identifier": "TP002",
+          "canonical_sha256": "b9ba090fcb1cda4378bd8934bd6b617fbf103b07120c3dacb55a93acb78ce4d4"
+        }
+      ]
+    }
+  ]
+}

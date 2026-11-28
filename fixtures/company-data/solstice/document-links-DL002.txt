@@ -1,0 +1,7 @@
+Synthetic Solstice sample — document_links
+
+document_link_id: DL002
+document_id: DOC001
+target_type: project
+target_id: P002
+link_role: supports

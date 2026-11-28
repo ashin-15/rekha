@@ -1,0 +1,9 @@
+Synthetic Solstice sample — crm_activities
+
+activity_id: CA001-2
+account_id: A001
+opportunity_id: O001
+employee_id: E017
+activity_type: qbr
+timestamp: 2025-01-14T11:00:00
+outcome: risk_identified

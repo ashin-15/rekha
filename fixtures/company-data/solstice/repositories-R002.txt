@@ -1,0 +1,8 @@
+Synthetic Solstice sample — repositories
+
+repo_id: R002
+repo_name: customer-workspace
+service_id: S002
+owner_team_id: T002
+language_primary: typescript
+criticality_tier: critical

@@ -1,0 +1,9 @@
+Synthetic Solstice sample — renewals
+
+renewal_id: REN002
+account_id: A002
+renewal_due_date: 2025-04-12
+renewal_status: pending
+arr_before_usd: 180000.0
+arr_after_usd:
+primary_risk_driver: none

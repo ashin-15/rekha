@@ -1,0 +1,47 @@
+{
+  "version": "1",
+  "records": [
+    {
+      "source_key": "solstice_slack_messages_MSG001",
+      "kind": "message",
+      "title": "slack_messages MSG001",
+      "text": "Synthetic Solstice sample — slack_messages\n\nmessage_id: MSG001\nthread_id: TH001\nauthor_employee_id: E017\ntimestamp: 2025-01-07T09:00:00\nmessage_type: escalation\nmessage_text: NorthRiver is timing out on workflow approvals in prod.\ncontains_decision_flag: False\ncontains_action_item_flag: True\n"
+    },
+    {
+      "source_key": "solstice_slack_messages_MSG002",
+      "kind": "message",
+      "title": "slack_messages MSG002",
+      "text": "Synthetic Solstice sample — slack_messages\n\nmessage_id: MSG002\nthread_id: TH001\nauthor_employee_id: E010\ntimestamp: 2025-01-08T10:00:00\nmessage_type: update\nmessage_text: Queue depth spiked after the hotfix deploy. Investigating now.\ncontains_decision_flag: False\ncontains_action_item_flag: True\n"
+    },
+    {
+      "source_key": "solstice_slack_messages_MSG003",
+      "kind": "message",
+      "title": "slack_messages MSG003",
+      "text": "Synthetic Solstice sample — slack_messages\n\nmessage_id: MSG003\nthread_id: TH001\nauthor_employee_id: E023\ntimestamp: 2025-01-09T11:00:00\nmessage_type: decision\nmessage_text: Roll back DEP001 and ship a safer patch after review.\ncontains_decision_flag: True\ncontains_action_item_flag: True\n"
+    },
+    {
+      "source_key": "solstice_support_tickets_TKT001",
+      "kind": "ticket",
+      "title": "support_tickets TKT001",
+      "text": "Synthetic Solstice sample — support_tickets\n\nticket_id: TKT001\naccount_id: A001\nreporter_type: customer\nissue_category: performance\nseverity: critical\nopened_at: 2025-01-08T08:30:00\nresolved_at: \nstatus: in_progress\nowner_team_id: T006\nlinked_incident_id: INC001\n"
+    },
+    {
+      "source_key": "solstice_support_tickets_TKT002",
+      "kind": "ticket",
+      "title": "support_tickets TKT002",
+      "text": "Synthetic Solstice sample — support_tickets\n\nticket_id: TKT002\naccount_id: A003\nreporter_type: customer\nissue_category: billing\nseverity: high\nopened_at: 2025-01-11T09:15:00\nresolved_at: \nstatus: in_progress\nowner_team_id: T006\nlinked_incident_id: \n"
+    },
+    {
+      "source_key": "solstice_tasks_TASK001",
+      "kind": "ticket",
+      "title": "tasks TASK001",
+      "text": "Synthetic Solstice sample — tasks\n\ntask_id: TASK001\nepic_id: EP001\nproject_id: P001\nsource_system: jira\ntask_type: incident_action\nsummary: Stabilize Workflow API latency for NorthRiver incident\nstatus: done\npriority: critical\nassignee_employee_id: E010\nreporter_employee_id: E017\nowner_team_id: T001\nlinked_account_id: A001\nlinked_incident_id: INC001\nlinked_ticket_id: TKT001\nlinked_service_id: S001\ncreated_at: 2025-01-08T09:00:00\ndue_at: 2025-01-09T17:00:00\ncompleted_at: 2025-01-09T18:00:00\n"
+    },
+    {
+      "source_key": "solstice_tasks_TASK002",
+      "kind": "ticket",
+      "title": "tasks TASK002",
+      "text": "Synthetic Solstice sample — tasks\n\ntask_id: TASK002\nepic_id: EP002\nproject_id: P002\nsource_system: asana\ntask_type: implementation_step\nsummary: Enable NorthRiver workspace provisioning workflow\nstatus: in_review\npriority: high\nassignee_employee_id: E012\nreporter_employee_id: E020\nowner_team_id: T002\nlinked_account_id: A001\nlinked_incident_id: \nlinked_ticket_id: \nlinked_service_id: S002\ncreated_at: 2025-01-10T10:00:00\ndue_at: 2025-01-16T17:00:00\ncompleted_at: \n"
+    }
+  ]
+}

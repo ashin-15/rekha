@@ -1,0 +1,9 @@
+Synthetic Solstice sample — task_status_history
+
+status_event_id: TSH001
+task_id: TASK001
+changed_at: 2025-01-08T11:00:00
+from_status: todo
+to_status: in_progress
+changed_by_employee_id: E010
+change_reason: triage

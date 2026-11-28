@@ -1,0 +1,8 @@
+Synthetic Solstice sample — teams
+
+team_id: T006
+team_name: Support Operations
+department: support
+org_leader_id: E006
+cost_center: CC-T006
+primary_system: service_now

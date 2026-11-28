@@ -1,0 +1,7 @@
+Synthetic Solstice sample — slack_channels
+
+channel_id: CH001
+channel_name: eng-platform
+channel_type: team
+owner_team_id: T001
+visibility: public_internal

@@ -3,11 +3,13 @@
 import { Button } from "@/components/ui/button";
 
 import { useEffect, useRef, useState } from "react";
-import type { DragEvent, FormEvent } from "react";
+import type { DragEvent, FormEvent, ReactNode, Ref } from "react";
 import { ID_PATTERN, MAX_UPLOAD_BYTES, requiresSourceKey, uploadFormat } from "../contract";
 import type { Ingestion, IngestionFormat, Job, SourceFailure } from "../contract";
 import { WorkbenchIcon } from "./workbench-icon";
 import { errorMessage, useLatestRequest, workspaceRequest } from "./api";
+import { runImportBatch } from "./import-batch";
+import type { ImportStatus, Upload } from "./import-batch";
 
 const jobLabels: Record<Job["status"], string> = {
   queued: "Queued",
@@ -45,20 +47,16 @@ function SourceErrors({ errors }: { errors: SourceFailure[] }) {
   );
 }
 
-export function JobStatus({ id, ingestion, credential, onIndexed, label, kind }: {
+export function JobStatus({ id, credential, kind = "deletion" }: {
   id: string;
-  ingestion?: Ingestion;
   credential?: string;
-  onIndexed?: () => void;
-  label?: string;
   kind?: Job["kind"];
 }) {
   const [job, setJob] = useState<Job>();
   const [failure, setFailure] = useState<string>();
   const [attempt, setAttempt] = useState(0);
   const cleanupStatus = useRef<HTMLDivElement>(null);
-  const deletion = (kind ?? (ingestion ? "ingestion" : "deletion")) === "deletion";
-  const labels = deletion ? deletionLabels : jobLabels;
+  const deletion = kind === "deletion";
 
   useEffect(() => {
     if (deletion) cleanupStatus.current?.focus();
@@ -71,14 +69,12 @@ export function JobStatus({ id, ingestion, credential, onIndexed, label, kind }:
       try {
         const result = await workspaceRequest<Job>(`jobs/${encodeURIComponent(id)}`, credential, controller.signal);
         if (controller.signal.aborted) return;
-        if (result.id !== id || result.kind !== (deletion ? "deletion" : "ingestion")) {
+        if (result.id !== id || result.kind !== kind) {
           throw new Error("Unexpected job response");
         }
         setJob(result);
         if (result.status === "queued" || result.status === "running") {
           timer = setTimeout(poll, 1_000);
-        } else if (!deletion && result.counts.succeeded > 0) {
-          onIndexed?.();
         }
       } catch (error) {
         if (!controller.signal.aborted) {
@@ -92,8 +88,33 @@ export function JobStatus({ id, ingestion, credential, onIndexed, label, kind }:
       controller.abort();
       clearTimeout(timer);
     };
-  }, [id, credential, attempt, deletion, onIndexed]);
+  }, [id, credential, attempt, kind]);
 
+  return (
+    <JobResult job={job} kind={kind} label={deletion ? "Source cleanup" : "Latest import"} statusRef={cleanupStatus}>
+      {failure && (
+        <>
+          <p className="error" role="alert">{failure}</p>
+          <Button type="button" variant="outline" size="lg" onClick={() => { setFailure(undefined); setAttempt(attempt + 1); }}>
+            Retry status
+          </Button>
+        </>
+      )}
+    </JobResult>
+  );
+}
+
+function JobResult({ job, ingestion, label, kind = "ingestion", statusRef, announce = true, children }: {
+  job?: Job;
+  ingestion?: Ingestion;
+  label: string;
+  kind?: Job["kind"];
+  statusRef?: Ref<HTMLDivElement>;
+  announce?: boolean;
+  children?: ReactNode;
+}) {
+  const deletion = kind === "deletion";
+  const labels = deletion ? deletionLabels : jobLabels;
   const errors = new Map<string, SourceFailure>();
   for (const error of [...(ingestion?.rejected_sources ?? []), ...(deletion ? [] : job?.errors ?? [])]) {
     errors.set(`${error.input_index}:${error.code}`, error);
@@ -102,8 +123,9 @@ export function JobStatus({ id, ingestion, credential, onIndexed, label, kind }:
   const ready = job ? job.counts.succeeded + job.counts.unchanged : 0;
 
   return (
-    <section className="job" data-status={job?.status} aria-label={label ?? (deletion ? "Source cleanup" : "Latest import")}>
-      <div className="job-status" role="status" ref={cleanupStatus} tabIndex={deletion ? -1 : undefined}>
+    <section className="job" data-status={job?.status} aria-label={label}>
+      <div className="job-status" role="status" aria-live={announce ? undefined : "off"} ref={statusRef}
+        tabIndex={deletion ? -1 : undefined}>
         <strong>{job?.status === "succeeded" && <WorkbenchIcon name="check" />}{job ? labels[job.status] : deletion ? "Source deleted. Cleanup status pending." : "Import submitted"}</strong>
         {job && !deletion && (
           <>
@@ -115,26 +137,18 @@ export function JobStatus({ id, ingestion, credential, onIndexed, label, kind }:
         )}
       </div>
       <SourceErrors errors={[...errors.values()]} />
-      {failure && (
-        <>
-          <p className="error" role="alert">{failure}</p>
-          <Button type="button" variant="outline" size="lg" onClick={() => { setFailure(undefined); setAttempt(attempt + 1); }}>
-            Retry status
-          </Button>
-        </>
-      )}
+      {children}
     </section>
   );
 }
 
 type SelectedFile = { file: File; key: string; format?: IngestionFormat };
-type UploadStatus = { error: string } | { result: Ingestion };
 type Batch = {
   attempt: number;
-  files: { filename: string; status?: UploadStatus }[];
+  files: { filename: string; status: ImportStatus }[];
 };
 
-function prepareUpload({ file, key, format }: SelectedFile) {
+function prepareUpload({ file, key, format }: SelectedFile): Upload | { error: string } {
   if (!format) return { error: "Choose Markdown, plain text, a JSON export, or a Backstage YAML snapshot." };
   if (file.size === 0) return { error: "Choose a file with content." };
   if (file.size > MAX_UPLOAD_BYTES) return { error: "The file exceeds the 2 MiB limit." };
@@ -148,7 +162,7 @@ export type ReplacementTarget = { key: string; format: "markdown" | "text" };
 
 export function Intake({ credential, onIndexed, replacement, cancelReplacement }: {
   credential?: string;
-  onIndexed: () => void;
+  onIndexed?: () => void;
   replacement?: ReplacementTarget;
   cancelReplacement: () => void;
 }) {
@@ -160,7 +174,9 @@ export function Intake({ credential, onIndexed, replacement, cancelReplacement }
   const [issue, setIssue] = useState<string>();
   const [batch, setBatch] = useState<Batch>();
   const multiple = selected.length > 1;
-  const uploadingIndex = batch?.files.findIndex(({ status }) => !status);
+  const completed = batch?.files.filter(({ status }) => status.phase === "finished" || status.phase === "error").length ?? 0;
+  const reconnecting = batch?.files.some(({ status }) => status.phase === "status_retry");
+  const throttled = batch?.files.some(({ status }) => status.phase === "upload_retry");
 
   useEffect(() => {
     if (fileInput.current) fileInput.current.value = "";
@@ -187,7 +203,7 @@ export function Intake({ credential, onIndexed, replacement, cancelReplacement }
     selectFiles(files);
   }
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
     if (selected.length === 0) {
@@ -201,58 +217,46 @@ export function Intake({ credential, onIndexed, replacement, cancelReplacement }
     }
 
     const candidates = selected.map((entry) => prepareUpload(replacement ? { ...entry, key: replacement.key } : entry));
-    if (candidates.length === 1 && candidates[0].error) {
+    if (candidates.length === 1 && "error" in candidates[0]) {
       setIssue(candidates[0].error);
       return;
     }
     const keyCounts = new Map<string, number>();
     for (const candidate of candidates) {
-      if (candidate.format && requiresSourceKey(candidate.format)) {
+      if ("format" in candidate && requiresSourceKey(candidate.format)) {
         keyCounts.set(candidate.key, (keyCounts.get(candidate.key) ?? 0) + 1);
       }
     }
     const uploads = candidates.map((candidate) => {
-      if (candidate.format && requiresSourceKey(candidate.format) && (keyCounts.get(candidate.key) ?? 0) > 1) {
+      if ("format" in candidate && requiresSourceKey(candidate.format) && (keyCounts.get(candidate.key) ?? 0) > 1) {
         return { error: "Use a unique source key in this batch." };
       }
       return candidate;
     });
     setBatch((previous) => ({
       attempt: (previous?.attempt ?? 0) + 1,
-      files: uploads.map(({ error }, index) => ({
+      files: uploads.map((upload, index) => ({
         filename: selected[index].file.name,
-        status: error ? { error } : undefined,
+        status: "error" in upload ? { phase: "error", error: upload.error } : { phase: "waiting" },
       })),
     }));
     setIssue(undefined);
-    if (!uploads.some((upload) => upload.format)) return;
+    if (!uploads.some((upload) => "format" in upload)) return;
 
     setPending(true);
-    const signal = startRequest();
-    try {
-      for (const [index, upload] of uploads.entries()) {
-        if (!upload.format) continue;
-        const data = new FormData();
-        data.append("format", upload.format);
-        data.append("file", upload.file);
-        if (requiresSourceKey(upload.format)) data.append("source_key", upload.key);
-
-        let status: UploadStatus;
-        try {
-          const result = await workspaceRequest<Ingestion>("ingestions", credential, signal, data);
-          status = { result };
-        } catch (error) {
-          status = { error: errorMessage(error) };
-        }
-        if (signal.aborted) return;
+    runImportBatch(
+      uploads.map((upload) => "format" in upload ? upload : undefined),
+      credential,
+      startRequest(),
+      (index, status) => {
         setBatch((current) => current && ({
           ...current,
           files: current.files.map((file, position) => position === index ? { ...file, status } : file),
         }));
-      }
-    } finally {
-      if (!signal.aborted) setPending(false);
-    }
+      },
+      () => setPending(false),
+      onIndexed,
+    );
   }
 
   return (
@@ -322,30 +326,47 @@ export function Intake({ credential, onIndexed, replacement, cancelReplacement }
             <p className="hint">A catalog snapshot replaces the previous snapshot for the catalog and environment named in its header.</p>
           )}
           <Button type="submit" variant="outline" size="lg" disabled={pending}>
-            {pending ? "Uploading…" : multiple ? "Import sources" : "Import source"}
+            {pending ? "Import in progress" : multiple ? "Import sources" : "Import source"}
           </Button>
           <div role="status" className="sr-only">
-            {pending ? "Uploading selected files" : multiple ? `${selected.length} files selected` : selected[0]?.file.name}
+            {pending ? null : multiple ? `${selected.length} files selected` : selected[0]?.file.name}
           </div>
           {issue && <p className="error" role="alert">{issue}</p>}
         </form>
       </div>
       <div className="intake-jobs">
         <h2>Indexing status</h2>
+        {batch && (batch.files.length > 1 || reconnecting || throttled) && (
+          <div className="job-status">
+            <div role="status">
+              {batch.files.length > 1 && <div>{completed} of {batch.files.length} files finished</div>}
+              {reconnecting && <div>Reconnecting to check import status. Already submitted files will be checked again automatically.</div>}
+              {!reconnecting && throttled && <div>Uploads are temporarily limited. Import will resume automatically.</div>}
+            </div>
+            {batch.files.length > 1 && (
+              <progress className="job-progress" aria-label="Files finished" value={completed} max={batch.files.length} />
+            )}
+          </div>
+        )}
         {batch ? batch.files.map(({ filename, status }, index) => {
           const label = batch.files.length > 1 ? `Import ${filename}` : "Latest import";
+          const announce = batch.files.length === 1;
           return (
             <div className="intake-result" key={`${batch.attempt}:${index}`}>
               <p className="intake-filename">{filename}</p>
-              {status && "result" in status ? (
-                <JobStatus id={status.result.job_id} ingestion={status.result} label={label}
-                  credential={credential} onIndexed={credential ? onIndexed : undefined} />
+              {status.phase === "finished" || status.phase === "tracking" || status.phase === "status_retry" ? (
+                <JobResult ingestion={status.ingestion} job={status.job} label={label} announce={announce} />
               ) : (
                 <section className="job" aria-label={label}>
-                  {status ? (
-                    <p className="error" role="alert">{status.error}</p>
+                  {status.phase === "error" ? (
+                    <>
+                      <p className="error" role="alert">{status.error}</p>
+                      <SourceErrors errors={status.ingestion?.rejected_sources ?? []} />
+                    </>
                   ) : (
-                    <div role="status">{index === uploadingIndex ? "Uploading file" : "Waiting for upload"}</div>
+                    <div role="status" aria-live={announce ? undefined : "off"}>
+                      {status.phase === "uploading" ? "Uploading file" : "Waiting for upload"}
+                    </div>
                   )}
                 </section>
               )}

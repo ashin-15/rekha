@@ -1,0 +1,11 @@
+Synthetic Solstice sample — meetings
+
+meeting_id: MT001
+meeting_type: incident_review
+title: Workflow API incident review
+held_at: 2025-01-10T15:00:00
+owner_employee_id: E023
+linked_project_id: P001
+linked_account_id: A001
+linked_incident_id: INC001
+notes_document_id: DOC002

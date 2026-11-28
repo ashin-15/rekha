@@ -102,7 +102,7 @@ export function DocumentInventory({ credential, remove, replace }: {
                 </TableCell>
                 <TableCell data-index-status={item.status}>{statusLabels[item.status]}</TableCell>
                 <TableCell>
-                  {item.replacement_format && <button className="brief-link" type="button" disabled={deleting}
+                  {item.replacement_format && <button className="secondary inventory-action" type="button" disabled={deleting}
                     onClick={() => {
                       if (item.replacement_format) replace({ key: item.source_key, format: item.replacement_format });
                     }}>
@@ -114,7 +114,7 @@ export function DocumentInventory({ credential, remove, replace }: {
                       <button className="brief-link error" type="button" disabled={deleting} onClick={() => void deleteDocument(item.id)}>Confirm delete</button>
                       <button className="brief-link" type="button" disabled={deleting} onClick={() => setConfirmId(undefined)}>Cancel</button>
                     </div>
-                  ) : <button className="brief-link" type="button" disabled={deleting} onClick={() => setConfirmId(item.id)}>
+                  ) : <button className="secondary inventory-action" type="button" disabled={deleting} onClick={() => setConfirmId(item.id)}>
                     Delete<span className="sr-only"> {item.title}</span>
                   </button>)}
                 </TableCell>

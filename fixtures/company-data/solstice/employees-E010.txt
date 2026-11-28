@@ -1,0 +1,12 @@
+Synthetic Solstice sample — employees
+
+employee_id: E010
+full_name_synthetic: Dakota Reed
+department: engineering
+team_id: T001
+role_title: Staff Engineer
+manager_id: E001
+location: Houston
+seniority_band: mid
+start_date: 2024-06-20
+employment_status: active

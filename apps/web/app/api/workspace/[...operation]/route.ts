@@ -146,7 +146,8 @@ async function handle(request: Request, context: Context) {
     // The UI reads status for failures. Never return upstream error details to the browser.
     if (!response.ok) {
       if (response.status === 404) return errorResponse(404, "The requested resource was not found.");
-      return errorResponse(response.status, "The API could not complete the request.");
+      const retryAfter = name === "ingestions" || name === "jobs" ? response.headers.get("Retry-After") : null;
+      return errorResponse(response.status, "The API could not complete the request.", retryAfter);
     }
     if (!response.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
       return errorResponse(503, "The API sent an unexpected response.");

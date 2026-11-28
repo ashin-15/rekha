@@ -13,7 +13,7 @@ const failureMessages: Readonly<Record<number, string>> = {
 };
 
 export class WorkspaceError extends Error {
-  constructor(readonly status: number) {
+  constructor(readonly status: number, readonly retryAfter?: string | null) {
     super(failureMessages[status] ?? "The API is temporarily unavailable. Try again.");
   }
 }
@@ -55,7 +55,7 @@ export async function workspaceRequest<Result>(
     cache: "no-store",
     signal,
   });
-  if (!response.ok) throw new WorkspaceError(response.status);
+  if (!response.ok) throw new WorkspaceError(response.status, response.headers.get("Retry-After"));
   const result: unknown = await response.json();
   if (!result || typeof result !== "object" || Array.isArray(result)) {
     throw new WorkspaceError(503);

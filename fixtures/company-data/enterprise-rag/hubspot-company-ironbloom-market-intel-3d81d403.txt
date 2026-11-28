@@ -1,0 +1,14 @@
+IronBloom Market Intelligence
+
+Customer snapshot: IronBloom is a market-intel layer used by HFT desk and quant research. Very latency- and cost-sensitive — top-of-book response must be <=10ms p99 for some endpoints, other endpoints allow 50-100ms. AE/Dom met CTO (Maya Liu) + infra lead (Tom Anders) 2026-02-25. They want to move from a bespoke CPU inference farm to a mix of dedicated GPU for critical endpoints + private deployment inside their VPC for regulatory data. Key ask: how to get to <10ms p99 without exploding cost; open to quantization (4-bit), aggressive batching only if it doesn't push tail latency.
+Run Redwood perf benchmark w/ 4-bit quant + batching + prefix caching; compare p99 and cost vs baseline by 2026-03-18
+SLA: 10ms p99 hard requirement for top-of-book responses
+Procurement: legal review of on-prem license
+Accuracy: quantization quality target unclear
+2026-02-18 - initial inbound: interest form; flagged as enterprise opportunity
+2026-02-24 - demo w/ Redwood API: basic latency numbers shared (hosted baseline 45ms p95 for sample model)
+2026-02-25 - Discovery call (ff_9876_ironbloom_poc): detailed infra requirements, Maya (CTO) emphasized 10ms p99 need; asked about on-prem package
+2026-02-28 - SE (Rhea) deep-dive: discussed batching trade-offs, prefix/KV caching, and streaming vs non-streaming responses
+2026-03-02 - Security checklist submitted: SOC2 cert + KMS integration requested (ticket SEC-2304)
+2026-03-04 - Pricing/distribution: drive deck shared; legal flagged VPC-to-on-prem licensing questions
+2026-03-05 - Agreement to run 3-step perf benchmark: baseline, quantized-4bit, quantized-4bit+batching+caching. Redwood to provision dedicated test GPUs and short-term private control plane for run.

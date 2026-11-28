@@ -1,0 +1,11 @@
+Synthetic Solstice sample — opportunities
+
+opportunity_id: O002
+account_id: A002
+owner_employee_id: E017
+stage: closed_won
+pipeline_type: expansion
+expected_close_date: 2025-02-07
+contract_value_usd: 150000.0
+win_probability: 0.98
+implementation_complexity_band: medium

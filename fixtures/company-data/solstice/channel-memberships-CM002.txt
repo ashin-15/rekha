@@ -1,0 +1,7 @@
+Synthetic Solstice sample — channel_memberships
+
+channel_membership_id: CM002
+channel_id: CH001
+employee_id: E009
+membership_role: member
+joined_at: 2024-12-23T09:00:00

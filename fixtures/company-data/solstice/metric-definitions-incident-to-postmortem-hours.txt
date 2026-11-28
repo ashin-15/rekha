@@ -1,0 +1,6 @@
+Synthetic Solstice sample — metric_definitions
+
+metric_name: incident_to_postmortem_hours
+metric_category: reliability
+grain: incident
+definition: Time from incident open to postmortem publication.

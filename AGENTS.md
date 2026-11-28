@@ -76,6 +76,11 @@ wording in the handoff and use the
 
 ## Commit and changelog rule
 
+The `main` branch is protected. Commit on a feature branch, push that branch,
+and open a pull request targeting `main` with `gh pr create`. Let GitHub
+enforce the required checks and reviews. Never push directly to `main` or
+bypass its protection. Merge only when explicitly instructed.
+
 Commit only when the requested feature, fix, documentation change, or other
 task is complete. Confirm its acceptance criteria, run the relevant checks,
 review the staged diff, and stage only the completed work. Keep in-progress,

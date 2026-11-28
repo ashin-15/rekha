@@ -1,0 +1,12 @@
+Synthetic Solstice sample — employees
+
+employee_id: E017
+full_name_synthetic: Jordan Parker
+department: customer_success
+team_id: T005
+role_title: Customer Success Manager
+manager_id: E005
+location: Austin
+seniority_band: senior
+start_date: 2024-05-16
+employment_status: active
