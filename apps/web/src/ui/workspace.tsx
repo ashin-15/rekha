@@ -1,6 +1,6 @@
 "use client";
 
-import { FileStack, LayoutDashboard, MessageSquareText, Network, Workflow, PanelLeftClose, PanelLeftOpen, Plus, Search, ShieldCheck } from "lucide-react";
+import { FileStack, LayoutDashboard, MessageSquareText, Network, Workflow, PanelLeftClose, PanelLeftOpen, Plus, RefreshCw, Search, ShieldCheck } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { deskFromPath, deskPaths, type Desk } from "../desk-routing";
@@ -12,6 +12,7 @@ import { DocumentInventory } from "./document-inventory";
 import { EvidenceDialog } from "./evidence-dialog";
 import { FindingsDesk } from "./findings-desk";
 import { ImpactDesk } from "./impact-desk";
+import { Hint } from "./hint";
 import { KnowledgeGraph } from "./knowledge-graph";
 import { Intake, JobStatus } from "./intake";
 import type { ReplacementTarget } from "./intake";
@@ -50,6 +51,8 @@ export function Workspace({ mode, accountEmail, demoCredentialLogin, initialDesk
   const [findingKind, setFindingKind] = useState<IssueFilters["kind"]>();
   const [replacement, setReplacement] = useState<ReplacementTarget>();
   const [importOpen, setImportOpen] = useState(false);
+  const [inventoryRevision, setInventoryRevision] = useState(0);
+  const [inventoryPending, setInventoryPending] = useState(true);
   const [collapsed, setCollapsed] = useState(false);
   const [credential, setCredential] = useState<string>();
   const credentialInput = useRef<HTMLInputElement>(null);
@@ -194,10 +197,16 @@ export function Workspace({ mode, accountEmail, demoCredentialLogin, initialDesk
               {mock && <p className="mock-banner">Synthetic mock results from OpenAPI 0.1.0. Uploads here simulate indexing.</p>}
               <header className="desk-header">
                 <h1 ref={deskHeading} tabIndex={-1}>{activeDesk.title}</h1>
-                {desk === "sources" && <button type="button" className="primary hub-import-button" onClick={() => {
+                {desk === "sources" && <div className="hub-header-actions">
+                  <Hint content="Refresh documents"><button type="button" className="hub-icon-button hub-refresh-button"
+                    aria-label="Refresh documents" disabled={inventoryPending} onClick={() => {
+                      setInventoryPending(true);
+                      setInventoryRevision((value) => value + 1);
+                    }}><RefreshCw size={16} aria-hidden="true" /></button></Hint>
+                  <button type="button" className="primary hub-import-button" onClick={() => {
                   setReplacement(undefined);
                   setImportOpen(true);
-                }}><Plus size={16} aria-hidden="true" />Import Source</button>}
+                }}><Plus size={16} aria-hidden="true" />Import Source</button></div>}
               </header>
               {desk === "overview" && <>
                 <OverviewSummary key={resultRevision} credential={credential} openFindings={(kind) => {
@@ -219,7 +228,8 @@ export function Workspace({ mode, accountEmail, demoCredentialLogin, initialDesk
               </div>
               <div className="desk-panel" hidden={desk !== "sources"}>
                 {desk === "sources" && (
-                  <DocumentInventory key={resultRevision} credential={credential} remove={deleteSource}
+                  <DocumentInventory key={`${resultRevision}-${inventoryRevision}`} credential={credential} remove={deleteSource}
+                    onPendingChange={setInventoryPending}
                     replace={(target) => {
                       setReplacement(target);
                       setImportOpen(true);

@@ -178,6 +178,12 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
 .source-import-dialog::backdrop { background: var(--backdrop); }
 .desk-header:has(.hub-import-button) { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; }
 .hub-import-button { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 36px; padding: .4rem .75rem; font-size: .8125rem; }
+.hub-header-actions { display: flex; align-items: center; gap: .5rem; }
+.hub-icon-button { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 32px; min-height: 32px; padding: .35rem; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--text-secondary); }
+.hub-icon-button:hover:not(:disabled) { background: var(--surface-muted); color: var(--text-primary); }
+.hub-refresh-button { width: 36px; min-height: 36px; border-color: var(--border-subtle); background: var(--surface-card); }
+.hub-hint-positioner { z-index: 100; }
+.hub-hint { max-width: min(24rem, calc(100vw - 2rem)); padding: .4rem .6rem; border: 1px solid var(--border-subtle); border-radius: 6px; background: var(--surface-card); color: var(--text-primary); font-size: .75rem; box-shadow: 0 3px 12px #0003; }
 .intake-form[data-dragging-file] input[type="file"] {
   background: var(--chip-bg);
   border-color: var(--evidence-link);
@@ -571,6 +577,12 @@ blockquote { margin: 1rem 0; border: 1px solid var(--border-subtle); padding: .7
 .inventory-table thead { background: var(--surface-muted); }
 .inventory-table small { display: block; color: var(--text-secondary); overflow-wrap: anywhere; }
 .inventory-table code { font-size: .75rem; overflow-wrap: anywhere; }
+.inventory-version { display: flex; align-items: center; gap: .25rem; }
+.inventory-copy { width: 24px; min-height: 24px; padding: .2rem; }
+.inventory-time { cursor: help; text-decoration: underline dotted; text-underline-offset: .2em; }
+.inventory-copy-feedback { font-size: .8125rem; color: var(--text-secondary); }
+.inventory-copy-feedback:empty { display: none; }
+.inventory-copy-feedback code { user-select: all; overflow-wrap: anywhere; }
 .inventory-table td[data-index-status="failed"] { color: var(--error-text); }
 .inventory-action { margin: .2rem .35rem .2rem 0; }
 .inventory-table .brief-link + .brief-link { margin-inline-start: .5rem; }

@@ -4,6 +4,9 @@
 
 ### Fixed
 
+- KH-02 reduces inventory noise with short copyable version IDs, relative
+  timestamps with exact-time tooltips, and a compact header refresh control.
+
 - Made document replacement and deletion actions easier to identify.
 
 - Improved text selection visibility in light and dark modes.

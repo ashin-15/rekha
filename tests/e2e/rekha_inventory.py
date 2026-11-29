@@ -37,6 +37,8 @@ def main():
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=shutil.which("chromium"))
         page = browser.new_page()
+        page.clock.install()
+        page.context.grant_permissions(["clipboard-read", "clipboard-write"], origin=args.base)
         page.goto(args.base)
         connect(page, os.environ["AIGNITE_ENGINEERING_CREDENTIAL"])
         page.get_by_role("button", name="Knowledge Hub", exact=True).click()
@@ -56,6 +58,49 @@ def main():
         row = document_row(page, key)
         expect(row).to_contain_text("Indexed")
         original = row.locator("code").inner_text()
+        assert len(original) == 8
+        copy = row.get_by_role("button", name=f"Copy version ID for {key}")
+        copy.click()
+        expect(page.get_by_role("status").filter(has_text="Version ID copied.")).to_be_visible()
+        full_version = page.evaluate("navigator.clipboard.readText()")
+        assert len(full_version) == 36 and full_version.startswith(original)
+        copy.focus()
+        page.keyboard.press("Tab")
+        expect(row.locator("time")).to_be_focused()
+        exact_time = row.locator("time").evaluate("el => new Date(el.dateTime).toLocaleString('en-GB')")
+        expect(page.get_by_role("tooltip")).to_have_text(exact_time)
+        page.keyboard.press("Escape")
+        expect(page.get_by_role("tooltip")).to_have_count(0)
+        expect(row.locator("time")).to_have_text("Just now")
+        page.clock.fast_forward(120_000)
+        expect(row.locator("time")).to_have_text("2m ago")
+        page.clock.resume()
+
+        page.evaluate("() => { navigator.clipboard.writeText = () => Promise.reject(new Error('denied')); }")
+        copy.click()
+        expect(page.get_by_role("status").filter(has_text="Could not copy.")).to_contain_text(full_version)
+        refresh = page.get_by_role("button", name="Refresh documents", exact=True)
+        held = []
+        failing = False
+
+        def unavailable(route):
+            if failing:
+                route.fulfill(status=503, json={})
+            else:
+                held.append(route)
+
+        page.route("**/api/workspace/documents?*", unavailable)
+        refresh.click()
+        expect(refresh).to_be_disabled()
+        assert held
+        failing = True
+        for route in held:
+            route.fulfill(status=503, json={})
+        expect(page.get_by_role("region", name="Documents").get_by_role("alert")).to_be_visible()
+        page.unroute("**/api/workspace/documents?*", unavailable)
+        with page.expect_response("**/api/workspace/documents?*"):
+            refresh.click()
+        row = document_row(page, key)
         row.get_by_role("button", name=f"Replace {key}").click()
         expect(page.get_by_role("dialog", name="Replace source")).to_be_visible()
         page.get_by_label("Source file").set_input_files(source("Second version"))
@@ -67,6 +112,12 @@ def main():
         row.get_by_role("button", name=f"Delete {key}").click()
         row.get_by_role("button", name="Confirm delete").click()
         expect(row).to_have_count(0)
+        expect(refresh).to_be_enabled()
+        page.screenshot(path="/tmp/rekha-inventory-desktop.png", full_page=True)
+        page.set_viewport_size({"width": 390, "height": 844})
+        expect(page.get_by_role("button", name="Import Source", exact=True)).to_be_visible()
+        assert page.locator("body").evaluate("body => body.scrollWidth === window.innerWidth")
+        page.screenshot(path="/tmp/rekha-inventory-mobile.png", full_page=True)
         browser.close()
     print("Rekha live inventory lifecycle passed.")
 

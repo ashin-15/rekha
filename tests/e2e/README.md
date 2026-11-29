@@ -108,7 +108,9 @@ uv run --isolated --no-project --with playwright==1.65.2 \
 
 The test checks import-modal validation, Escape dismissal and focus return,
 imports a unique document, replaces it from Knowledge Hub, checks
-that the active version changes, and deletes the test document. Run `tests/e2e/rekha_conversations.py` with
+that the active version changes, and deletes the test document. It also verifies
+full-ID copying and its manual fallback, timestamp aging and keyboard tooltips,
+refresh failure and recovery, and the mobile inventory layout. Run `tests/e2e/rekha_conversations.py` with
 the same arguments and environment to verify saved answers across reloads
 and redaction after deleting the supporting source.
 

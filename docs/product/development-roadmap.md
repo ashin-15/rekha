@@ -267,8 +267,11 @@ Production rollout and verification remain open. No next feature is agreed.
   the 24-file mock recovery scenario and P05 mock journey (including drag/drop
   and mobile) passed. Typecheck and the webpack build
   passed. Default Turbopack build is blocked by a CSS-worker socket restriction.
-- Next: [KH-02 metadata and refresh](feature-prompts/KH-02.md), followed by
-  compact actions and modal delete confirmation in KH-03. Production deployment
+- KH-02 adds short copyable version IDs, relative timestamps with keyboard
+  accessible exact-time tooltips, and header refresh. The live inventory check
+  passed copying/fallback, timer updates, refresh failure/recovery, replacement,
+  deletion, and the 390px layout. Typecheck and webpack build passed.
+- Next: [KH-03 compact actions and confirmation](feature-prompts/KH-03.md). Production deployment
   and verification remain open. Contract stays OpenAPI `0.1.0`.
 
 ## Verification and handoff
