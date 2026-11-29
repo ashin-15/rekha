@@ -4,6 +4,9 @@
 
 ### Fixed
 
+- KH-03 makes document actions compact and confirms deletion in a modal,
+  keeping inventory row heights stable during cancellation, deletion, and errors.
+
 - KH-02 reduces inventory noise with short copyable version IDs, relative
   timestamps with exact-time tooltips, and a compact header refresh control.
 

@@ -312,9 +312,8 @@ blockquote { margin: 1rem 0; border: 1px solid var(--border-subtle); padding: .7
   .desk-nav button:hover { background: var(--surface-muted); }
   .desk-nav button[aria-current] { border: 0; border-bottom: 2px solid var(--evidence-link); box-shadow: none; }
   .shell { padding-top: 32px; }
-  .impact-controls, .intake { grid-template-columns: minmax(0, 1fr); }
+  .impact-controls { grid-template-columns: minmax(0, 1fr); }
   .impact-controls > .impact-form { border-inline-start: 0; }
-  .intake-jobs { padding-inline-start: 0; border-inline-start: 0; padding-top: 1rem; border-top: 1px solid var(--border-subtle); }
 }
 @media (width < 640px) {
   .masthead { padding-top: env(safe-area-inset-top); }
@@ -584,8 +583,23 @@ blockquote { margin: 1rem 0; border: 1px solid var(--border-subtle); padding: .7
 .inventory-copy-feedback:empty { display: none; }
 .inventory-copy-feedback code { user-select: all; overflow-wrap: anywhere; }
 .inventory-table td[data-index-status="failed"] { color: var(--error-text); }
-.inventory-action { margin: .2rem .35rem .2rem 0; }
-.inventory-table .brief-link + .brief-link { margin-inline-start: .5rem; }
+.inventory-actions { display: flex; align-items: center; gap: .35rem; white-space: nowrap; }
+.inventory-replace { min-height: 32px; padding: .3rem .55rem; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--text-secondary); font-size: .8125rem; font-weight: 550; }
+.inventory-replace:hover:not(:disabled) { background: var(--surface-muted); color: var(--text-primary); }
+.inventory-delete:is(:hover, :focus-visible):not(:disabled) { color: var(--error-text); background: color-mix(in srgb, var(--error-text) 10%, transparent); }
+.inventory-delete-dialog { width: min(28rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); margin: auto; padding: 1.5rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-ui); background: var(--surface-card); color: var(--text-primary); overflow: auto; }
+.inventory-delete-dialog::backdrop { background: var(--backdrop); }
+.inventory-delete-dialog h1 { font-size: 1.25rem; }
+.inventory-delete-dialog p { overflow-wrap: anywhere; }
+.inventory-dialog-actions { display: flex; align-items: center; justify-content: end; gap: .5rem; margin-top: 1.25rem; }
+.inventory-dialog-actions :is(.secondary, .inventory-confirm-delete) { min-height: 36px; padding: .4rem .75rem; border-radius: 6px; font-size: .8125rem; font-weight: 600; }
+.inventory-confirm-delete { border: 1px solid #b42318; background: #b42318; color: #fff; }
+.inventory-confirm-delete:hover:not(:disabled) { border-color: #912018; background: #912018; }
+@media (pointer: coarse) {
+  .inventory-actions :is(.hub-icon-button, .inventory-replace), .hub-header-actions > .hub-icon-button { min-width: 44px; min-height: 44px; }
+  .inventory-copy { width: 32px; min-height: 32px; }
+  .inventory-dialog-actions :is(.secondary, .inventory-confirm-delete) { min-height: 44px; }
+}
 
 .conversation-toggle { display: flex; justify-content: end; padding: .75rem 1rem; }
 .saved-conversations { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 1.25rem; padding: 1rem; }

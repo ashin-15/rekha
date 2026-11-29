@@ -110,7 +110,9 @@ The test checks import-modal validation, Escape dismissal and focus return,
 imports a unique document, replaces it from Knowledge Hub, checks
 that the active version changes, and deletes the test document. It also verifies
 full-ID copying and its manual fallback, timestamp aging and keyboard tooltips,
-refresh failure and recovery, and the mobile inventory layout. Run `tests/e2e/rekha_conversations.py` with
+refresh failure and recovery, compact actions, fixed row heights through delete
+confirmation and errors, Cancel/Escape, pending guards, focus after deletion,
+and the mobile inventory layout with larger touch targets. Run `tests/e2e/rekha_conversations.py` with
 the same arguments and environment to verify saved answers across reloads
 and redaction after deleting the supporting source.
 

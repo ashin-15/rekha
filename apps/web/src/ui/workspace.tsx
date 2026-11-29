@@ -198,7 +198,7 @@ export function Workspace({ mode, accountEmail, demoCredentialLogin, initialDesk
               <header className="desk-header">
                 <h1 ref={deskHeading} tabIndex={-1}>{activeDesk.title}</h1>
                 {desk === "sources" && <div className="hub-header-actions">
-                  <Hint content="Refresh documents"><button type="button" className="hub-icon-button hub-refresh-button"
+                  <Hint content="Refresh documents" describe={false}><button type="button" className="hub-icon-button hub-refresh-button"
                     aria-label="Refresh documents" disabled={inventoryPending} onClick={() => {
                       setInventoryPending(true);
                       setInventoryRevision((value) => value + 1);

@@ -76,8 +76,10 @@ active version, and latest indexing status. Version IDs show eight characters;
 use the adjacent copy icon for the full ID. Hover or focus the relative indexing
 time to see its exact local timestamp. Use the refresh icon beside **Import
 Source** to reload the inventory. Use **Replace** for Markdown and
-plain-text uploads, or **Delete** to remove an authorized document and its
-versions. Connector-managed files follow the provider workflow. Workspace admins can
+plain-text uploads, or the trash icon to remove an authorized document and its
+versions. Deletion opens a confirmation modal; Cancel or Escape keeps the
+document. Failures stay in the modal for retry, and accepted deletion shows
+cleanup progress. Connector-managed files follow the provider workflow. Workspace admins can
 configure, test, and sync WebDAV from the **WebDAV integration** panel when
 the API and worker are configured for administration. Mock mode
 shows a sample inventory.

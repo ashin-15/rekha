@@ -2,9 +2,9 @@
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, Trash2 } from "lucide-react";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { DocumentInventoryItem, DocumentPage } from "../contract";
 import { errorMessage, workspaceRequest } from "./api";
 import type { ReplacementTarget } from "./intake";
@@ -48,10 +48,17 @@ export function DocumentInventory({ credential, remove, replace, onPendingChange
   const [cursor, setCursor] = useState<string>();
   const [failure, setFailure] = useState("");
   const [pending, setPending] = useState(true);
-  const [confirmId, setConfirmId] = useState<string>();
+  const [deleteTarget, setDeleteTarget] = useState<DocumentInventoryItem>();
+  const [deleteFailure, setDeleteFailure] = useState("");
+  const deleteDialog = useRef<HTMLDialogElement>(null);
   const [deleting, setDeleting] = useState(false);
   const [now, setNow] = useState(Date.now);
   const [copyResult, setCopyResult] = useState<{ id: string; copied: boolean }>();
+
+  useEffect(() => {
+    const target = deleteDialog.current;
+    if (deleteTarget && target && !target.open) target.showModal();
+  }, [deleteTarget]);
 
   useEffect(() => {
     onPendingChange(pending || deleting);
@@ -101,12 +108,13 @@ export function DocumentInventory({ credential, remove, replace, onPendingChange
   async function deleteDocument(id: string) {
     if (deleting) return;
     setDeleting(true);
-    setFailure("");
+    setDeleteFailure("");
     try {
       await remove(id);
-      setConfirmId(undefined);
+      deleteDialog.current?.close();
+      requestAnimationFrame(() => document.getElementById("inventory-heading")?.focus());
     } catch (error) {
-      setFailure(errorMessage(error));
+      setDeleteFailure(errorMessage(error));
       setDeleting(false);
     }
   }
@@ -114,7 +122,7 @@ export function DocumentInventory({ credential, remove, replace, onPendingChange
   return (
     <section className="document-inventory" aria-labelledby="inventory-heading">
       <header>
-        <h2 id="inventory-heading">Documents</h2>
+        <h2 id="inventory-heading" tabIndex={-1}>Documents</h2>
       </header>
       <div className="inventory-copy-feedback" role="status">
         {copyResult && (copyResult.copied ? "Version ID copied." : <>Could not copy. Select this version ID to copy manually: <code>{copyResult.id}</code></>)}
@@ -145,28 +153,41 @@ export function DocumentInventory({ credential, remove, replace, onPendingChange
                   </Hint></small>}
                 </TableCell>
                 <TableCell data-index-status={item.status}>{statusLabels[item.status]}</TableCell>
-                <TableCell>
-                  {item.replacement_format && <button className="secondary inventory-action" type="button" disabled={deleting}
+                <TableCell><div className="inventory-actions">
+                  {item.replacement_format && <button className="inventory-replace" type="button" disabled={deleting}
                     onClick={() => {
                       if (item.replacement_format) replace({ key: item.source_key, format: item.replacement_format });
                     }}>
                     Replace<span className="sr-only"> {item.title}</span>
                   </button>}
-                  {item.can_delete && (confirmId === item.id ? (
-                    <div role="group" aria-label={`Confirm deletion of ${item.title}`}>
-                      <p>Delete this document and its versions?</p>
-                      <button className="brief-link error" type="button" disabled={deleting} onClick={() => void deleteDocument(item.id)}>Confirm delete</button>
-                      <button className="brief-link" type="button" disabled={deleting} onClick={() => setConfirmId(undefined)}>Cancel</button>
-                    </div>
-                  ) : <button className="secondary inventory-action" type="button" disabled={deleting} onClick={() => setConfirmId(item.id)}>
-                    Delete<span className="sr-only"> {item.title}</span>
-                  </button>)}
-                </TableCell>
+                  {item.can_delete && <Hint content={`Delete ${item.title}`} describe={false}>
+                    <button className="hub-icon-button inventory-delete" type="button" disabled={deleting}
+                      aria-label={`Delete ${item.title}`} onClick={() => {
+                        setDeleteFailure("");
+                        setDeleteTarget(item);
+                      }}><Trash2 size={15} aria-hidden="true" /></button>
+                  </Hint>}
+                </div></TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
       )}
+      <dialog ref={deleteDialog} className="inventory-delete-dialog" aria-labelledby="inventory-delete-heading"
+        aria-describedby="inventory-delete-description" closedby={deleting ? "none" : "closerequest"}
+        onCancel={(event) => { if (deleting) event.preventDefault(); }}
+        onClose={() => { setDeleteTarget(undefined); setDeleteFailure(""); }}>
+        <h1 id="inventory-delete-heading">Delete document?</h1>
+        <p id="inventory-delete-description">Delete <strong>{deleteTarget?.title}</strong> and all its versions?
+          {" "}The document will be removed from workspace results. Cleanup continues in the background.</p>
+        {deleteFailure && <p className="error" role="alert">{deleteFailure}</p>}
+        {deleting && <p role="status">Deleting document…</p>}
+        <div className="inventory-dialog-actions">
+          <form method="dialog"><button className="secondary" type="submit" disabled={deleting} autoFocus>Cancel</button></form>
+          <button className="inventory-confirm-delete" type="button" disabled={deleting || !deleteTarget}
+            onClick={() => { if (deleteTarget) void deleteDocument(deleteTarget.id); }}>Delete</button>
+        </div>
+      </dialog>
       {page?.next_cursor && (
         <Button type="button" variant="outline" size="lg" disabled={pending || deleting} onClick={() => {
           setPending(true);

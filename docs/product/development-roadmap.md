@@ -271,8 +271,16 @@ Production rollout and verification remain open. No next feature is agreed.
   accessible exact-time tooltips, and header refresh. The live inventory check
   passed copying/fallback, timer updates, refresh failure/recovery, replacement,
   deletion, and the 390px layout. Typecheck and webpack build passed.
-- Next: [KH-03 compact actions and confirmation](feature-prompts/KH-03.md). Production deployment
-  and verification remain open. Contract stays OpenAPI `0.1.0`.
+- KH-03 adds 32px ghost Replace and trash-icon actions, with 44px touch targets.
+  Native modal confirmation preserves row geometry through Cancel/Escape,
+  pending deletion and failure. The original inline confirmation grew a row
+  from 72.8px to 161.1px. The live production browser check passed cancellation,
+  focus return, pending guards, failure/retry, successful deletion and cleanup,
+  metadata/refresh regression, and desktop/mobile layouts in both themes.
+  Typecheck and webpack production build passed.
+- [KH-03 prompt and completion record](feature-prompts/KH-03.md). No subsequent
+  feature is agreed. Production deployment and verification remain open.
+  Contract stays OpenAPI `0.1.0`; no backend or contract changes are requested.
 
 ## Verification and handoff
 
