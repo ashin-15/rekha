@@ -106,7 +106,8 @@ uv run --isolated --no-project --with playwright==1.65.2 \
   python tests/e2e/rekha_inventory.py --base http://127.0.0.1:3152
 ```
 
-The test imports a unique document, replaces it from Knowledge Hub, checks
+The test checks import-modal validation, Escape dismissal and focus return,
+imports a unique document, replaces it from Knowledge Hub, checks
 that the active version changes, and deletes the test document. Run `tests/e2e/rekha_conversations.py` with
 the same arguments and environment to verify saved answers across reloads
 and redaction after deleting the supporting source.

@@ -166,15 +166,23 @@ input[type="file"]::file-selector-button { border: 0; padding: .45rem; color: va
 .impact-hops p { margin: 0; }
 .impact-owner { padding-inline-start: .75rem; border-inline-start: 1px solid var(--border-subtle); color: var(--text-secondary); }
 
-.intake { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 1.5rem; padding-block: 1.5rem; }
 .intake-form, .intake-jobs { min-width: 0; }
-.intake-jobs { border-inline-start: 1px solid var(--border-subtle); padding-inline-start: 1.5rem; }
-.intake .muted { margin: .45rem 0 1.15rem; }
+.intake-jobs { padding: 1.25rem; border-top: 1px solid var(--border-subtle); }
+.source-import-dialog { width: min(36rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); margin: auto; padding: 0; border: 1px solid var(--border-subtle); border-radius: var(--radius-ui); background: var(--surface-card); color: var(--text-primary); overflow: auto; }
+.source-import-dialog .intake-form { padding: 1.25rem 1.5rem; }
+.source-import-dialog .muted { margin: 0 0 1.15rem; }
+.source-import-dialog h1 { font-size: 1.25rem; margin: 0; }
+.source-import-dialog .secondary { min-height: 32px; padding: .3rem .65rem; font-size: .8125rem; }
+dialog:modal { overscroll-behavior: contain; }
+dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
+.source-import-dialog::backdrop { background: var(--backdrop); }
+.desk-header:has(.hub-import-button) { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; }
+.hub-import-button { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 36px; padding: .4rem .75rem; font-size: .8125rem; }
 .intake-form[data-dragging-file] input[type="file"] {
   background: var(--chip-bg);
   border-color: var(--evidence-link);
 }
-.intake form > button, .connect-panel form > button { margin-top: 1rem; }
+.intake-form form > button, .connect-panel form > button { margin-top: 1rem; }
 .form-field { margin-top: .85rem; }
 .job { margin-top: .85rem; padding: .85rem 1rem; border: 1px solid var(--border-subtle); background: var(--surface-canvas); border-radius: var(--radius-ui); }
 .desk-content > .job { margin-block: 0 1rem; }

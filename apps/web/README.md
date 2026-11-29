@@ -79,8 +79,12 @@ configure, test, and sync WebDAV from the **WebDAV integration** panel when
 the API and worker are configured for administration. Mock mode
 shows a sample inventory.
 
-In **Knowledge Hub**, drop files onto **Import a source** or select them with the
-file picker. Review the source keys and choose **Import sources**. Rekha limits
+In **Knowledge Hub**, choose **+ Import Source** in the page header, then drop
+files into the modal or select them with the file picker. Review the source keys
+and choose **Import sources**. The modal closes when an import starts; indexing
+progress stays visible in Knowledge Hub. Closing the modal keeps selected files
+and active imports in the current tab. **Replace** opens the same modal with
+the existing source key and format. Rekha limits
 how many files are uploading and awaiting indexing, then starts more as jobs
 finish. The batch count includes each file that finished or needs attention.
 Markdown and text files in a batch need distinct keys. To replace a source,

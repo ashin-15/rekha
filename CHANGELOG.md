@@ -20,6 +20,9 @@
 
 ### Added
 
+- KH-01 promotes Knowledge Hub imports to a header action with a drag-and-drop
+  modal, replacement support, and persistent indexing progress.
+
 - Verified each synthetic company sample independently and made the browser
   check require an explicit dataset selection.
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { FileStack, LayoutDashboard, MessageSquareText, Network, Workflow, PanelLeftClose, PanelLeftOpen, Search, ShieldCheck } from "lucide-react";
+import { FileStack, LayoutDashboard, MessageSquareText, Network, Workflow, PanelLeftClose, PanelLeftOpen, Plus, Search, ShieldCheck } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { deskFromPath, deskPaths, type Desk } from "../desk-routing";
@@ -49,6 +49,7 @@ export function Workspace({ mode, accountEmail, demoCredentialLogin, initialDesk
   const [desk, setDesk] = useState<Desk>(initialDesk);
   const [findingKind, setFindingKind] = useState<IssueFilters["kind"]>();
   const [replacement, setReplacement] = useState<ReplacementTarget>();
+  const [importOpen, setImportOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [credential, setCredential] = useState<string>();
   const credentialInput = useRef<HTMLInputElement>(null);
@@ -193,6 +194,10 @@ export function Workspace({ mode, accountEmail, demoCredentialLogin, initialDesk
               {mock && <p className="mock-banner">Synthetic mock results from OpenAPI 0.1.0. Uploads here simulate indexing.</p>}
               <header className="desk-header">
                 <h1 ref={deskHeading} tabIndex={-1}>{activeDesk.title}</h1>
+                {desk === "sources" && <button type="button" className="primary hub-import-button" onClick={() => {
+                  setReplacement(undefined);
+                  setImportOpen(true);
+                }}><Plus size={16} aria-hidden="true" />Import Source</button>}
               </header>
               {desk === "overview" && <>
                 <OverviewSummary key={resultRevision} credential={credential} openFindings={(kind) => {
@@ -217,11 +222,12 @@ export function Workspace({ mode, accountEmail, demoCredentialLogin, initialDesk
                   <DocumentInventory key={resultRevision} credential={credential} remove={deleteSource}
                     replace={(target) => {
                       setReplacement(target);
-                      requestAnimationFrame(() => document.getElementById("source-file")?.focus());
+                      setImportOpen(true);
                     }} />
                 )}
                 {desk === "sources" && !mock && <WebDAVSettings credential={credential} onSynced={clearResults} />}
                 <Intake credential={credential} onIndexed={mock ? undefined : clearResults} replacement={replacement}
+                  open={importOpen && desk === "sources"} onClose={() => setImportOpen(false)}
                   cancelReplacement={() => setReplacement(undefined)} />
               </div>
               {desk === "graph" && <div className="desk-panel">

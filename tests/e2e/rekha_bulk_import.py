@@ -29,6 +29,7 @@ def sources(count, prefix):
 
 def submit(page, files):
     page.get_by_role("button", name="Knowledge Hub", exact=True).click()
+    page.get_by_role("button", name="Import Source", exact=True).click()
     page.get_by_label("Source file").set_input_files(files)
     page.get_by_role(
         "button",
@@ -123,7 +124,9 @@ def mock(page):
     submit(page, files)
     expect(row(page, files[3])).to_contain_text("Import submitted")
     expect(row(page, files[4])).to_contain_text("Waiting for upload")
+    page.get_by_role("button", name="Import Source", exact=True).click()
     expect(page.get_by_role("button", name="Import in progress")).to_be_disabled()
+    page.get_by_role("dialog").get_by_role("button", name="Close", exact=True).click()
     assert len(held) == 2
     page.wait_for_timeout(350)
     assert sum(posts.values()) == 4 and sum(checks.values()) == 2

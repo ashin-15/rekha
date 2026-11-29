@@ -34,6 +34,7 @@ def main():
         )
         for offset in range(0, len(files), 10):
             batch = files[offset : offset + 10]
+            page.get_by_role("button", name="Import Source", exact=True).click()
             page.get_by_label("Source file").set_input_files([str(path) for path in batch])
             page.get_by_role("button", name="Import sources" if len(batch) > 1 else "Import source", exact=True).click()
             for path in batch:

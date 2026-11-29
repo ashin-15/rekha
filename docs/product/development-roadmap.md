@@ -259,6 +259,18 @@ Production rollout and verification remain open. No next feature is agreed.
 [Browser checks](../../tests/e2e/README.md#bulk-import-backpressure)
 [Production release and operational checks](milestone-4-production.md)
 
+## Knowledge Hub inventory refinements
+
+- KH-01 promotes imports to a header action and opens import/replacement in a
+  native modal. Indexing progress and retries continue after it closes. Live
+  inventory lifecycle, modal validation, Escape and focus return passed;
+  the 24-file mock recovery scenario and P05 mock journey (including drag/drop
+  and mobile) passed. Typecheck and the webpack build
+  passed. Default Turbopack build is blocked by a CSS-worker socket restriction.
+- Next: [KH-02 metadata and refresh](feature-prompts/KH-02.md), followed by
+  compact actions and modal delete confirmation in KH-03. Production deployment
+  and verification remain open. Contract stays OpenAPI `0.1.0`.
+
 ## Verification and handoff
 
 - For R1 and R2, run `npm --prefix apps/web run typecheck` and
