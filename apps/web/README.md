@@ -191,3 +191,22 @@ npm exec --yes --package openapi-typescript@7.10.1 -- openapi-typescript package
 npm --prefix apps/web run build
 npm --prefix apps/web run typecheck
 ```
+
+When the development preview is running, use an isolated verification build:
+
+```sh
+npm --prefix apps/web run build:verify
+AIGNITE_MODE=mock NEON_AUTH_BASE_URL= NEON_AUTH_COOKIE_SECRET= AIGNITE_GOOGLE_LOGIN=0 \
+  npm --prefix apps/web run start:verify -- --hostname 127.0.0.1 --port 3106
+```
+
+These scripts share `dist/verification` and leave the development server's
+`.next` output alone. The normal `build` command and production deployment
+still use `.next`; stop the development server before building into that
+same directory. `AIGNITE_NEXT_DIST_DIR` optionally selects another dedicated
+output directory and must match between build and start.
+
+If an earlier build replaced a running preview's files, stop and restart
+the dev server, then reload the browser. Do not work around mismatched
+server/client markup by suppressing hydration warnings. The browser guide
+includes a [development hydration regression](../../tests/e2e/README.md#development-hydration).

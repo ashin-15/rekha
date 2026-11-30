@@ -75,13 +75,17 @@ uv run --isolated --no-project --with playwright==1.65.2 \
 
 ## UI layout tasks
 
-Build with `npm --prefix apps/web run build -- --webpack` and run the
-production mock server above. Leave Neon Auth settings unset for mock checks.
+If a development preview is running, build with
+`npm --prefix apps/web run build:verify` and start a separate production mock
+server with `AIGNITE_MODE=mock NEON_AUTH_BASE_URL= NEON_AUTH_COOKIE_SECRET=
+AIGNITE_GOOGLE_LOGIN=0 npm --prefix apps/web run start:verify -- --hostname
+127.0.0.1 --port 3106`. Both commands use `dist/verification`. Keep the
+default `.next` directory reserved for the running development server.
 Run the layout assertions for the completed task (UI-01 is `--task 1`):
 
 ```sh
 uv run --isolated --no-project --with playwright==1.65.2 \
-  python tests/e2e/rekha_layout.py --base http://127.0.0.1:3105 --task 1
+  python tests/e2e/rekha_layout.py --base http://127.0.0.1:3106 --task 1
 ```
 
 The runner checks both themes at 390, 768, 1024, and 1440px and saves
@@ -95,6 +99,29 @@ on phones, remains keyboard-operable, and adds no search requests when toggled.
 It covers loading, zero matches, failures, and switching to Ask a question.
 Run `p05_workspace.py mock` for the full search, answer, highlight, and citation
 regression against the same production mock server.
+
+## Development hydration
+
+Run a separate mock development server to check full-page loads and reloads,
+both themes, all six desks, UI-04 search hydration, and browser console errors:
+
+```sh
+AIGNITE_MODE=mock AIGNITE_NEXT_DIST_DIR=dist/hydration-dev \
+  NEON_AUTH_BASE_URL= NEON_AUTH_COOKIE_SECRET= AIGNITE_GOOGLE_LOGIN=0 \
+  npm --prefix apps/web run dev -- --hostname 127.0.0.1 --port 3108
+```
+
+In another terminal, leave that server running and run:
+
+```sh
+uv run --isolated --no-project --with playwright==1.65.2 \
+  python tests/e2e/rekha_hydration.py --base http://127.0.0.1:3108 --build-during-run
+```
+
+The runner builds through `build:verify`, reloads the still-running dev server,
+and fails on console errors or uncaught browser errors. It also runs the
+existing pre-hydration theme and persistence checks. Omit `--build-during-run`
+to check an existing development or production mock server without building.
 
 ## Bulk import backpressure
 

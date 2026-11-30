@@ -384,3 +384,45 @@ The existing uncommitted `apps/web/AGENTS.md` change remains excluded.
 No shared README/setup changes are required.
 
 Next: [UI-05 kickoff](feature-prompts/UI-05.md), awaiting explicit user approval.
+
+### UI-04 follow-up — development hydration
+
+The live development log reproduced old/new shell and search-header markup
+mismatches after production builds ran against the same `.next` tree. React
+then attempted client recovery and warned about the layout's inline theme
+script. A fresh development cache hydrated cleanly with that script unchanged.
+The stale development cache was preserved locally, and the live server was
+restarted with its existing Neon/signing configuration.
+
+`build:verify` and `start:verify` now share `dist/verification`, selected by
+the optional server-only `AIGNITE_NEXT_DIST_DIR` configuration. Normal build
+and deployment commands retain `.next`. TypeScript excludes emitted `dist`
+artifacts just as it excludes `.next`, preventing duplicate global route
+declarations from separate builds. Strict checks remain enabled and
+`skipLibCheck` remains false. The first concurrency run caught those duplicate
+generated declarations; after configuring the output exclusion, it passed.
+
+Verification commands and outcomes:
+
+```sh
+npm --prefix apps/web run typecheck
+npm --prefix apps/web run build:verify
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_hydration.py --base http://127.0.0.1:3108 --build-during-run
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_hydration.py --base http://127.0.0.1:3106
+```
+
+The 3108 server used the documented mock dev command with
+`AIGNITE_NEXT_DIST_DIR=dist/hydration-dev`; 3106 used the documented mock
+`start:verify` command. Both runs checked all six desks in both themes,
+full-page loads and reloads, search hydration, console and uncaught errors,
+and the existing theme/persistence/pre-hydration regression. All passed.
+The concurrency run left development serving while building, then repeated
+the hydration checks without restarting it. A fresh browser also verified the
+live 3000 login redirect and reload without console or hydration errors.
+Authenticated live workspace flows were not automated in this follow-up.
+
+OpenAPI remains `0.1.0`; no backend or source-content changes. Package and
+browser instructions now describe isolated verification and recovery. Shared
+setup instructions remain valid when build precedes server startup.
+UI-05 still requires explicit user approval; its kickoff now uses the isolated
+verification commands. No additional feature is started by this fix.

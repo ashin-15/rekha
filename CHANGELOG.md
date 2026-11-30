@@ -4,7 +4,9 @@
 
 ### Fixed
 
-- UI-04 expands source search and shows match highlighting controls beside completed search results.
+- UI-04 expands source search and shows match highlighting controls beside
+  completed search results. Isolated verification builds keep a running
+  development preview's server and client output consistent.
 
 - UI-03 presents findings as KPI cards, gives indexing failures a bordered status card, and labels compact quick actions.
 
