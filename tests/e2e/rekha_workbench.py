@@ -20,7 +20,7 @@ from playwright.sync_api import expect, sync_playwright
 def check_workbench(page, base, screenshots):
     page.goto(base)
     expect(page).to_have_title("Rekha | Change intelligence workbench")
-    expect(page.get_by_text("രേഖ", exact=True)).to_be_visible()
+    expect(page.locator(".brand:visible").get_by_text("രേഖ", exact=True)).to_be_visible()
     nav = page.get_by_role("navigation", name="Workbench desks")
     query = nav.get_by_role("button", name="Ask Rekha", exact=True)
     sources = nav.get_by_role("button", name="Knowledge Hub")

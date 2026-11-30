@@ -35,7 +35,12 @@ visibility. **Sign out** ends the Neon session. Deployments that already use
 Google can keep it as a second sign-in option.
 [Google sign-in setup](../../docs/product/google-sign-in.md)
 
-The workbench starts in dark mode. Use the **Dark mode** switch in the top bar
+On desktop, the sidebar contains the Rekha brand and collapse control from
+the top of the workspace. The utility bar contains Global search, connection
+status, account controls, and the theme switch. Below 1024px, desk navigation
+remains a horizontal row below the branded utility bar.
+
+The workbench starts in dark mode. Use the **Dark mode** switch in the utility bar
 to change the theme. Rekha saves that choice in the current browser.
 
 The workspace opens on **Overview**. Each desk has its own address for direct

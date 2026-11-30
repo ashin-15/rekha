@@ -73,6 +73,23 @@ uv run --isolated --no-project --with playwright==1.65.2 \
   python tests/e2e/rekha_theme.py --base http://127.0.0.1:3105
 ```
 
+## UI layout tasks
+
+Build with `npm --prefix apps/web run build -- --webpack` and run the
+production mock server above. Leave Neon Auth settings unset for mock checks.
+Run the layout assertions for the completed task (UI-01 is `--task 1`):
+
+```sh
+uv run --isolated --no-project --with playwright==1.65.2 \
+  python tests/e2e/rekha_layout.py --base http://127.0.0.1:3105 --task 1
+```
+
+The runner checks both themes at 390, 768, 1024, and 1440px and saves
+screenshots under `/tmp/rekha-layout`. Shell checks cover desktop brand
+placement, collapse/expand, mobile navigation, global-search focus, history,
+and horizontal overflow. Run the existing workbench and theme checks for
+shell changes. The product roadmap records verification per completed task.
+
 ## Bulk import backpressure
 
 Run the simulated failure cases against the mock workspace. The browser

@@ -312,3 +312,24 @@ documentation. Backstage and LightRAG findings draw on upstream source and
 documentation. Authenticated competitor workflows remain unverified.
 [Impact study evidence and limits](competitor-inspired-impact-todo.md#evidence-and-limits) ·
 [Glean research basis](glean-inspired-search-todo.md#research-basis)
+
+## UI layout improvements
+
+Eight sequential product tasks use OpenAPI `0.1.0` unchanged. Each task is
+verified and committed before the next starts. The user authorized product
+changes and a separate integration step restricted to `CHANGELOG.md` per task.
+The pre-existing `apps/web/AGENTS.md` change is preserved outside task commits.
+Root and package README/setup/test instructions are reviewed for each task;
+only affected product-owned instructions are updated. No backend changes.
+
+### UI-01 — completed
+
+UI-01 moves the bilingual brand and collapse control into the full-height desktop sidebar and dedicates the content-column utility bar to search, session controls, and theme switching.
+
+Passed: `npm --prefix apps/web run typecheck`, `npm --prefix apps/web run build -- --webpack`, `uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_layout.py --base http://127.0.0.1:3106 --task 1`; rekha_workbench.py and rekha_theme.py against the same production mock build on port 3106.
+Layout checks cover both themes at 390, 768, 1024, and 1440px.
+Screenshots were reviewed under `/tmp/rekha-layout`. These are local Chromium
+mock checks; production deployment and live permission/mutation checks are
+not implied by this record. No new placeholders or contract requests.
+
+Next: [UI-02 kickoff](feature-prompts/UI-02.md).

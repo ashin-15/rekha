@@ -141,6 +141,7 @@ export function Workspace({ mode, accountEmail, demoCredentialLogin, initialDesk
   return (
     <>
       <a className="skip-link" href="#workspace-content">Skip to work area</a>
+      <div className="workspace-frame" data-connected={!demoCredentialLogin || Boolean(credential)} data-collapsed={collapsed}>
       <header className="masthead">
         <div className="masthead-inner">
           <div className="brand">
@@ -179,11 +180,16 @@ export function Workspace({ mode, accountEmail, demoCredentialLogin, initialDesk
       {!demoCredentialLogin || credential ? (
         <div className="workbench" data-desk={desk} data-collapsed={collapsed}>
           <nav className="desk-nav" aria-label="Workbench desks">
+            <div className="sidebar-header">
+              <div className="brand sidebar-brand" aria-label="Rekha">
+                <RekhaMark /><span>Rekha</span><span className="brand-malayalam" lang="ml">രേഖ</span>
+              </div>
             <button className="sidebar-toggle" type="button" aria-expanded={!collapsed}
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               onClick={() => setCollapsed(!collapsed)}>
               {collapsed ? <PanelLeftOpen aria-hidden="true" /> : <PanelLeftClose aria-hidden="true" />}
             </button>
+            </div>
             {desks.map(({ id, label, icon: Icon }) => (
               <button key={id} type="button" aria-label={label} title={collapsed ? label : undefined}
                 aria-current={desk === id ? "page" : undefined} onClick={() => { setFindingKind(undefined); navigate(id); }}>
@@ -270,6 +276,7 @@ export function Workspace({ mode, accountEmail, demoCredentialLogin, initialDesk
           </section>
         </main>
       )}
+      </div>
       {citation && (
         <EvidenceDialog key={citation.id} {...citation} credential={credential} close={closeCitation}
           deleteSource={deleteSource} />
