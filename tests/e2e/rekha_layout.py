@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 import shutil
+from time import monotonic
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -68,6 +69,65 @@ def check_overview(page, base, width):
     page.go_back()
 
 
+def check_search_layout(page, base, width):
+    page.goto(base + "/ask")
+    controls = page.get_by_role("group", name="Highlight matches")
+    expect(controls).to_have_count(0)
+    expect(page.get_by_text("Enter a term to find matching passages.")).to_be_visible()
+    requests = []
+    held = []
+
+    def hold_search(route):
+        requests.append(route.request.post_data_json)
+        held.append(route)
+
+    page.route("**/api/workspace/search", hold_search)
+    page.get_by_label("Search terms").fill("ordering checkout")
+    page.get_by_role("button", name="Search sources", exact=True).click()
+    expect(page.get_by_text("Searching sources…", exact=True)).to_be_visible()
+    expect(controls).to_have_count(0)
+    deadline = monotonic() + 5
+    while not held and monotonic() < deadline:
+        page.wait_for_timeout(20)
+    assert len(held) == 1
+    examples = Path(__file__).resolve().parents[2] / "packages/contracts/examples/0.1.0"
+    response = json.loads((examples / "searchSources-response-ok.json").read_text())
+    held.pop().fulfill(json=response)
+    expect(controls).to_be_visible()
+    expect(controls.get_by_label("Each word")).to_be_checked()
+    title = page.get_by_role("heading", name="Search results", exact=True).bounding_box()
+    options = controls.bounding_box()
+    if width >= 640:
+        assert options["x"] > title["x"] + title["width"]
+        assert abs(options["y"] - title["y"]) < 24
+    else:
+        assert options["y"] >= title["y"] + title["height"]
+    controls.get_by_label("Each word").focus()
+    page.keyboard.press("ArrowRight")
+    expect(controls.get_by_label("Exact phrase")).to_be_checked()
+    assert len(requests) == 1
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.unroute("**/api/workspace/search", hold_search)
+
+
+def check_search_states(page, base):
+    page.goto(base + "/ask")
+    controls = page.get_by_role("group", name="Highlight matches")
+    page.route("**/api/workspace/search", lambda route: route.fulfill(json={"hits": []}))
+    page.get_by_label("Search terms").fill("no matching sources")
+    page.get_by_role("button", name="Search sources", exact=True).click()
+    expect(page.get_by_text("No matching sources.", exact=False)).to_be_visible()
+    expect(controls).to_be_visible()
+    page.unroute("**/api/workspace/search")
+    page.route("**/api/workspace/search", lambda route: route.fulfill(status=503, json={"error": "unavailable"}))
+    page.get_by_role("button", name="Search sources", exact=True).click()
+    expect(page.get_by_role("alert")).to_be_visible()
+    expect(controls).to_have_count(0)
+    page.get_by_role("tab", name="Ask a question", exact=True).click()
+    expect(controls).to_have_count(0)
+    expect(page.get_by_label("Your question")).to_be_visible()
+
+
 def check_indexing_failure(page, base):
     examples = Path(__file__).resolve().parents[2] / "packages/contracts/examples/0.1.0"
     summary = json.loads((examples / "getWorkspaceSummary-response-ok.json").read_text())
@@ -102,12 +162,18 @@ def main():
                     check_headers(page, args.base)
                 if args.task >= 3:
                     check_overview(page, args.base, width)
+                if args.task >= 4:
+                    check_search_layout(page, args.base, width)
                 page.screenshot(path=str(args.screenshots / f"ui-{args.task:02}-{theme}-{width}.png"), full_page=True)
                 assert not errors, errors
                 page.close()
         if args.task >= 3:
             page = browser.new_page()
             check_indexing_failure(page, args.base)
+            page.close()
+        if args.task >= 4:
+            page = browser.new_page()
+            check_search_states(page, args.base)
             page.close()
         browser.close()
     print(f"UI-{args.task:02} layout passed in both themes at 390, 768, 1024, and 1440px.")

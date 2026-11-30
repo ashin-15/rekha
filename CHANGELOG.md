@@ -4,6 +4,8 @@
 
 ### Fixed
 
+- UI-04 expands source search and shows match highlighting controls beside completed search results.
+
 - UI-03 presents findings as KPI cards, gives indexing failures a bordered status card, and labels compact quick actions.
 
 - UI-02 centers document and form desks within 1280px, gives Graph and Impact the available width, and adds consistent descriptive page headers.

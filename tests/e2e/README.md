@@ -89,6 +89,12 @@ screenshots under `/tmp/rekha-layout`. Shell checks cover desktop brand
 placement, collapse/expand, mobile navigation, global-search focus, history,
 and horizontal overflow. Run the existing workbench and theme checks for
 shell changes. The product roadmap records verification per completed task.
+UI-04 (`--task 4`) also checks that match highlighting appears only after a
+completed search, aligns beside the results heading on desktop and below it
+on phones, remains keyboard-operable, and adds no search requests when toggled.
+It covers loading, zero matches, failures, and switching to Ask a question.
+Run `p05_workspace.py mock` for the full search, answer, highlight, and citation
+regression against the same production mock server.
 
 ## Bulk import backpressure
 

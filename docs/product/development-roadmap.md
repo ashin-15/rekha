@@ -316,7 +316,8 @@ documentation. Authenticated competitor workflows remain unverified.
 ## UI layout improvements
 
 Eight sequential product tasks use OpenAPI `0.1.0` unchanged. Each task is
-verified and committed before the next starts. The user authorized product
+verified and committed before the next starts. From UI-04 onward, wait for
+explicit user approval before starting each subsequent task. The user authorized product
 changes and a separate integration step restricted to `CHANGELOG.md` per task.
 The pre-existing `apps/web/AGENTS.md` change is preserved outside task commits.
 Root and package README/setup/test instructions are reviewed for each task;
@@ -355,3 +356,31 @@ mock checks; production deployment and live permission/mutation checks are
 not implied by this record. No new placeholders or contract requests.
 
 Next: [UI-04 kickoff](feature-prompts/UI-04.md).
+
+### UI-04 — completed
+
+UI-04 keeps the search field flexible and shows match highlighting controls
+beside completed search results. On phones, the choices stay together below
+their label. Controls remain absent before submission, while loading, after
+errors, and in Ask a question. Zero-match results retain the controls.
+
+Passed against the same production mock build on port 3106:
+
+```sh
+npm --prefix apps/web run typecheck
+npm --prefix apps/web run build -- --webpack
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_layout.py --base http://127.0.0.1:3106 --task 4
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/p05_workspace.py mock --base http://127.0.0.1:3106
+```
+
+Layout checks cover both themes at 390, 768, 1024, and 1440px.
+Screenshots were reviewed under `/tmp/rekha-layout`. These are local Chromium
+mock checks; production deployment and live permission/mutation checks are
+not implied by this record. No new placeholders or contract requests.
+
+The existing live preview remains at `http://localhost:3000/ask`; signed-out
+requests redirect to login. Login and API schema checks returned HTTP 200.
+The existing uncommitted `apps/web/AGENTS.md` change remains excluded.
+No shared README/setup changes are required.
+
+Next: [UI-05 kickoff](feature-prompts/UI-05.md), awaiting explicit user approval.
