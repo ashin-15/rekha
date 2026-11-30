@@ -76,9 +76,12 @@ code, .locator dd, .rank { font-family: var(--font-mono); font-size: 12.5px; }
 .desk-nav button[aria-current] svg { color: var(--evidence-link); }
 .sidebar-header { display: none; }
 .shell { min-width: 0; padding: 32px clamp(20px, 3.4vw, 48px) 4rem; }
-.desk-content { max-width: 960px; }
+.desk-content { max-inline-size: 1280px; margin-inline: auto; }
+.workbench:is([data-desk="graph"], [data-desk="impact"]) .desk-content { max-inline-size: none; }
 .mock-banner { background: var(--alert-bg); border: 1px solid var(--alert-border); border-radius: var(--radius-ui); color: var(--alert-text); padding: .38rem .65rem; margin: 0 0 1.7rem; font-size: .8125rem; }
-.desk-header { margin-block: .1rem 1.35rem; }
+.desk-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem 1.5rem; margin-block: .1rem 1.35rem; }
+.desk-heading { min-inline-size: 0; }
+.desk-header-actions { display: flex; align-items: center; gap: .5rem; margin-inline-start: auto; }
 .desk-header p { margin: .4rem 0 0; color: var(--text-secondary); }
 .desk-panel { min-width: 0; background: var(--surface-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-ui); }
 .desk-panel > .findings { border-top: 0; }
@@ -177,7 +180,6 @@ input[type="file"]::file-selector-button { border: 0; padding: .45rem; color: va
 dialog:modal { overscroll-behavior: contain; }
 dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
 .source-import-dialog::backdrop { background: var(--backdrop); }
-.desk-header:has(.hub-import-button) { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; }
 .hub-import-button { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 36px; padding: .4rem .75rem; font-size: .8125rem; }
 .hub-header-actions { display: flex; align-items: center; gap: .5rem; }
 .hub-icon-button { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 32px; min-height: 32px; padding: .35rem; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--text-secondary); }
@@ -348,11 +350,9 @@ blockquote { margin: 1rem 0; border: 1px solid var(--border-subtle); padding: .7
   --brief-selected: var(--chip-bg);
   --brief-accent: var(--chip-text);
 }
-.workbench[data-desk="impact"] .desk-content { max-width: 1200px; }
 .workbench[data-desk="impact"] .desk-content:has(.brief-header) .mock-banner { margin-block-end: 1rem; }
 .workbench[data-desk="impact"] .desk-content:has(.brief-header) .desk-header { margin-block-end: 0; }
 .workbench[data-desk="impact"] .desk-content:has(.brief-header) .desk-header h1 { font-size: 1.1rem; }
-.workbench[data-desk="impact"] .desk-content:has(.brief-header) .desk-header p { display: none; }
 .impact-panel { border: 0; background: transparent; }
 .impact-panel .impact-controls { border: 1px solid var(--brief-rule); background: var(--brief-paper); }
 .impact-panel .impact-controls[hidden] { display: none; }
@@ -666,7 +666,7 @@ blockquote { margin: 1rem 0; border: 1px solid var(--border-subtle); padding: .7
     height: calc(100dvh - 64px);
     z-index: 3;
   }
-  body:has(.citation-dialog[data-docked="true"][open]) .workbench {
+  body:has(.citation-dialog[data-docked="true"][open]) .workspace-frame[data-connected="true"] {
     margin-inline-end: min(30vw, 420px);
   }
 }

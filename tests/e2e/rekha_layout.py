@@ -33,6 +33,22 @@ def check_shell(page, base, width):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
 
 
+def check_headers(page, base):
+    for path in ("/", "/ask", "/knowledge-graph", "/impact-studio", "/knowledge-health", "/knowledge-hub"):
+        page.goto(base + path)
+        heading = page.locator(".desk-header h1")
+        expect(heading).to_be_visible()
+        expect(page.locator(".desk-heading p")).not_to_be_empty()
+        content = page.locator(".desk-content")
+        shell = page.locator("main.shell")
+        box, outer = content.bounding_box(), shell.bounding_box()
+        assert abs((box["x"] - outer["x"]) - (outer["x"] + outer["width"] - box["x"] - box["width"])) < 2
+        if path not in ("/knowledge-graph", "/impact-studio"):
+            assert box["width"] <= 1280
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), path
+    expect(page.get_by_role("button", name="Import Source", exact=True)).to_be_visible()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default="http://127.0.0.1:3106")
@@ -49,6 +65,8 @@ def main():
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.add_init_script(f"localStorage.setItem('rekha-theme', '{theme}')")
                 check_shell(page, args.base, width)
+                if args.task >= 2:
+                    check_headers(page, args.base)
                 page.screenshot(path=str(args.screenshots / f"ui-{args.task:02}-{theme}-{width}.png"), full_page=True)
                 assert not errors, errors
                 page.close()

@@ -33,12 +33,12 @@ const overviewActions = {
 };
 
 const desks = [
-  { id: "overview", label: "Overview", title: "Overview", icon: LayoutDashboard },
-  { id: "query", label: "Ask Rekha", title: "Ask Rekha", icon: MessageSquareText },
-  { id: "graph", label: "Knowledge Graph", title: "Knowledge Graph", icon: Workflow },
-  { id: "impact", label: "Impact Studio", title: "Impact Studio", icon: Network },
-  { id: "findings", label: "Knowledge Health", title: "Knowledge Health", icon: ShieldCheck },
-  { id: "sources", label: "Knowledge Hub", title: "Knowledge Hub", icon: FileStack },
+  { id: "overview", label: "Overview", title: "Overview", description: "See workspace activity and the findings that need attention.", icon: LayoutDashboard },
+  { id: "query", label: "Ask Rekha", title: "Ask Rekha", description: "Find answers and source passages with evidence you can inspect.", icon: MessageSquareText },
+  { id: "graph", label: "Knowledge Graph", title: "Knowledge Graph", description: "Explore documented relationships between systems and their owners.", icon: Workflow },
+  { id: "impact", label: "Impact Studio", title: "Impact Studio", description: "Trace what a proposed change could affect and inspect the evidence.", icon: Network },
+  { id: "findings", label: "Knowledge Health", title: "Knowledge Health", description: "Review conflicts, stale information, and gaps in documented ownership.", icon: ShieldCheck },
+  { id: "sources", label: "Knowledge Hub", title: "Knowledge Hub", description: "Manage the documents and integrations that inform your workspace.", icon: FileStack },
 ] as const;
 
 export function Workspace({ mode, accountEmail, demoCredentialLogin, initialDesk }: {
@@ -202,8 +202,11 @@ export function Workspace({ mode, accountEmail, demoCredentialLogin, initialDesk
             <div className="desk-content">
               {mock && <p className="mock-banner">Synthetic mock results from OpenAPI 0.1.0. Uploads here simulate indexing.</p>}
               <header className="desk-header">
-                <h1 ref={deskHeading} tabIndex={-1}>{activeDesk.title}</h1>
-                {desk === "sources" && <div className="hub-header-actions">
+                <div className="desk-heading">
+                  <h1 ref={deskHeading} tabIndex={-1}>{activeDesk.title}</h1>
+                  <p>{activeDesk.description}</p>
+                </div>
+                {desk === "sources" && <div className="desk-header-actions hub-header-actions">
                   <Hint content="Refresh documents" describe={false}><button type="button" className="hub-icon-button hub-refresh-button"
                     aria-label="Refresh documents" disabled={inventoryPending} onClick={() => {
                       setInventoryPending(true);

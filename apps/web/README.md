@@ -39,6 +39,10 @@ On desktop, the sidebar contains the Rekha brand and collapse control from
 the top of the workspace. The utility bar contains Global search, connection
 status, account controls, and the theme switch. Below 1024px, desk navigation
 remains a horizontal row below the branded utility bar.
+Overview, Ask Rekha, Knowledge Health, and Knowledge Hub use centered content
+up to 1280px wide. Knowledge Graph and Impact Studio use the available width.
+Each desk pairs its title with a short description and keeps page actions
+beside the heading when space allows.
 
 The workbench starts in dark mode. Use the **Dark mode** switch in the utility bar
 to change the theme. Rekha saves that choice in the current browser.

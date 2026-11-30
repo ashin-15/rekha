@@ -4,6 +4,8 @@
 
 ### Fixed
 
+- UI-02 centers document and form desks within 1280px, gives Graph and Impact the available width, and adds consistent descriptive page headers.
+
 - UI-01 moves the bilingual brand and collapse control into the full-height desktop sidebar and dedicates the content-column utility bar to search, session controls, and theme switching.
 
 - KH-03 makes document actions compact and confirms deletion in a modal,
