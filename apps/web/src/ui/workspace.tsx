@@ -26,7 +26,7 @@ import type { CitationTarget } from "./evidence-dialog";
 const overviewActions = {
   overview: "Overview",
   query: "Ask a question",
-  graph: "Explore relationships",
+  graph: "Explore graph",
   impact: "Trace a change",
   findings: "Review findings",
   sources: "Import documents",
@@ -223,12 +223,15 @@ export function Workspace({ mode, accountEmail, demoCredentialLogin, initialDesk
                   navigate("findings");
                   requestAnimationFrame(() => deskHeading.current?.focus());
                 }} />
-                <section className="overview-actions" aria-label="Workspace actions">
+                <section className="overview-quick-actions" aria-labelledby="quick-actions-heading">
+                  <h2 id="quick-actions-heading">Quick actions</h2>
+                  <div className="overview-actions">
                   {desks.filter(({ id }) => id !== "overview").map(({ id, icon: Icon }) => (
                     <button key={id} type="button" onClick={() => { setFindingKind(undefined); navigate(id); }}>
                       <Icon size={18} aria-hidden="true" /><span>{overviewActions[id]}</span>
                     </button>
                   ))}
+                  </div>
                 </section>
               </>}
               {cleanupJob && <JobStatus key={cleanupJob} id={cleanupJob} credential={credential} />}

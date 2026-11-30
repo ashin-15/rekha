@@ -344,3 +344,14 @@ mock checks; production deployment and live permission/mutation checks are
 not implied by this record. No new placeholders or contract requests.
 
 Next: [UI-03 kickoff](feature-prompts/UI-03.md).
+### UI-03 — completed
+
+UI-03 presents findings as KPI cards, gives indexing failures a bordered status card, and labels compact quick actions.
+
+Passed: `npm --prefix apps/web run typecheck`, `npm --prefix apps/web run build -- --webpack`, `uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_layout.py --base http://127.0.0.1:3106 --task 3`; rekha_workbench.py against the same production mock build on port 3106.
+Layout checks cover both themes at 390, 768, 1024, and 1440px.
+Screenshots were reviewed under `/tmp/rekha-layout`. These are local Chromium
+mock checks; production deployment and live permission/mutation checks are
+not implied by this record. No new placeholders or contract requests.
+
+Next: [UI-04 kickoff](feature-prompts/UI-04.md).

@@ -4,6 +4,8 @@
 
 ### Fixed
 
+- UI-03 presents findings as KPI cards, gives indexing failures a bordered status card, and labels compact quick actions.
+
 - UI-02 centers document and form desks within 1280px, gives Graph and Impact the available width, and adds consistent descriptive page headers.
 
 - UI-01 moves the bilingual brand and collapse control into the full-height desktop sidebar and dedicates the content-column utility bar to search, session controls, and theme switching.

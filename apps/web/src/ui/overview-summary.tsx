@@ -1,15 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { CircleCheck, Clock, GitBranch, ShieldAlert, UserRoundSearch } from "lucide-react";
 import type { WorkspaceSummary } from "../contract";
 import { errorMessage, workspaceRequest } from "./api";
 import { JobStatus } from "./intake";
 
 const findings = [
-  ["conflict", "Open conflicts"],
-  ["freshness", "Open freshness findings"],
-  ["edge_review", "Open edge reviews"],
-  ["ownership_gap", "Open ownership gaps"],
+  ["conflict", "Open conflicts", ShieldAlert],
+  ["freshness", "Open freshness findings", Clock],
+  ["edge_review", "Open edge reviews", GitBranch],
+  ["ownership_gap", "Open ownership gaps", UserRoundSearch],
 ] as const;
 
 type FindingKind = (typeof findings)[number][0];
@@ -47,19 +48,20 @@ export function OverviewSummary({ credential, openFindings }: {
     <div className="overview-summary">
       <section aria-label="Open findings">
         <ul className="overview-metrics">
-          {findings.map(([kind, title]) => (
+          {findings.map(([kind, title, Icon]) => (
             <li key={kind}>
               <button type="button" onClick={() => openFindings(kind)}>
                 <span>{title}</span>
+                <Icon size={18} aria-hidden="true" />
                 <strong>{summary.open_findings[kind]}</strong>
               </button>
             </li>
           ))}
         </ul>
       </section>
-      <section aria-labelledby="overview-indexing">
+      <section className="overview-indexing" aria-labelledby="overview-indexing">
         <h2 id="overview-indexing">Recent indexing failures</h2>
-        {!summary.failed_ingestions.length && <p className="muted">No recent indexing failures.</p>}
+        {!summary.failed_ingestions.length && <p className="indexing-healthy"><CircleCheck size={18} aria-hidden="true" />No recent indexing failures.</p>}
         {summary.failed_ingestions.map((job) => (
           <details key={job.id} open={expandedJob === job.id} onToggle={(event) => {
             const expanded = event.currentTarget.open;

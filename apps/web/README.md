@@ -49,7 +49,8 @@ to change the theme. Rekha saves that choice in the current browser.
 
 The workspace opens on **Overview**. Each desk has its own address for direct
 links and browser history. Overview shows visible open findings and recent
-indexing failures. Ownership gaps flag documented production systems without an
+indexing failures in separate cards. Quick actions below the summary open the
+five other desks. Ownership gaps flag documented production systems without an
 active accepted owner. Each gap links to a source that identifies the system.
 Select a count to open the matching review queue. Use **Global search** to
 open source search from any desk. In **Knowledge Graph**, find a system or alias, explore
