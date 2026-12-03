@@ -141,7 +141,7 @@ export function Workspace({ mode, accountEmail, demoCredentialLogin, initialDesk
   return (
     <>
       <a className="skip-link" href="#workspace-content">Skip to work area</a>
-      <div className="workspace-frame" data-connected={!demoCredentialLogin || Boolean(credential)} data-collapsed={collapsed}>
+      <div className="workspace-frame" data-desk={desk} data-connected={!demoCredentialLogin || Boolean(credential)} data-collapsed={collapsed}>
       <header className="masthead">
         <div className="masthead-inner">
           <div className="brand">
@@ -252,7 +252,7 @@ export function Workspace({ mode, accountEmail, demoCredentialLogin, initialDesk
                   open={importOpen && desk === "sources"} onClose={() => setImportOpen(false)}
                   cancelReplacement={() => setReplacement(undefined)} />
               </div>
-              {desk === "graph" && <div className="desk-panel">
+              {desk === "graph" && <div className="desk-panel graph-panel">
                 <KnowledgeGraph key={resultRevision} credential={credential} open={openCitation} />
               </div>}
               {desk === "impact" && <div className="desk-panel impact-panel">

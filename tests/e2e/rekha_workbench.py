@@ -69,6 +69,7 @@ def check_workbench(page, base, screenshots):
     page.get_by_role("button", name="Find entities").click()
     page.get_by_role("button", name="Production Auth API", exact=True).click()
     relationships = page.get_by_role("region", name="Entity relationships")
+    relationships.locator("summary").click()
     expect(
         relationships.get_by_role("listitem").filter(has_text="depends on").first
     ).to_be_visible()
@@ -83,7 +84,6 @@ def check_workbench(page, base, screenshots):
     expect(relationships.get_by_role("button", name="Explore Ordering")).to_have_count(
         1
     )
-    relationships.get_by_role("button", name="Show relationship map").click()
     expect(page.locator(".knowledge-canvas .react-flow")).to_be_visible()
     capture("knowledge-graph-1440")
 
@@ -211,7 +211,7 @@ def check_desk_errors(page, base):
     for path, operation, button in (
         ("/", "workspace-summary", None),
         ("/ask", "search", "Search sources"),
-        ("/knowledge-graph", "entities?*", "Find entities"),
+        ("/knowledge-graph", "entities?*", None),
         ("/impact-studio", "impact-analyses", "Analyze change"),
         ("/knowledge-health", "issues?*", None),
         ("/knowledge-hub", "documents?*", None),
@@ -263,9 +263,9 @@ def check_desk_loading_and_empty(page, base):
         (
             "/knowledge-graph",
             "entities?*",
-            "Find entities",
+            None,
             "Loading graph data…",
-            "No matching entities.",
+            "No entities are visible in this workspace.",
             empty_page,
         ),
         (

@@ -26,6 +26,13 @@ def check_desks(browser, base):
             expect(toggle).to_have_attribute("aria-checked", "true" if theme == "light" else "false")
             toggle.click()
             expect(page.locator("html")).to_have_attribute("data-theme", theme)
+            if path == "/knowledge-graph":
+                choices = page.get_by_role("list", name="Starter entities").get_by_role("button")
+                expect(choices.first).to_be_visible()
+                choices.first.click()
+                expect(page.locator(".knowledge-canvas .react-flow")).to_be_visible()
+                page.reload()
+                expect(page.get_by_label("Find an entity")).to_be_visible()
             if path == "/ask":
                 expect(page.locator(".results-title")).to_be_visible()
                 expect(page.get_by_role("group", name="Highlight matches")).to_have_count(0)

@@ -53,9 +53,15 @@ indexing failures in separate cards. Quick actions below the summary open the
 five other desks. Ownership gaps flag documented production systems without an
 active accepted owner. Each gap links to a source that identifies the system.
 Select a count to open the matching review queue. Use **Global search** to
-open source search from any desk. In **Knowledge Graph**, find a system or alias, explore
-direct relationships, and open the evidence behind an edge. Filter by
-relationship or environment, and open the map when you need a visual view.
+open source search from any desk. In **Knowledge Graph**, choose one of up to
+four starter entities from your workspace or find a system by name or alias.
+Selecting an entity opens its relationship map automatically. The canvas fills
+the available workspace, with search floating at the top-left. Open **Filters
+and relationship evidence** to filter by relationship or environment, explore
+neighbors through the accessible list, and open an edge's exact source passage.
+The view supports up to eight expanded neighborhoods. Expansion refreshes prior
+neighborhoods so revoked evidence is removed; **Retry graph data** retries a
+failed request.
 
 Choose **Ask Rekha** to search or ask a question. If Rekha abstains, choose
 **Search source passages** to move the submitted question into the Search

@@ -100,6 +100,36 @@ It covers loading, zero matches, failures, and switching to Ask a question.
 Run `p05_workspace.py mock` for the full search, answer, highlight, and citation
 regression against the same production mock server.
 
+
+UI-05 (`--task 5`) checks the viewport-filling Knowledge Graph, up to four
+permission-scoped starter entities without a search query, automatic map
+visibility, keyboard-operated details, filters, exact citations, resizing,
+empty/error/retry states, cancellation, root revocation, and the eight-expanded-
+neighborhood limit. The existing workbench and live graph journeys now open
+**Filters and relationship evidence** to use the relationship list.
+
+For a real API check without modifying existing accounts, start the API and
+worker using the Neon setup guide, with the same private
+`AIGNITE_WORKSPACE_SIGNING_SECRET` available to the runner. Start a separate
+live web server with demo credential login and Neon Auth settings omitted:
+
+```sh
+AIGNITE_MODE=live AIGNITE_DEMO_CREDENTIAL_LOGIN=1 AIGNITE_API_BASE_URL=http://127.0.0.1:8000 \
+  NEON_AUTH_BASE_URL= NEON_AUTH_COOKIE_SECRET= AIGNITE_GOOGLE_LOGIN=0 \
+  npm --prefix apps/web run start:verify -- --hostname 127.0.0.1 --port 3107
+uv run --isolated --no-project --with playwright==1.65.2 \
+  python tests/e2e/ui05_graph_live.py --base http://127.0.0.1:3107
+```
+
+The runner generates two fresh account namespaces and refreshes their signed
+60-second credentials in memory for browser requests. It imports only the
+synthetic `fixtures/p02a/02-ordering.md`, verifies starters, search, map, exact
+citation, and account isolation, then deletes the imported source through
+Knowledge Hub and checks that graph entities disappear. It does not exercise
+Neon sign-in or change existing account sources. Screenshots go to
+`/tmp/ui05-live`. If interrupted, finish cleanup only for that run's synthetic
+source. Keep signing keys and runtime environment files out of Git.
+
 ## Development hydration
 
 Run a separate mock development server to check full-page loads and reloads,

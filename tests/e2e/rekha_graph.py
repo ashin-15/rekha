@@ -21,6 +21,7 @@ def main():
         page.get_by_role("button", name="Find entities").click()
         page.get_by_role("button", name="Production Auth API", exact=True).click()
         relationships = page.get_by_role("region", name="Entity relationships")
+        relationships.locator("summary").click()
         ordering = relationships.get_by_role("listitem").filter(
             has_text="Ordering depends on"
         )
@@ -41,7 +42,6 @@ def main():
             relationships.get_by_text(f"Selected: {entity_name}", exact=False)
         ).to_be_visible()
         expect(ordering.first).to_be_visible()
-        relationships.get_by_role("button", name="Show relationship map").click()
         expect(page.locator(".knowledge-canvas .react-flow")).to_be_visible()
         page.get_by_role("button", name="Overview", exact=True).click()
         gap_count = page.get_by_role("button", name="Open ownership gaps")

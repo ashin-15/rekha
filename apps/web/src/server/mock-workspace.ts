@@ -334,7 +334,11 @@ export async function mockWorkspace(request: Request, [name, id, action]: string
     const items = mockEntities.filter(({ name, aliases }) =>
       [name, ...aliases].some((label) => label.toLowerCase().includes(query)),
     );
-    return json({ items, next_cursor: null });
+    const limit = Number(searchParams.get("limit") ?? "20");
+    if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+      return errorResponse(422, "Invalid entity limit.");
+    }
+    return json({ items: items.slice(0, limit), next_cursor: null });
   }
   const data = await request.json();
   if (name === "impact-analyses") return mockImpact(data);

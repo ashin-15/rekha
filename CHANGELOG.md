@@ -36,6 +36,9 @@
 
 ### Added
 
+- UI-05 gives Knowledge Graph a viewport-filling canvas, permitted starter
+  entities, automatic map display, and collapsible filters and source evidence.
+
 - KH-01 promotes Knowledge Hub imports to a header action with a drag-and-drop
   modal, replacement support, and persistent indexing progress.
 

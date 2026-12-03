@@ -315,7 +315,7 @@ documentation. Authenticated competitor workflows remain unverified.
 
 ## UI layout improvements
 
-Eight sequential product tasks use OpenAPI `0.1.0` unchanged. Each task is
+Nine sequential product tasks use OpenAPI `0.1.0` unchanged. Each task is
 verified and committed before the next starts. From UI-04 onward, wait for
 explicit user approval before starting each subsequent task. The user authorized product
 changes and a separate integration step restricted to `CHANGELOG.md` per task.
@@ -426,3 +426,78 @@ browser instructions now describe isolated verification and recovery. Shared
 setup instructions remain valid when build precedes server startup.
 UI-05 still requires explicit user approval; its kickoff now uses the isolated
 verification commands. No additional feature is started by this fix.
+
+
+### UI-05 — completed
+
+Knowledge Graph fills the available viewport with a dot-grid canvas. Up to
+four starter entities come from the current workspace through
+`GET /v1/entities?limit=4`, without a query. Search and chip selection open the
+existing dynamically imported React Flow map automatically. Native collapsible
+**Filters and relationship evidence** retains relationship/environment filters,
+the keyboard-accessible list, and exact-version citations. Resize observation
+refits the map when the sidebar or citation inspector changes its space.
+Requests support retry and cancellation; expansion still refreshes prior
+neighborhoods and stops at eight. The mock entity endpoint now honors `limit`.
+
+Passed from the repository root against the isolated production mock on 3106:
+
+```sh
+npm --prefix apps/web run typecheck
+npm --prefix apps/web run build:verify
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_layout.py --base http://127.0.0.1:3106 --task 5
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_workbench.py --base http://127.0.0.1:3106 --screenshots /tmp/ui05-workbench
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_hydration.py --base http://127.0.0.1:3106
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_theme.py --base http://127.0.0.1:3106
+```
+
+The layout runner passed both themes at 390, 768, 1024, and 1440px. Screenshots
+under `/tmp/rekha-layout` were reviewed. Checks include starter request shape,
+automatic map display, keyboard details/citation focus return, filters without
+new requests, sidebar/viewport resize, empty/error/retry states, late starter
+responses, unmount during loading, revoked-root removal, and the eight-root
+expansion budget. No horizontal overflow, browser console errors, or uncaught
+errors occurred in the layout scenarios. Hydration checks also exercise the
+dynamically loaded map in both themes. Modern Web Guidance informed dynamic
+viewport sizing, intrinsic layout, and scrollable controls.
+
+The real API and worker used the existing private Neon configuration, following
+`neon-setup.md`. A private runtime signing key was loaded into the API, worker,
+and web without adding credentials to Git. The authenticated development
+preview remains at `http://localhost:3000/knowledge-graph`, with sign-in at
+`http://localhost:3000/login`; signed-out requests redirect to login and the
+login page/API schema returned HTTP 200. A separate production live web on
+3107 used demo credential login for the synthetic check:
+
+```sh
+uv run --isolated --no-project --with playwright==1.65.2 --env-file /tmp/rekha-ui-live.env python tests/e2e/ui05_graph_live.py --base http://127.0.0.1:3107
+```
+
+That runner passed real intake/worker indexing of
+`fixtures/p02a/02-ordering.md`, permitted starter entities, entity search,
+automatic graph rendering, exact passage/version citation, isolation from a
+second fresh account namespace, and deletion followed by an empty graph.
+Screenshots are in `/tmp/ui05-live`. It refreshes supported 60-second signed
+credentials in memory and does not automate Neon sign-in. Earlier attempts
+exposed test-selector mistakes and one failed ingestion before the successful
+full run; these are not claimed as passes. Cleanup of interrupted synthetic
+imports used the normal document-delete API. This verifies local synthetic
+behavior, not deployed production or existing private-account data. The full
+P02 live graph suite was not rerun.
+
+Root README and package/browser setup instructions were reviewed; the package
+and browser guides now describe the canvas flow and synthetic live journey.
+OpenAPI remains `0.1.0`, with no backend, contract, or dependency changes.
+No new placeholders or cross-scope requests beyond the authorized
+`CHANGELOG.md` integration step. Existing `apps/web/AGENTS.md` and the
+pre-existing untracked resume document remain excluded from the task commit.
+
+Ownership verification: `python3 scripts/check_ownership.py --owner
+ashin-product --base HEAD --worktree` flags only `CHANGELOG.md`, the separately
+authorized integration step. Checking all other changed/untracked paths with
+the same script's `owners()` mapping passes the product allowlist; checking
+`CHANGELOG.md` separately confirms integration ownership. `git diff --check`
+and final typecheck pass. The upstream fetch succeeded, and neither the
+tracking branch nor `origin/main` had commits missing from HEAD.
+
+Next: [UI-06 kickoff](feature-prompts/UI-06.md), awaiting explicit user approval.
