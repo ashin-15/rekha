@@ -46,6 +46,9 @@
 
 ### Added
 
+- Added a Knowledge Hub action to clear imported documents in bulk after
+  confirmation.
+
 - UI-05 gives Knowledge Graph a viewport-filling canvas, permitted starter
   entities, automatic map display, and collapsible filters and source evidence.
 

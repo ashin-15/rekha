@@ -56,9 +56,11 @@ def search_source(page, title, minutes=None):
     matches = [
         hit["evidence"] for hit in hits if hit["evidence"]["source"]["title"] == title
     ]
-    expect(region.locator(".results-header > span")).to_have_text(
-        f"{len(hits)} {'match' if len(hits) == 1 else 'matches'}"
-    )
+    expect(
+        region.get_by_text(
+            f"{len(hits)} {'match' if len(hits) == 1 else 'matches'}", exact=True
+        )
+    ).to_be_visible()
     if minutes is None:
         assert not matches
         expect(region.get_by_role("heading", name=title, exact=True)).to_have_count(0)

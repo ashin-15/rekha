@@ -37,10 +37,12 @@ const statusLabels = {
   unavailable: "Unavailable",
 } satisfies Record<DocumentInventoryItem["status"], string>;
 
-export function DocumentInventory({ credential, remove, replace, onPendingChange }: {
+export function DocumentInventory({ credential, remove, replace, clearImported, clearDisabled, onPendingChange }: {
   credential?: string;
   remove: (id: string) => Promise<void>;
   replace: (target: ReplacementTarget) => void;
+  clearImported?: () => void;
+  clearDisabled: boolean;
   onPendingChange: (pending: boolean) => void;
 }) {
   const [page, setPage] = useState<DocumentPage>();
@@ -54,6 +56,7 @@ export function DocumentInventory({ credential, remove, replace, onPendingChange
   const [deleting, setDeleting] = useState(false);
   const [now, setNow] = useState(Date.now);
   const [copyResult, setCopyResult] = useState<{ id: string; copied: boolean }>();
+  const canClear = page?.items.some((item) => item.can_delete && item.origin !== "webdav") || Boolean(page?.next_cursor);
 
   useEffect(() => {
     const target = deleteDialog.current;
@@ -123,6 +126,10 @@ export function DocumentInventory({ credential, remove, replace, onPendingChange
     <section className="document-inventory" aria-labelledby="inventory-heading">
       <header>
         <h2 id="inventory-heading" tabIndex={-1}>Documents</h2>
+        {clearImported && (
+          <Button type="button" variant="outline" disabled={clearDisabled || pending || deleting || !canClear}
+            onClick={clearImported}>Clear imported documents</Button>
+        )}
       </header>
       <div className="inventory-copy-feedback" role="status">
         {copyResult && (copyResult.copied ? "Version ID copied." : <>Could not copy. Select this version ID to copy manually: <code>{copyResult.id}</code></>)}
