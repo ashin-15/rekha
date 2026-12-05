@@ -208,15 +208,21 @@ export function FindingsDesk({ credential, open, initialKind }: EvidenceProps & 
   const [failure, setFailure] = useState<string>();
   const [notice, setNotice] = useState<string>();
   const statusMessage = useRef<HTMLParagraphElement>(null);
-  const { start, cancel } = useLatestRequest();
+  const activeRequest = useRef<AbortController | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
+    activeRequest.current?.abort();
+    activeRequest.current = controller;
+    setPending(true);
+    setFailure(undefined);
+    setPage(undefined);
+    setNotice(undefined);
     void loadPage({ ...initialFilters, kind: initialKind, status: initialKind ? "open" : undefined }, credential, controller.signal).then(
       (result) => { if (!controller.signal.aborted) setPage(result); },
       (error: unknown) => { if (!controller.signal.aborted) setFailure(errorMessage(error)); },
     ).finally(() => { if (!controller.signal.aborted) setPending(false); });
-    return () => controller.abort();
+    return () => { controller.abort(); activeRequest.current?.abort(); };
   }, [credential, initialKind]);
 
   async function update(next: IssueFilters, cursor?: string) {
@@ -224,7 +230,10 @@ export function FindingsDesk({ credential, open, initialKind }: EvidenceProps & 
     setFailure(undefined);
     setNotice(undefined);
     if (!cursor) setPage(undefined);
-    const signal = start();
+    activeRequest.current?.abort();
+    const controller = new AbortController();
+    activeRequest.current = controller;
+    const signal = controller.signal;
     try {
       const result = await loadPage({ ...next, cursor }, credential, signal);
       if (!signal.aborted) setPage((previous) => cursor && previous ? {
@@ -238,26 +247,20 @@ export function FindingsDesk({ credential, open, initialKind }: EvidenceProps & 
     }
   }
 
-  function apply(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (pending) return;
-    const data = new FormData(event.currentTarget);
-    const kind = data.get("kind") as IssueFilters["kind"];
-    const status = data.get("status") as IssueFilters["status"];
-    const next = { ...initialFilters, kind, status };
+  function changeFilters(next: IssueFilters) {
     setFilters(next);
     void update(next);
   }
 
   function reviewed(issueId: string, status: "accepted" | "rejected") {
-    cancel();
+    activeRequest.current?.abort();
     setPending(false);
     statusMessage.current?.focus();
     setNotice(`Review recorded. Finding ${status}.`);
     setPage((previous) => previous && {
       items: previous.items.flatMap((issue) => issue.id !== issueId ? [issue] :
         filters.status && filters.status !== status ? [] : [{ ...issue, review_status: status }]),
-      // Cursors are tied to the prior issue set. Apply filters again to reload it.
+      // Cursors are tied to the prior issue set. Refresh to reload it.
       next_cursor: null,
     });
   }
@@ -266,32 +269,32 @@ export function FindingsDesk({ credential, open, initialKind }: EvidenceProps & 
     <section className="result-area findings" aria-labelledby="findings-heading">
       <h2 id="findings-heading">Documentation findings</h2>
       <search aria-label="Filter findings">
-        <form className="finding-filters" method="get" onSubmit={apply}>
+        <div className="finding-filters">
           <div>
             <label htmlFor="finding-kind">Finding type</label>
-            <select id="finding-kind" name="kind" defaultValue={initialKind}>
+            <select id="finding-kind" name="kind" value={filters.kind ?? ""} onChange={(event) => changeFilters({ ...filters, kind: (event.target.value || undefined) as IssueFilters["kind"] })}>
               <option value="">All types</option>
               {Object.entries(kinds).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
           </div>
           <div>
             <label htmlFor="finding-status">Review status</label>
-            <select id="finding-status" name="status" defaultValue={initialKind ? "open" : ""}>
+            <select id="finding-status" name="status" value={filters.status ?? ""} onChange={(event) => changeFilters({ ...filters, status: (event.target.value || undefined) as IssueFilters["status"] })}>
               <option value="">Any status</option>
               {Object.entries(statuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
           </div>
-          <Button type="submit" variant="outline" size="lg" disabled={pending}>Apply filters</Button>
-        </form>
+          <p className="hint" role="status" ref={statusMessage} tabIndex={-1}>{notice ?? (pending ? "Loading findings…" : page ? (
+            page.items.length ? `${page.items.length} ${page.items.length === 1 ? "finding" : "findings"} shown` : "No findings match these filters."
+          ) : "")}</p>
+        </div>
       </search>
-      <p className="hint" role="status" ref={statusMessage} tabIndex={-1}>{notice ?? (pending ? "Loading findings…" : page ? (
-        page.items.length ? `${page.items.length} ${page.items.length === 1 ? "finding" : "findings"} shown` : "No findings match these filters."
-      ) : "")}</p>
       {failure && <p className="error" role="alert">{failure}</p>}
+      {failure && <Button variant="outline" size="lg" type="button" onClick={() => void update(filters)}>Retry findings</Button>}
       <div aria-busy={pending}>
         {page?.items.map((issue) => <Finding key={issue.id} issue={issue} credential={credential} open={open}
           reviewed={(status) => reviewed(issue.id, status)} />)}
-        {notice && <Button variant="outline" size="lg" type="button" onClick={() => void update(filters)}>Refresh findings</Button>}
+        {page && <Button variant="outline" size="lg" type="button" disabled={pending} onClick={() => void update(filters)}>Refresh findings</Button>}
         {page?.next_cursor && <Button variant="outline" size="lg" type="button" disabled={pending}
           onClick={() => void update(filters, page.next_cursor ?? undefined)}>Load more findings</Button>}
       </div>

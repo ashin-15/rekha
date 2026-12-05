@@ -31,12 +31,21 @@ def enter(page, base, credential=None):
 
 
 def filter_findings(section, kind="", status=""):
-    section.get_by_label("Finding type").select_option(kind)
-    section.get_by_label("Review status").select_option(status)
-    with section.page.expect_response(ISSUES) as response:
-        section.get_by_role("button", name="Apply filters").click()
-    assert response.value.ok
-    return response.value.json()
+    response = None
+    for label, value in (("Finding type", kind), ("Review status", status)):
+        control = section.get_by_label(label)
+        if control.input_value() != value:
+            with section.page.expect_response(ISSUES) as request:
+                control.select_option(value)
+            assert request.value.ok
+            response = request.value
+            expect(section.get_by_text("Loading findings…")).to_have_count(0)
+    if response is None:
+        with section.page.expect_response(ISSUES) as request:
+            section.get_by_role("button", name="Refresh findings").click()
+        response = request.value
+    assert response.ok
+    return response.json()
 
 
 def all_findings(section, kind, status=""):
@@ -115,7 +124,7 @@ def submit_review(article, decision, expected_status):
 def check_mock(page, section, base, screenshot):
     expect(page.get_by_text("Mock workspace", exact=True)).to_be_visible()
     items = all_findings(section, "")
-    assert {item["kind"] for item in items} == {"conflict", "freshness", "edge_review"}
+    assert {item["kind"] for item in items} == {"conflict", "freshness", "edge_review", "ownership_gap"}
     conflict = json_file(EXAMPLES / "listIssues-response-ok.json")["items"][0]
     [visible] = all_findings(section, "conflict")
     assert visible == conflict

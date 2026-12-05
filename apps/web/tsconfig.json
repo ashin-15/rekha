@@ -10,7 +10,11 @@
     "noEmit": true,
     "module": "esnext",
     "moduleResolution": "bundler",
-    "paths": { "@/*": ["./src/*"] },
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ]
+    },
     "jsx": "react-jsx",
     "isolatedModules": true,
     "esModuleInterop": true,
@@ -29,10 +33,15 @@
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts"
+    ".next/dev/types/**/*.ts",
+    "dist/hydration-dev/types/**/*.ts",
+    "dist/hydration-dev/dev/types/**/*.ts",
+    "dist/verification/types/**/*.ts",
+    "dist/verification/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",
-    ".next"
+    ".next",
+    "dist"
   ]
 }

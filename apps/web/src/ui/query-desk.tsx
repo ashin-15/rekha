@@ -211,19 +211,22 @@ export function QueryDesk({ credential, open, live, active }: { credential?: str
         </form>
         <section className="result-area" aria-labelledby="results-heading">
           <div className="results-header">
-            <h2 id="results-heading">{searching ? "Search results" : "Answer"}</h2>
-            {result?.mode === "search" && <span>
-              {result.origin && `${originLabels[result.origin]} · `}
-              {result.data.hits.length} {result.data.hits.length === 1 ? "match" : "matches"}
-            </span>}
+            <div className="results-title">
+              <h2 id="results-heading">{searching ? "Search results" : "Answer"}</h2>
+              {result?.mode === "search" && <span>
+                {result.origin && `${originLabels[result.origin]} · `}
+                {result.data.hits.length} {result.data.hits.length === 1 ? "match" : "matches"}
+              </span>}
+            </div>
+            {searching && result?.mode === "search" && <fieldset className="highlight-options">
+              <legend className="sr-only">Highlight matches</legend>
+              <span className="highlight-label" aria-hidden="true">Highlight matches</span>
+              <label><input type="radio" name="highlight-mode" value="words" checked={highlightMode === "words"}
+                onChange={() => setHighlightMode("words")} /> Each word</label>
+              <label><input type="radio" name="highlight-mode" value="phrase" checked={highlightMode === "phrase"}
+                onChange={() => setHighlightMode("phrase")} /> Exact phrase</label>
+            </fieldset>}
           </div>
-          {searching && <fieldset className="highlight-options">
-            <legend>Highlight matches</legend>
-            <label><input type="radio" name="highlight-mode" value="words" checked={highlightMode === "words"}
-              onChange={() => setHighlightMode("words")} /> Each word</label>
-            <label><input type="radio" name="highlight-mode" value="phrase" checked={highlightMode === "phrase"}
-              onChange={() => setHighlightMode("phrase")} /> Exact phrase</label>
-          </fieldset>}
           <div role="status" aria-live="polite">
             {pending && <p className="empty">{searching ? "Searching sources…" : "Finding supporting evidence…"}</p>}
             {!result && !failure && !pending && (

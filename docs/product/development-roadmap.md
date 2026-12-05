@@ -259,6 +259,29 @@ Production rollout and verification remain open. No next feature is agreed.
 [Browser checks](../../tests/e2e/README.md#bulk-import-backpressure)
 [Production release and operational checks](milestone-4-production.md)
 
+## Knowledge Hub inventory refinements
+
+- KH-01 promotes imports to a header action and opens import/replacement in a
+  native modal. Indexing progress and retries continue after it closes. Live
+  inventory lifecycle, modal validation, Escape and focus return passed;
+  the 24-file mock recovery scenario and P05 mock journey (including drag/drop
+  and mobile) passed. Typecheck and the webpack build
+  passed. Default Turbopack build is blocked by a CSS-worker socket restriction.
+- KH-02 adds short copyable version IDs, relative timestamps with keyboard
+  accessible exact-time tooltips, and header refresh. The live inventory check
+  passed copying/fallback, timer updates, refresh failure/recovery, replacement,
+  deletion, and the 390px layout. Typecheck and webpack build passed.
+- KH-03 adds 32px ghost Replace and trash-icon actions, with 44px touch targets.
+  Native modal confirmation preserves row geometry through Cancel/Escape,
+  pending deletion and failure. The original inline confirmation grew a row
+  from 72.8px to 161.1px. The live production browser check passed cancellation,
+  focus return, pending guards, failure/retry, successful deletion and cleanup,
+  metadata/refresh regression, and desktop/mobile layouts in both themes.
+  Typecheck and webpack production build passed.
+- [KH-03 prompt and completion record](feature-prompts/KH-03.md). No subsequent
+  feature is agreed. Production deployment and verification remain open.
+  Contract stays OpenAPI `0.1.0`; no backend or contract changes are requested.
+
 ## Verification and handoff
 
 - For R1 and R2, run `npm --prefix apps/web run typecheck` and
@@ -289,3 +312,293 @@ documentation. Backstage and LightRAG findings draw on upstream source and
 documentation. Authenticated competitor workflows remain unverified.
 [Impact study evidence and limits](competitor-inspired-impact-todo.md#evidence-and-limits) ·
 [Glean research basis](glean-inspired-search-todo.md#research-basis)
+
+## UI layout improvements
+
+Nine sequential product tasks use OpenAPI `0.1.0` unchanged. Each task is
+verified and committed before the next starts. From UI-04 onward, wait for
+explicit user approval before starting each subsequent task. The user authorized product
+changes and a separate integration step restricted to `CHANGELOG.md` per task.
+The pre-existing `apps/web/AGENTS.md` change is preserved outside task commits.
+Root and package README/setup/test instructions are reviewed for each task;
+only affected product-owned instructions are updated. No backend changes.
+
+### UI-06 — completed
+
+Impact Studio keeps its configuration beside results at 960px of available
+workspace width and stacks the panels below that. Configuration remains
+mounted for reanalysis; Related work follows the workspace. OpenAPI remains
+`0.1.0`. The production mock build, typecheck, impact journey, workbench,
+hydration, theme and four-width layout checks including reanalysis passed.
+The P07b journey passes against both development and production mock servers.
+React Strict Mode aborts and restarts the citation effect in development, so
+the simulated error routes remain active until each assertion completes.
+A separate live synthetic workspace imported
+`fixtures/p02a/02-ordering.md`, found Production Auth API, analyzed and
+reanalyzed a change, opened a dependency citation, and deleted the test
+document. It used the local API and worker with Neon and a separate live web
+on port 3107; it did not automate the account sign-in flow. A subsequent
+rerun encountered two indexing failures on Neon, then passed the same journey
+against a disposable UTF-8 PostgreSQL database and local API on ports 55437
+and 8001, with the live test web on 3109. The Neon failures remain unexplained.
+
+```sh
+npm --prefix apps/web run typecheck
+npm --prefix apps/web run build:verify
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_layout.py --base http://127.0.0.1:3106 --task 6
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/p07b_impact.py mock --base http://127.0.0.1:3106
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/p07b_impact.py mock --base http://127.0.0.1:3108
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_workbench.py --base http://127.0.0.1:3106
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_hydration.py --base http://127.0.0.1:3106
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_theme.py --base http://127.0.0.1:3106
+PYTHONPATH=tests/e2e uv run --isolated --no-project --with playwright==1.65.2 python /tmp/ui06_live_check.py
+```
+
+The live runner is a temporary local script and requires the shared runtime
+signing key; it is not a reproducible repository test. No new placeholders or
+contract changes. The existing `apps/web/AGENTS.md` and untracked resume note
+remain outside the task commit.
+
+Next: [UI-07 kickoff](feature-prompts/UI-07.md), after UI-06 completion.
+
+### UI-07 — implemented and verified
+
+Knowledge Health applies type and status changes immediately, cancels
+superseded requests including initial loading, resets pagination, and exposes
+retry after errors. The controls remain usable while loading. The mock P08b
+journey passes including reviews, citations, pagination, and empty states. The
+UI-07 layout and request-race check passed both themes at 390, 768, 1024, and
+1440px, though its browser runner emitted a pending route-handler warning.
+The isolated request-race check exited without that warning. Final workbench,
+hydration, theme, and typecheck checks passed. A disposable local PostgreSQL
+synthetic workspace passed source import, combined live filters, and source
+deletion; live review mutation was not exercised. OpenAPI remains `0.1.0`.
+No new placeholders or backend changes.
+
+```sh
+npm --prefix apps/web run typecheck
+npm --prefix apps/web run build:verify
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_layout.py --base http://127.0.0.1:3106 --task 7
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/p08b_findings.py mock --base http://127.0.0.1:3106
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_workbench.py --base http://127.0.0.1:3106
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_hydration.py --base http://127.0.0.1:3106
+PYTHONPATH=tests/e2e uv run --isolated --no-project --with playwright==1.65.2 python /tmp/ui07_live_check.py
+```
+
+The live runner is a temporary local script requiring a shared runtime signing
+key, not a reproducible repository test. The existing untracked resume note and
+`apps/web/AGENTS.md` were preserved. Proposed shared changelog entry: “UI-07
+applies Knowledge Health filters immediately and cancels superseded requests.”
+
+Next: [UI-08 kickoff](feature-prompts/UI-08.md).
+
+### UI-08 — implemented and verified
+
+Documents, WebDAV integration, and Indexing status have separate cards. The
+two operational cards share the available row when space permits and stack on
+smaller screens; status fills the row when WebDAV is absent. Intake remains
+mounted across desk navigation. OpenAPI remains `0.1.0`.
+
+Typecheck, isolated production build, the UI-08 layout runner in both themes
+at 390, 768, 1024, and 1440px, P05 mock import journey, 24-file bulk import
+recovery, workbench, hydration, and theme checks passed. The final grid
+correction was followed by a new build, layout, hydration/theme, and live
+check. A disposable local PostgreSQL workspace verified real synthetic import
+across navigation, cleanup, permitted WebDAV and simulated denied WebDAV, and
+desktop/mobile card geometry. WebDAV configuration and sync were not tested;
+the dedicated live inventory lifecycle suite was not rerun. No new placeholders
+or backend changes. Proposed shared changelog entry: “UI-08 separates document
+inventory from WebDAV and indexing status while imports continue across desks.”
+
+```sh
+npm --prefix apps/web run typecheck
+npm --prefix apps/web run build:verify
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_layout.py --base http://127.0.0.1:3106 --task 8
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/p05_workspace.py mock --base http://127.0.0.1:3106
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_bulk_import.py mock --base http://127.0.0.1:3106
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_workbench.py --base http://127.0.0.1:3106
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_hydration.py --base http://127.0.0.1:3106
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/ui08_hub_live.py
+```
+
+Next: [UI-09 kickoff](feature-prompts/UI-09.md). The existing untracked resume
+note and `apps/web/AGENTS.md` were preserved.
+
+### UI-01 — completed
+
+UI-01 moves the bilingual brand and collapse control into the full-height desktop sidebar and dedicates the content-column utility bar to search, session controls, and theme switching.
+
+Passed: `npm --prefix apps/web run typecheck`, `npm --prefix apps/web run build -- --webpack`, `uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_layout.py --base http://127.0.0.1:3106 --task 1`; rekha_workbench.py and rekha_theme.py against the same production mock build on port 3106.
+Layout checks cover both themes at 390, 768, 1024, and 1440px.
+Screenshots were reviewed under `/tmp/rekha-layout`. These are local Chromium
+mock checks; production deployment and live permission/mutation checks are
+not implied by this record. No new placeholders or contract requests.
+
+Next: [UI-02 kickoff](feature-prompts/UI-02.md).
+### UI-02 — completed
+
+UI-02 centers document and form desks within 1280px, gives Graph and Impact the available width, and adds consistent descriptive page headers.
+
+Passed: `npm --prefix apps/web run typecheck`, `npm --prefix apps/web run build -- --webpack`, `uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_layout.py --base http://127.0.0.1:3106 --task 2`; rekha_workbench.py and rekha_theme.py against the same production mock build on port 3106.
+Layout checks cover both themes at 390, 768, 1024, and 1440px.
+Screenshots were reviewed under `/tmp/rekha-layout`. These are local Chromium
+mock checks; production deployment and live permission/mutation checks are
+not implied by this record. No new placeholders or contract requests.
+
+Next: [UI-03 kickoff](feature-prompts/UI-03.md).
+### UI-03 — completed
+
+UI-03 presents findings as KPI cards, gives indexing failures a bordered status card, and labels compact quick actions.
+
+Passed: `npm --prefix apps/web run typecheck`, `npm --prefix apps/web run build -- --webpack`, `uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_layout.py --base http://127.0.0.1:3106 --task 3`; rekha_workbench.py against the same production mock build on port 3106.
+Layout checks cover both themes at 390, 768, 1024, and 1440px.
+Screenshots were reviewed under `/tmp/rekha-layout`. These are local Chromium
+mock checks; production deployment and live permission/mutation checks are
+not implied by this record. No new placeholders or contract requests.
+
+Next: [UI-04 kickoff](feature-prompts/UI-04.md).
+
+### UI-04 — completed
+
+UI-04 keeps the search field flexible and shows match highlighting controls
+beside completed search results. On phones, the choices stay together below
+their label. Controls remain absent before submission, while loading, after
+errors, and in Ask a question. Zero-match results retain the controls.
+
+Passed against the same production mock build on port 3106:
+
+```sh
+npm --prefix apps/web run typecheck
+npm --prefix apps/web run build -- --webpack
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_layout.py --base http://127.0.0.1:3106 --task 4
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/p05_workspace.py mock --base http://127.0.0.1:3106
+```
+
+Layout checks cover both themes at 390, 768, 1024, and 1440px.
+Screenshots were reviewed under `/tmp/rekha-layout`. These are local Chromium
+mock checks; production deployment and live permission/mutation checks are
+not implied by this record. No new placeholders or contract requests.
+
+The existing live preview remains at `http://localhost:3000/ask`; signed-out
+requests redirect to login. Login and API schema checks returned HTTP 200.
+The existing uncommitted `apps/web/AGENTS.md` change remains excluded.
+No shared README/setup changes are required.
+
+Next: [UI-05 kickoff](feature-prompts/UI-05.md), awaiting explicit user approval.
+
+### UI-04 follow-up — development hydration
+
+The live development log reproduced old/new shell and search-header markup
+mismatches after production builds ran against the same `.next` tree. React
+then attempted client recovery and warned about the layout's inline theme
+script. A fresh development cache hydrated cleanly with that script unchanged.
+The stale development cache was preserved locally, and the live server was
+restarted with its existing Neon/signing configuration.
+
+`build:verify` and `start:verify` now share `dist/verification`, selected by
+the optional server-only `AIGNITE_NEXT_DIST_DIR` configuration. Normal build
+and deployment commands retain `.next`. TypeScript excludes emitted `dist`
+artifacts just as it excludes `.next`, preventing duplicate global route
+declarations from separate builds. Strict checks remain enabled and
+`skipLibCheck` remains false. The first concurrency run caught those duplicate
+generated declarations; after configuring the output exclusion, it passed.
+
+Verification commands and outcomes:
+
+```sh
+npm --prefix apps/web run typecheck
+npm --prefix apps/web run build:verify
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_hydration.py --base http://127.0.0.1:3108 --build-during-run
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_hydration.py --base http://127.0.0.1:3106
+```
+
+The 3108 server used the documented mock dev command with
+`AIGNITE_NEXT_DIST_DIR=dist/hydration-dev`; 3106 used the documented mock
+`start:verify` command. Both runs checked all six desks in both themes,
+full-page loads and reloads, search hydration, console and uncaught errors,
+and the existing theme/persistence/pre-hydration regression. All passed.
+The concurrency run left development serving while building, then repeated
+the hydration checks without restarting it. A fresh browser also verified the
+live 3000 login redirect and reload without console or hydration errors.
+Authenticated live workspace flows were not automated in this follow-up.
+
+OpenAPI remains `0.1.0`; no backend or source-content changes. Package and
+browser instructions now describe isolated verification and recovery. Shared
+setup instructions remain valid when build precedes server startup.
+UI-05 still requires explicit user approval; its kickoff now uses the isolated
+verification commands. No additional feature is started by this fix.
+
+
+### UI-05 — completed
+
+Knowledge Graph fills the available viewport with a dot-grid canvas. Up to
+four starter entities come from the current workspace through
+`GET /v1/entities?limit=4`, without a query. Search and chip selection open the
+existing dynamically imported React Flow map automatically. Native collapsible
+**Filters and relationship evidence** retains relationship/environment filters,
+the keyboard-accessible list, and exact-version citations. Resize observation
+refits the map when the sidebar or citation inspector changes its space.
+Requests support retry and cancellation; expansion still refreshes prior
+neighborhoods and stops at eight. The mock entity endpoint now honors `limit`.
+
+Passed from the repository root against the isolated production mock on 3106:
+
+```sh
+npm --prefix apps/web run typecheck
+npm --prefix apps/web run build:verify
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_layout.py --base http://127.0.0.1:3106 --task 5
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_workbench.py --base http://127.0.0.1:3106 --screenshots /tmp/ui05-workbench
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_hydration.py --base http://127.0.0.1:3106
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_theme.py --base http://127.0.0.1:3106
+```
+
+The layout runner passed both themes at 390, 768, 1024, and 1440px. Screenshots
+under `/tmp/rekha-layout` were reviewed. Checks include starter request shape,
+automatic map display, keyboard details/citation focus return, filters without
+new requests, sidebar/viewport resize, empty/error/retry states, late starter
+responses, unmount during loading, revoked-root removal, and the eight-root
+expansion budget. No horizontal overflow, browser console errors, or uncaught
+errors occurred in the layout scenarios. Hydration checks also exercise the
+dynamically loaded map in both themes. Modern Web Guidance informed dynamic
+viewport sizing, intrinsic layout, and scrollable controls.
+
+The real API and worker used the existing private Neon configuration, following
+`neon-setup.md`. A private runtime signing key was loaded into the API, worker,
+and web without adding credentials to Git. The authenticated development
+preview remains at `http://localhost:3000/knowledge-graph`, with sign-in at
+`http://localhost:3000/login`; signed-out requests redirect to login and the
+login page/API schema returned HTTP 200. A separate production live web on
+3107 used demo credential login for the synthetic check:
+
+```sh
+uv run --isolated --no-project --with playwright==1.65.2 --env-file /tmp/rekha-ui-live.env python tests/e2e/ui05_graph_live.py --base http://127.0.0.1:3107
+```
+
+That runner passed real intake/worker indexing of
+`fixtures/p02a/02-ordering.md`, permitted starter entities, entity search,
+automatic graph rendering, exact passage/version citation, isolation from a
+second fresh account namespace, and deletion followed by an empty graph.
+Screenshots are in `/tmp/ui05-live`. It refreshes supported 60-second signed
+credentials in memory and does not automate Neon sign-in. Earlier attempts
+exposed test-selector mistakes and one failed ingestion before the successful
+full run; these are not claimed as passes. Cleanup of interrupted synthetic
+imports used the normal document-delete API. This verifies local synthetic
+behavior, not deployed production or existing private-account data. The full
+P02 live graph suite was not rerun.
+
+Root README and package/browser setup instructions were reviewed; the package
+and browser guides now describe the canvas flow and synthetic live journey.
+OpenAPI remains `0.1.0`, with no backend, contract, or dependency changes.
+No new placeholders or cross-scope requests beyond the authorized
+`CHANGELOG.md` integration step. Existing `apps/web/AGENTS.md` and the
+pre-existing untracked resume document remain excluded from the task commit.
+
+Ownership verification: `python3 scripts/check_ownership.py --owner
+ashin-product --base HEAD --worktree` flags only `CHANGELOG.md`, the separately
+authorized integration step. Checking all other changed/untracked paths with
+the same script's `owners()` mapping passes the product allowlist; checking
+`CHANGELOG.md` separately confirms integration ownership. `git diff --check`
+and final typecheck pass. The upstream fetch succeeded, and neither the
+tracking branch nor `origin/main` had commits missing from HEAD.
+
+Next: [UI-06 kickoff](feature-prompts/UI-06.md), awaiting explicit user approval.

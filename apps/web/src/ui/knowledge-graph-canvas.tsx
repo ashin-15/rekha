@@ -1,7 +1,8 @@
 "use client";
 
 import { Background, Controls, MarkerType, ReactFlow } from "@xyflow/react";
-import type { Edge, Node } from "@xyflow/react";
+import type { Edge, Node, ReactFlowInstance } from "@xyflow/react";
+import { useEffect, useRef, useState } from "react";
 import "@xyflow/react/dist/style.css";
 import type { Graph } from "../contract";
 
@@ -10,6 +11,16 @@ export default function KnowledgeGraphCanvas({ graph, edges, explore }: {
   edges: Graph["edges"];
   explore: (id: string) => void;
 }) {
+  const container = useRef<HTMLDivElement>(null);
+  const [instance, setInstance] = useState<ReactFlowInstance | null>(null);
+  useEffect(() => {
+    if (!instance || !container.current) return;
+    const observer = new ResizeObserver(() => {
+      void instance.fitView({ padding: .2, maxZoom: 1 });
+    });
+    observer.observe(container.current);
+    return () => observer.disconnect();
+  }, [instance]);
   const adjacency = new Map(graph.entities.map(({ id }) => [id, new Set<string>()]));
   for (const { from_entity_id, to_entity_id } of graph.edges) {
     adjacency.get(from_entity_id)?.add(to_entity_id);
@@ -50,11 +61,13 @@ export default function KnowledgeGraphCanvas({ graph, edges, explore }: {
   }));
 
   return (
-    <div className="knowledge-canvas">
+    <div className="knowledge-canvas" ref={container}>
       <ReactFlow
         nodes={nodes}
         edges={links}
         fitView
+        fitViewOptions={{ padding: .2, maxZoom: 1 }}
+        onInit={setInstance}
         nodesDraggable={false}
         nodesConnectable={false}
         onSelectionChange={({ nodes: selected }) => {

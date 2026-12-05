@@ -73,7 +73,100 @@ uv run --isolated --no-project --with playwright==1.65.2 \
   python tests/e2e/rekha_theme.py --base http://127.0.0.1:3105
 ```
 
+## UI layout tasks
+
+If a development preview is running, build with
+`npm --prefix apps/web run build:verify` and start a separate production mock
+server with `AIGNITE_MODE=mock NEON_AUTH_BASE_URL= NEON_AUTH_COOKIE_SECRET=
+AIGNITE_GOOGLE_LOGIN=0 npm --prefix apps/web run start:verify -- --hostname
+127.0.0.1 --port 3106`. Both commands use `dist/verification`. Keep the
+default `.next` directory reserved for the running development server.
+Run the layout assertions for the completed task (UI-01 is `--task 1`):
+
+```sh
+uv run --isolated --no-project --with playwright==1.65.2 \
+  python tests/e2e/rekha_layout.py --base http://127.0.0.1:3106 --task 1
+```
+
+The runner checks both themes at 390, 768, 1024, and 1440px and saves
+screenshots under `/tmp/rekha-layout`. Shell checks cover desktop brand
+placement, collapse/expand, mobile navigation, global-search focus, history,
+and horizontal overflow. Run the existing workbench and theme checks for
+shell changes. The product roadmap records verification per completed task.
+UI-04 (`--task 4`) also checks that match highlighting appears only after a
+completed search, aligns beside the results heading on desktop and below it
+on phones, remains keyboard-operable, and adds no search requests when toggled.
+It covers loading, zero matches, failures, and switching to Ask a question.
+Run `p05_workspace.py mock` for the full search, answer, highlight, and citation
+regression against the same production mock server.
+
+
+UI-05 (`--task 5`) checks the viewport-filling Knowledge Graph, up to four
+permission-scoped starter entities without a search query, automatic map
+visibility, keyboard-operated details, filters, exact citations, resizing,
+empty/error/retry states, cancellation, root revocation, and the eight-expanded-
+neighborhood limit. The existing workbench and live graph journeys now open
+**Filters and relationship evidence** to use the relationship list.
+
+For a real API check without modifying existing accounts, start the API and
+worker using the Neon setup guide, with the same private
+`AIGNITE_WORKSPACE_SIGNING_SECRET` available to the runner. Start a separate
+live web server with demo credential login and Neon Auth settings omitted:
+
+```sh
+AIGNITE_MODE=live AIGNITE_DEMO_CREDENTIAL_LOGIN=1 AIGNITE_API_BASE_URL=http://127.0.0.1:8000 \
+  NEON_AUTH_BASE_URL= NEON_AUTH_COOKIE_SECRET= AIGNITE_GOOGLE_LOGIN=0 \
+  npm --prefix apps/web run start:verify -- --hostname 127.0.0.1 --port 3107
+uv run --isolated --no-project --with playwright==1.65.2 \
+  python tests/e2e/ui05_graph_live.py --base http://127.0.0.1:3107
+```
+
+The runner generates two fresh account namespaces and refreshes their signed
+60-second credentials in memory for browser requests. It imports only the
+synthetic `fixtures/p02a/02-ordering.md`, verifies starters, search, map, exact
+citation, and account isolation, then deletes the imported source through
+Knowledge Hub and checks that graph entities disappear. It does not exercise
+Neon sign-in or change existing account sources. Screenshots go to
+`/tmp/ui05-live`. If interrupted, finish cleanup only for that run's synthetic
+source. Keep signing keys and runtime environment files out of Git.
+
+## Development hydration
+
+Run a separate mock development server to check full-page loads and reloads,
+both themes, all six desks, UI-04 search hydration, and browser console errors:
+
+```sh
+AIGNITE_MODE=mock AIGNITE_NEXT_DIST_DIR=dist/hydration-dev \
+  NEON_AUTH_BASE_URL= NEON_AUTH_COOKIE_SECRET= AIGNITE_GOOGLE_LOGIN=0 \
+  npm --prefix apps/web run dev -- --hostname 127.0.0.1 --port 3108
+```
+
+In another terminal, leave that server running and run:
+
+```sh
+uv run --isolated --no-project --with playwright==1.65.2 \
+  python tests/e2e/rekha_hydration.py --base http://127.0.0.1:3108 --build-during-run
+```
+
+The runner builds through `build:verify`, reloads the still-running dev server,
+and fails on console errors or uncaught browser errors. It also runs the
+existing pre-hydration theme and persistence checks. Omit `--build-during-run`
+to check an existing development or production mock server without building.
+
 ## Bulk import backpressure
+
+For the UI-08 card layout and live import-continuity check, use a disposable
+API database and worker with shared private source storage, and start a live
+demo-credential web on port 3109. Set the same
+`AIGNITE_WORKSPACE_SIGNING_SECRET` for the API, web, and test. Then run:
+
+```sh
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/ui08_hub_live.py
+```
+
+The check creates a fresh synthetic workspace, imports one fixture, navigates
+away and back during indexing, and deletes the document. It also checks the
+permitted and denied WebDAV layouts. It does not configure or sync a connector.
 
 Run the simulated failure cases against the mock workspace. The browser
 submits 24 files, holds status requests open to check the queue limits, and
@@ -106,8 +199,13 @@ uv run --isolated --no-project --with playwright==1.65.2 \
   python tests/e2e/rekha_inventory.py --base http://127.0.0.1:3152
 ```
 
-The test imports a unique document, replaces it from Knowledge Hub, checks
-that the active version changes, and deletes the test document. Run `tests/e2e/rekha_conversations.py` with
+The test checks import-modal validation, Escape dismissal and focus return,
+imports a unique document, replaces it from Knowledge Hub, checks
+that the active version changes, and deletes the test document. It also verifies
+full-ID copying and its manual fallback, timestamp aging and keyboard tooltips,
+refresh failure and recovery, compact actions, fixed row heights through delete
+confirmation and errors, Cancel/Escape, pending guards, focus after deletion,
+and the mobile inventory layout with larger touch targets. Run `tests/e2e/rekha_conversations.py` with
 the same arguments and environment to verify saved answers across reloads
 and redaction after deleting the supporting source.
 
@@ -392,7 +490,7 @@ AIGNITE_MODE=mock python3 .agents/skills/webapp-testing/scripts/with_server.py \
   python tests/e2e/p08b_findings.py mock
 ```
 
-The journey checks type and status filters, cursor pagination, comparison
+The journey checks automatic type and status filters, cursor pagination, comparison
 and exact citations, freshness and edge evidence, simulated missing evidence
 and 404, keyboard interaction, the narrow viewport, and mock review state
 after reload. Pass `--screenshot /tmp/p08b-findings.png` to capture the

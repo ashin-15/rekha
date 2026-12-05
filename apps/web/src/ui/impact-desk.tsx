@@ -346,7 +346,6 @@ export function ImpactDesk({ credential, mock, open }: { credential?: string; mo
   const [entity, setEntity] = useState<Entity | undefined>(mock ? mockEntities.items[0] : undefined);
   const [environment, setEnvironment] = useState<ImpactRequest["environment"]>("production");
   const [result, setResult] = useState<ImpactResult>();
-  const [editing, setEditing] = useState(true);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const controlsRef = useRef<HTMLDivElement>(null);
   const [pending, setPending] = useState(false);
@@ -354,11 +353,10 @@ export function ImpactDesk({ credential, mock, open }: { credential?: string; mo
   const { start } = useLatestRequest();
 
   useEffect(() => {
-    if (result && !editing) titleRef.current?.focus();
-  }, [result, editing]);
+    if (result) titleRef.current?.focus();
+  }, [result]);
 
   function edit() {
-    setEditing(true);
     requestAnimationFrame(() => controlsRef.current?.querySelector("input")?.focus());
   }
 
@@ -390,7 +388,6 @@ export function ImpactDesk({ credential, mock, open }: { credential?: string; mo
       const data = await workspaceRequest<ImpactAnalysis>("impact-analyses", credential, signal, body);
       if (!signal.aborted) {
         setResult({ analysis: data, change });
-        setEditing(false);
       }
     } catch (error) {
       if (!signal.aborted) setFailure(errorMessage(error));
@@ -401,7 +398,9 @@ export function ImpactDesk({ credential, mock, open }: { credential?: string; mo
 
   return (
     <>
-      <div className="impact-controls" ref={controlsRef} hidden={!editing}>
+      <div className="impact-workspace-container">
+      <div className="impact-workspace">
+      <div className="impact-controls" ref={controlsRef}>
         <EntityLookup credential={credential} mock={mock} entity={entity} select={(selected) => {
           setEntity(selected);
           if (selected.environment) setEnvironment(selected.environment);
@@ -447,8 +446,11 @@ export function ImpactDesk({ credential, mock, open }: { credential?: string; mo
           {result && <span className="sr-only">Impact analysis ready. {result.analysis.paths.length} paths found.</span>}
         </div>
         {failure && <p className="error" role="alert">{failure}</p>}
+        {!result && !pending && !failure && <div className="impact-empty"><h3>Explore a proposed change</h3><p>Analyze a change to see affected systems, dependencies, documented owners, and supporting evidence.</p></div>}
         <div aria-busy={pending}>{result && <ImpactResults result={result} credential={credential} open={open} edit={edit} titleRef={titleRef} />}</div>
       </section>
+      </div>
+      </div>
       {entity && <RelatedWork key={entity.id} entity={entity} credential={credential} openCitation={open} />}
     </>
   );

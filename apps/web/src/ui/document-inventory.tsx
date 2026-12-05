@@ -2,11 +2,24 @@
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
+import { Check, Copy, Trash2 } from "lucide-react";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { DocumentInventoryItem, DocumentPage } from "../contract";
 import { errorMessage, workspaceRequest } from "./api";
 import type { ReplacementTarget } from "./intake";
+import { Hint } from "./hint";
+
+function relativeTime(timestamp: string, now: number) {
+  const seconds = Math.max(0, Math.floor((now - new Date(timestamp).getTime()) / 1000));
+  if (!Number.isFinite(seconds)) return "Unknown time";
+  if (seconds < 60) return "Just now";
+  if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
+  if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
+  if (seconds < 2592000) return `${Math.floor(seconds / 86400)}d ago`;
+  if (seconds < 31536000) return `${Math.floor(seconds / 2592000)}mo ago`;
+  return `${Math.floor(seconds / 31536000)}y ago`;
+}
 
 const originLabels = {
   markdown_upload: "Markdown",
@@ -24,18 +37,52 @@ const statusLabels = {
   unavailable: "Unavailable",
 } satisfies Record<DocumentInventoryItem["status"], string>;
 
-export function DocumentInventory({ credential, remove, replace }: {
+export function DocumentInventory({ credential, remove, replace, onPendingChange }: {
   credential?: string;
   remove: (id: string) => Promise<void>;
   replace: (target: ReplacementTarget) => void;
+  onPendingChange: (pending: boolean) => void;
 }) {
   const [page, setPage] = useState<DocumentPage>();
   const [revision, setRevision] = useState(0);
   const [cursor, setCursor] = useState<string>();
   const [failure, setFailure] = useState("");
   const [pending, setPending] = useState(true);
-  const [confirmId, setConfirmId] = useState<string>();
+  const [deleteTarget, setDeleteTarget] = useState<DocumentInventoryItem>();
+  const [deleteFailure, setDeleteFailure] = useState("");
+  const deleteDialog = useRef<HTMLDialogElement>(null);
   const [deleting, setDeleting] = useState(false);
+  const [now, setNow] = useState(Date.now);
+  const [copyResult, setCopyResult] = useState<{ id: string; copied: boolean }>();
+
+  useEffect(() => {
+    const target = deleteDialog.current;
+    if (deleteTarget && target && !target.open) target.showModal();
+  }, [deleteTarget]);
+
+  useEffect(() => {
+    onPendingChange(pending || deleting);
+  }, [pending, deleting, onPendingChange]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!copyResult?.copied) return;
+    const timer = window.setTimeout(() => setCopyResult(undefined), 3000);
+    return () => window.clearTimeout(timer);
+  }, [copyResult]);
+
+  async function copyVersion(id: string) {
+    try {
+      await navigator.clipboard.writeText(id);
+      setCopyResult({ id, copied: true });
+    } catch {
+      setCopyResult({ id, copied: false });
+    }
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -58,23 +105,16 @@ export function DocumentInventory({ credential, remove, replace }: {
     return () => controller.abort();
   }, [credential, cursor, revision]);
 
-  function refresh() {
-    setPage(undefined);
-    setPending(true);
-    setFailure("");
-    setCursor(undefined);
-    setRevision((value) => value + 1);
-  }
-
   async function deleteDocument(id: string) {
     if (deleting) return;
     setDeleting(true);
-    setFailure("");
+    setDeleteFailure("");
     try {
       await remove(id);
-      setConfirmId(undefined);
+      deleteDialog.current?.close();
+      requestAnimationFrame(() => document.getElementById("inventory-heading")?.focus());
     } catch (error) {
-      setFailure(errorMessage(error));
+      setDeleteFailure(errorMessage(error));
       setDeleting(false);
     }
   }
@@ -82,9 +122,11 @@ export function DocumentInventory({ credential, remove, replace }: {
   return (
     <section className="document-inventory" aria-labelledby="inventory-heading">
       <header>
-        <h2 id="inventory-heading">Documents</h2>
-        <button type="button" className="brief-link" disabled={pending || deleting} onClick={refresh}>Refresh documents</button>
+        <h2 id="inventory-heading" tabIndex={-1}>Documents</h2>
       </header>
+      <div className="inventory-copy-feedback" role="status">
+        {copyResult && (copyResult.copied ? "Version ID copied." : <>Could not copy. Select this version ID to copy manually: <code>{copyResult.id}</code></>)}
+      </div>
       {failure && <p className="error" role="alert">{failure}</p>}
       {pending && <p role="status">Loading documents…</p>}
       {page?.items.length === 0 && <p className="muted">No documents are visible in this workspace.</p>}
@@ -97,32 +139,55 @@ export function DocumentInventory({ credential, remove, replace }: {
                 <th scope="row">{item.title}<small>{item.source_key}</small></th>
                 <TableCell>{originLabels[item.origin]}</TableCell>
                 <TableCell>
-                  {item.active_version_id ? <code>{item.active_version_id}</code> : <span className="muted">None</span>}
-                  {item.indexed_at && <small><time dateTime={item.indexed_at}>{new Date(item.indexed_at).toLocaleString()}</time></small>}
+                  {item.active_version_id ? <div className="inventory-version">
+                    <code>{item.active_version_id.slice(0, 8)}{item.active_version_id.length > 8 ? "..." : ""}</code>
+                    <Hint content={copyResult?.id === item.active_version_id && copyResult.copied ? "Copied" : "Copy full version ID"}>
+                      <button type="button" className="hub-icon-button inventory-copy" aria-label={`Copy version ID for ${item.title}`}
+                        onClick={() => void copyVersion(item.active_version_id!)}>
+                        {copyResult?.id === item.active_version_id && copyResult.copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+                      </button>
+                    </Hint>
+                  </div> : <span className="muted">None</span>}
+                  {item.indexed_at && <small><Hint content={new Date(item.indexed_at).toLocaleString("en-GB")}>
+                    <time className="inventory-time" tabIndex={0} dateTime={item.indexed_at}>{relativeTime(item.indexed_at, now)}</time>
+                  </Hint></small>}
                 </TableCell>
                 <TableCell data-index-status={item.status}>{statusLabels[item.status]}</TableCell>
-                <TableCell>
-                  {item.replacement_format && <button className="brief-link" type="button" disabled={deleting}
+                <TableCell><div className="inventory-actions">
+                  {item.replacement_format && <button className="inventory-replace" type="button" disabled={deleting}
                     onClick={() => {
                       if (item.replacement_format) replace({ key: item.source_key, format: item.replacement_format });
                     }}>
                     Replace<span className="sr-only"> {item.title}</span>
                   </button>}
-                  {item.can_delete && (confirmId === item.id ? (
-                    <div role="group" aria-label={`Confirm deletion of ${item.title}`}>
-                      <p>Delete this document and its versions?</p>
-                      <button className="brief-link error" type="button" disabled={deleting} onClick={() => void deleteDocument(item.id)}>Confirm delete</button>
-                      <button className="brief-link" type="button" disabled={deleting} onClick={() => setConfirmId(undefined)}>Cancel</button>
-                    </div>
-                  ) : <button className="brief-link" type="button" disabled={deleting} onClick={() => setConfirmId(item.id)}>
-                    Delete<span className="sr-only"> {item.title}</span>
-                  </button>)}
-                </TableCell>
+                  {item.can_delete && <Hint content={`Delete ${item.title}`} describe={false}>
+                    <button className="hub-icon-button inventory-delete" type="button" disabled={deleting}
+                      aria-label={`Delete ${item.title}`} onClick={() => {
+                        setDeleteFailure("");
+                        setDeleteTarget(item);
+                      }}><Trash2 size={15} aria-hidden="true" /></button>
+                  </Hint>}
+                </div></TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
       )}
+      <dialog ref={deleteDialog} className="inventory-delete-dialog" aria-labelledby="inventory-delete-heading"
+        aria-describedby="inventory-delete-description" closedby={deleting ? "none" : "closerequest"}
+        onCancel={(event) => { if (deleting) event.preventDefault(); }}
+        onClose={() => { setDeleteTarget(undefined); setDeleteFailure(""); }}>
+        <h1 id="inventory-delete-heading">Delete document?</h1>
+        <p id="inventory-delete-description">Delete <strong>{deleteTarget?.title}</strong> and all its versions?
+          {" "}The document will be removed from workspace results. Cleanup continues in the background.</p>
+        {deleteFailure && <p className="error" role="alert">{deleteFailure}</p>}
+        {deleting && <p role="status">Deleting document…</p>}
+        <div className="inventory-dialog-actions">
+          <form method="dialog"><button className="secondary" type="submit" disabled={deleting} autoFocus>Cancel</button></form>
+          <button className="inventory-confirm-delete" type="button" disabled={deleting || !deleteTarget}
+            onClick={() => { if (deleteTarget) void deleteDocument(deleteTarget.id); }}>Delete</button>
+        </div>
+      </dialog>
       {page?.next_cursor && (
         <Button type="button" variant="outline" size="lg" disabled={pending || deleting} onClick={() => {
           setPending(true);

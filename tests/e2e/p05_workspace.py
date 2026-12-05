@@ -34,7 +34,9 @@ def json_file(path):
 
 
 def select_file(page, file):
-    page.get_by_role("button", name="Knowledge Hub", exact=True).click()
+    if not page.get_by_role("dialog", name="Import a source", exact=True).is_visible():
+        page.get_by_role("button", name="Knowledge Hub", exact=True).click()
+        page.get_by_role("button", name="Import Source", exact=True).click()
     page.get_by_label("Source file").set_input_files(file)
 
 
@@ -47,9 +49,12 @@ def import_file(page, path, key=None):
 
 
 def drop_files(page, *paths):
-    heading = page.get_by_role("heading", name="Import a source", exact=True)
-    heading.scroll_into_view_if_needed()
-    bounds = heading.bounding_box()
+    dialog = page.get_by_role("dialog", name="Import a source", exact=True)
+    if not dialog.is_visible():
+        page.get_by_role("button", name="Import Source", exact=True).click()
+    dropzone = dialog.locator(".intake-form")
+    dropzone.scroll_into_view_if_needed()
+    bounds = dropzone.bounding_box()
     assert bounds is not None
     session = page.context.new_cdp_session(page)
     try:
@@ -363,7 +368,7 @@ def check_mock(page, screenshot):
         "Enter a search term"
     )
 
-    upload_panel = page.get_by_role("complementary", name="Import a source")
+    upload_panel = page.get_by_role("dialog", name="Import a source")
     select_file(
         page,
         {"name": "unsupported.pdf", "mimeType": "application/pdf", "buffer": b"%PDF"},
@@ -407,6 +412,7 @@ def check_mock(page, screenshot):
         expect(status).to_contain_text("Import complete")
         expect(status).to_contain_text(f"{ready} of {ready} sources ready")
 
+    page.get_by_role("button", name="Import Source", exact=True).click()
     page.get_by_label("Source file").set_input_files(
         [
             {"name": "same.md", "mimeType": "text/markdown", "buffer": b"# First"},
@@ -459,7 +465,7 @@ def check_mock(page, screenshot):
         },
     )
     expect(
-        upload_panel.get_by_text("Reconnecting to check import status.", exact=False)
+        page.get_by_role("region", name="Indexing status").get_by_text("Reconnecting to check import status.", exact=False)
     ).to_be_visible()
     expect(latest.get_by_role("button", name="Retry status")).to_have_count(0)
     expect(latest.get_by_role("status")).to_contain_text(
@@ -551,6 +557,7 @@ def check_mock(page, screenshot):
         "(body) => body.scrollWidth === window.innerWidth"
     )
     page.get_by_role("button", name="Knowledge Hub", exact=True).click()
+    page.get_by_role("button", name="Import Source", exact=True).click()
     expect(page.get_by_role("heading", name="Import a source")).to_be_visible()
     if screenshot:
         page.screenshot(

@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 
+import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { DragEvent, FormEvent, ReactNode, Ref } from "react";
 import { ID_PATTERN, MAX_UPLOAD_BYTES, requiresSourceKey, uploadFormat } from "../contract";
@@ -160,14 +161,17 @@ function prepareUpload({ file, key, format }: SelectedFile): Upload | { error: s
 
 export type ReplacementTarget = { key: string; format: "markdown" | "text" };
 
-export function Intake({ credential, onIndexed, replacement, cancelReplacement }: {
+export function Intake({ credential, onIndexed, replacement, cancelReplacement, open, onClose }: {
   credential?: string;
   onIndexed?: () => void;
   replacement?: ReplacementTarget;
   cancelReplacement: () => void;
+  open: boolean;
+  onClose: () => void;
 }) {
   const { start: startRequest } = useLatestRequest();
   const fileInput = useRef<HTMLInputElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
   const [selected, setSelected] = useState<SelectedFile[]>([]);
   const [draggingFile, setDraggingFile] = useState(false);
   const [pending, setPending] = useState(false);
@@ -177,6 +181,16 @@ export function Intake({ credential, onIndexed, replacement, cancelReplacement }
   const completed = batch?.files.filter(({ status }) => status.phase === "finished" || status.phase === "error").length ?? 0;
   const reconnecting = batch?.files.some(({ status }) => status.phase === "status_retry");
   const throttled = batch?.files.some(({ status }) => status.phase === "upload_retry");
+
+  useEffect(() => {
+    const target = dialog.current;
+    if (!target) return;
+    if (open && !target.open) {
+      target.showModal();
+      fileInput.current?.focus();
+    }
+    else if (!open && target.open) target.close();
+  }, [open]);
 
   useEffect(() => {
     if (fileInput.current) fileInput.current.value = "";
@@ -241,6 +255,7 @@ export function Intake({ credential, onIndexed, replacement, cancelReplacement }
       })),
     }));
     setIssue(undefined);
+    dialog.current?.close();
     if (!uploads.some((upload) => "format" in upload)) return;
 
     setPending(true);
@@ -260,7 +275,12 @@ export function Intake({ credential, onIndexed, replacement, cancelReplacement }
   }
 
   return (
-    <aside className="intake" aria-labelledby="import-heading">
+    <>
+    <dialog className="source-import-dialog" ref={dialog} aria-labelledby="import-heading" onClose={onClose}>
+      <div className="dialog-header">
+        <h1 id="import-heading">{replacement ? "Replace source" : "Import a source"}</h1>
+        <form method="dialog"><button type="submit" className="secondary dialog-close" aria-label="Close"><X size={18} aria-hidden="true" /></button></form>
+      </div>
       <div className="intake-form" data-dragging-file={draggingFile && !pending ? true : undefined}
         onDragEnter={(event) => {
           if (!event.dataTransfer.types.includes("Files")) return;
@@ -279,7 +299,6 @@ export function Intake({ credential, onIndexed, replacement, cancelReplacement }
         }}
         onDrop={dropFiles}
       >
-        <h2 id="import-heading">{replacement ? "Replace source" : "Import a source"}</h2>
         {replacement && (
           <p>Replacing <strong>{replacement.key}</strong>.{" "}
             <button type="button" className="brief-link" disabled={pending} onClick={cancelReplacement}>Cancel replacement</button>
@@ -291,7 +310,7 @@ export function Intake({ credential, onIndexed, replacement, cancelReplacement }
         <form aria-labelledby="import-heading" onSubmit={submit}>
           <label htmlFor="source-file">Source file</label>
           <input id="source-file" type="file" accept=".md,.markdown,.txt,.json,.yaml,.yml" multiple={!replacement} disabled={pending}
-            ref={fileInput} aria-describedby="source-file-hint"
+            ref={fileInput} aria-describedby="source-file-hint" autoFocus
             onChange={(event) => selectFiles(event.currentTarget.files)}
           />
           {selected.map(({ file, format, key }, index) => {
@@ -334,8 +353,9 @@ export function Intake({ credential, onIndexed, replacement, cancelReplacement }
           {issue && <p className="error" role="alert">{issue}</p>}
         </form>
       </div>
-      <div className="intake-jobs">
-        <h2>Indexing status</h2>
+    </dialog>
+      <section className="intake-jobs" aria-labelledby="indexing-heading">
+        <h2 id="indexing-heading">Indexing status</h2>
         {batch && (batch.files.length > 1 || reconnecting || throttled) && (
           <div className="job-status">
             <div role="status">
@@ -373,7 +393,7 @@ export function Intake({ credential, onIndexed, replacement, cancelReplacement }
             </div>
           );
         }) : <p className="empty">Import a source to track its progress here.</p>}
-      </div>
-    </aside>
+      </section>
+    </>
   );
 }

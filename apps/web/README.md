@@ -35,17 +35,38 @@ visibility. **Sign out** ends the Neon session. Deployments that already use
 Google can keep it as a second sign-in option.
 [Google sign-in setup](../../docs/product/google-sign-in.md)
 
-The workbench starts in dark mode. Use the **Dark mode** switch in the top bar
+On desktop, the sidebar contains the Rekha brand and collapse control from
+the top of the workspace. The utility bar contains Global search, connection
+status, account controls, and the theme switch. Below 1024px, desk navigation
+remains a horizontal row below the branded utility bar.
+Overview, Ask Rekha, Knowledge Health, and Knowledge Hub use centered content
+up to 1280px wide. Knowledge Graph and Impact Studio use the available width.
+Each desk pairs its title with a short description and keeps page actions
+beside the heading when space allows.
+
+The workbench starts in dark mode. Use the **Dark mode** switch in the utility bar
 to change the theme. Rekha saves that choice in the current browser.
 
 The workspace opens on **Overview**. Each desk has its own address for direct
 links and browser history. Overview shows visible open findings and recent
-indexing failures. Ownership gaps flag documented production systems without an
+indexing failures in separate cards. Quick actions below the summary open the
+five other desks. Ownership gaps flag documented production systems without an
 active accepted owner. Each gap links to a source that identifies the system.
 Select a count to open the matching review queue. Use **Global search** to
-open source search from any desk. In **Knowledge Graph**, find a system or alias, explore
-direct relationships, and open the evidence behind an edge. Filter by
-relationship or environment, and open the map when you need a visual view.
+open source search from any desk. In **Knowledge Graph**, choose one of up to
+four starter entities from your workspace or find a system by name or alias.
+Selecting an entity opens its relationship map automatically. The canvas fills
+the available workspace, with search floating at the top-left. Open **Filters
+and relationship evidence** to filter by relationship or environment, explore
+neighbors through the accessible list, and open an edge's exact source passage.
+The view supports up to eight expanded neighborhoods. Expansion refreshes prior
+neighborhoods so revoked evidence is removed; **Retry graph data** retries a
+failed request.
+
+In **Impact Studio**, configure a change beside the results when space allows;
+on narrower screens the panels stack. The configuration stays available after
+analysis so you can revise the inputs and analyze again. Related work appears
+below the workspace.
 
 Choose **Ask Rekha** to search or ask a question. If Rekha abstains, choose
 **Search source passages** to move the submitted question into the Search
@@ -66,21 +87,33 @@ offers Markdown upload, Plain text upload, Ticket export, and Message export.
 question. In mock mode, try `ordering checkout` with Markdown upload, then
 with Ticket export for an empty result. Live filtering requires the R3 API.
 Search passages highlight each submitted word by default, including matches
-inside longer words. Choose **Exact phrase** to highlight only the full
-submitted phrase; the choice updates existing results without a new search.
+inside longer words. After a search finishes, **Highlight matches** appears
+beside the Search results heading, wrapping below it on phones. Choose
+**Exact phrase** to highlight only the full submitted phrase; the choice
+updates existing results without a new search.
 
 To switch accounts, sign out and sign in with the other account. For a
 synthetic run using the demo credential mode, use **Disconnect** to switch
-personas. In **Knowledge Hub**, the inventory shows visible documents, their origin,
-active version, and latest indexing status. Use **Replace** for Markdown and
-plain-text uploads, or **Delete** to remove an authorized document and its
-versions. Connector-managed files follow the provider workflow. Workspace admins can
-configure, test, and sync WebDAV from the **WebDAV integration** panel when
+personas. In **Knowledge Hub**, the Documents card shows visible documents, their origin,
+active version, and latest indexing status. Longer version IDs show eight characters followed by dots;
+use the adjacent copy icon for the full ID. Hover or focus the relative indexing
+time to see its exact local timestamp. Use the refresh icon beside **Import
+Source** to reload the inventory. Use **Replace** for Markdown and
+plain-text uploads, or the trash icon to remove an authorized document and its
+versions. Deletion opens a confirmation modal; Cancel or Escape keeps the
+document. Failures stay in the modal for retry, and accepted deletion shows
+cleanup progress. Connector-managed files follow the provider workflow. Workspace admins can
+configure, test, and sync WebDAV from its separate **WebDAV integration** card when
 the API and worker are configured for administration. Mock mode
-shows a sample inventory.
+shows a sample inventory. **Indexing status** has its own card below Documents;
+it remains available while an import continues across desk navigation.
 
-In **Knowledge Hub**, drop files onto **Import a source** or select them with the
-file picker. Review the source keys and choose **Import sources**. Rekha limits
+In **Knowledge Hub**, choose **+ Import Source** in the page header, then drop
+files into the modal or select them with the file picker. Review the source keys
+and choose **Import sources**. The modal closes when an import starts; indexing
+progress stays visible in Knowledge Hub. Closing the modal keeps selected files
+and active imports in the current tab. **Replace** opens the same modal with
+the existing source key and format. Rekha limits
 how many files are uploading and awaiting indexing, then starts more as jobs
 finish. The batch count includes each file that finished or needs attention.
 Markdown and text files in a batch need distinct keys. To replace a source,
@@ -120,7 +153,8 @@ when more pages remain or when findings may lack a verified link. Use
 sources change.
 
 Choose **Knowledge Health** to filter documentation findings by type and review
-status. Compare both exact passages, values and effective scopes for a
+status. Each selection updates the list immediately; use **Retry findings**
+if loading fails. Compare both exact passages, values and effective scopes for a
 conflict candidate. Freshness findings show their rule and any explicit
 review date. Engineering can accept or reject a finding with a reason.
 Refresh findings to see the recorded status. Live findings require P08a
@@ -170,3 +204,22 @@ npm exec --yes --package openapi-typescript@7.10.1 -- openapi-typescript package
 npm --prefix apps/web run build
 npm --prefix apps/web run typecheck
 ```
+
+When the development preview is running, use an isolated verification build:
+
+```sh
+npm --prefix apps/web run build:verify
+AIGNITE_MODE=mock NEON_AUTH_BASE_URL= NEON_AUTH_COOKIE_SECRET= AIGNITE_GOOGLE_LOGIN=0 \
+  npm --prefix apps/web run start:verify -- --hostname 127.0.0.1 --port 3106
+```
+
+These scripts share `dist/verification` and leave the development server's
+`.next` output alone. The normal `build` command and production deployment
+still use `.next`; stop the development server before building into that
+same directory. `AIGNITE_NEXT_DIST_DIR` optionally selects another dedicated
+output directory and must match between build and start.
+
+If an earlier build replaced a running preview's files, stop and restart
+the dev server, then reload the browser. Do not work around mismatched
+server/client markup by suppressing hydration warnings. The browser guide
+includes a [development hydration regression](../../tests/e2e/README.md#development-hydration).

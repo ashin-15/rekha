@@ -4,6 +4,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:verify": "AIGNITE_NEXT_DIST_DIR=dist/verification next build --webpack",
+    "start:verify": "AIGNITE_NEXT_DIST_DIR=dist/verification next start",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

@@ -4,6 +4,36 @@
 
 ### Fixed
 
+- Use close icons in dialogs and indicate truncated document version IDs.
+
+- UI-08 separates document inventory from WebDAV and indexing status while
+  imports continue across desks.
+
+- UI-07 applies Knowledge Health filters immediately and cancels superseded requests.
+
+- UI-06 keeps Impact Studio configuration visible alongside results and
+  supports reanalysis in a responsive split workspace.
+
+- UI-04 expands source search and shows match highlighting controls beside
+  completed search results. Isolated verification builds keep a running
+  development preview's server and client output consistent.
+
+- UI-03 presents findings as KPI cards, gives indexing failures a bordered status card, and labels compact quick actions.
+
+- UI-02 centers document and form desks within 1280px, gives Graph and Impact the available width, and adds consistent descriptive page headers.
+
+- UI-01 moves the bilingual brand and collapse control into the full-height desktop sidebar and dedicates the content-column utility bar to search, session controls, and theme switching.
+
+- KH-03 makes document actions compact and confirms deletion in a modal,
+  keeping inventory row heights stable during cancellation, deletion, and errors.
+
+- KH-02 reduces inventory noise with short copyable version IDs, relative
+  timestamps with exact-time tooltips, and a compact header refresh control.
+
+- Made document replacement and deletion actions easier to identify.
+
+- Improved text selection visibility in light and dark modes.
+
 - Balance bulk imports in Knowledge Hub and automatically retry temporary
   job status failures while preserving per-file progress.
 
@@ -15,6 +45,12 @@
   tokens and enforces graph traversal limits after access revocation.
 
 ### Added
+
+- UI-05 gives Knowledge Graph a viewport-filling canvas, permitted starter
+  entities, automatic map display, and collapsible filters and source evidence.
+
+- KH-01 promotes Knowledge Hub imports to a header action with a drag-and-drop
+  modal, replacement support, and persistent indexing progress.
 
 - Verified each synthetic company sample independently and made the browser
   check require an explicit dataset selection.

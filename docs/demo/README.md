@@ -71,7 +71,8 @@ Record whether the model was warmed before each timed walkthrough.
 
 ## Walk through the change
 
-1. **Import a source.** Open **Knowledge Hub** and select
+1. **Import a source.** Open **Knowledge Hub**, choose **+ Import Source**,
+   and select
    [the Ordering checkout runbook](../../fixtures/p02a/02-ordering.md)
    as Markdown with source key `ordering`. Select **Import sources** and wait
    for **Import complete**.
