@@ -392,6 +392,38 @@ applies Knowledge Health filters immediately and cancels superseded requests.”
 
 Next: [UI-08 kickoff](feature-prompts/UI-08.md).
 
+### UI-08 — implemented and verified
+
+Documents, WebDAV integration, and Indexing status have separate cards. The
+two operational cards share the available row when space permits and stack on
+smaller screens; status fills the row when WebDAV is absent. Intake remains
+mounted across desk navigation. OpenAPI remains `0.1.0`.
+
+Typecheck, isolated production build, the UI-08 layout runner in both themes
+at 390, 768, 1024, and 1440px, P05 mock import journey, 24-file bulk import
+recovery, workbench, hydration, and theme checks passed. The final grid
+correction was followed by a new build, layout, hydration/theme, and live
+check. A disposable local PostgreSQL workspace verified real synthetic import
+across navigation, cleanup, permitted WebDAV and simulated denied WebDAV, and
+desktop/mobile card geometry. WebDAV configuration and sync were not tested;
+the dedicated live inventory lifecycle suite was not rerun. No new placeholders
+or backend changes. Proposed shared changelog entry: “UI-08 separates document
+inventory from WebDAV and indexing status while imports continue across desks.”
+
+```sh
+npm --prefix apps/web run typecheck
+npm --prefix apps/web run build:verify
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_layout.py --base http://127.0.0.1:3106 --task 8
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/p05_workspace.py mock --base http://127.0.0.1:3106
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_bulk_import.py mock --base http://127.0.0.1:3106
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_workbench.py --base http://127.0.0.1:3106
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_hydration.py --base http://127.0.0.1:3106
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/ui08_hub_live.py
+```
+
+Next: [UI-09 kickoff](feature-prompts/UI-09.md). The existing untracked resume
+note and `apps/web/AGENTS.md` were preserved.
+
 ### UI-01 — completed
 
 UI-01 moves the bilingual brand and collapse control into the full-height desktop sidebar and dedicates the content-column utility bar to search, session controls, and theme switching.

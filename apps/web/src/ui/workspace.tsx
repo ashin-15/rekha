@@ -238,7 +238,7 @@ export function Workspace({ mode, accountEmail, demoCredentialLogin, initialDesk
               <div className="desk-panel" hidden={desk !== "query"}>
                 <QueryDesk key={resultRevision} live={!mock} active={desk === "query"} credential={credential} open={openCitation} />
               </div>
-              <div className="desk-panel" hidden={desk !== "sources"}>
+              <div className="desk-panel sources-panel" hidden={desk !== "sources"}>
                 {desk === "sources" && (
                   <DocumentInventory key={`${resultRevision}-${inventoryRevision}`} credential={credential} remove={deleteSource}
                     onPendingChange={setInventoryPending}

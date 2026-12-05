@@ -85,6 +85,13 @@ code, .locator dd, .rank { font-family: var(--font-mono); font-size: 12.5px; }
 .desk-header p { margin: .4rem 0 0; color: var(--text-secondary); }
 .desk-panel { min-width: 0; background: var(--surface-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-ui); }
 .desk-panel > .findings { border-top: 0; }
+.desk-content:has(.sources-panel:not([hidden])) { container: hub / inline-size; }
+.sources-panel:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: start; background: transparent; border: 0; }
+@container hub (min-width: 49rem) {
+  .sources-panel:has(> .webdav-settings) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.sources-panel > :is(.document-inventory, .webdav-settings, .intake-jobs) { min-width: 0; border: 1px solid var(--border-subtle); border-radius: var(--radius-ui); background: var(--surface-card); }
+.sources-panel > .document-inventory { grid-column: 1 / -1; }
 .query-header, .query-form, .result-area, .intake, .connect-panel { padding-inline: clamp(1rem, 3vw, 1.75rem); }
 .query-header { padding-top: .85rem; }
 .modes { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--border-subtle); gap: .25rem 1rem; }

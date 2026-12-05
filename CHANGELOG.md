@@ -4,6 +4,9 @@
 
 ### Fixed
 
+- UI-08 separates document inventory from WebDAV and indexing status while
+  imports continue across desks.
+
 - UI-07 applies Knowledge Health filters immediately and cancels superseded requests.
 
 - UI-06 keeps Impact Studio configuration visible alongside results and

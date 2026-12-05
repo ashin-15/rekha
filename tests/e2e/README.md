@@ -155,6 +155,19 @@ to check an existing development or production mock server without building.
 
 ## Bulk import backpressure
 
+For the UI-08 card layout and live import-continuity check, use a disposable
+API database and worker with shared private source storage, and start a live
+demo-credential web on port 3109. Set the same
+`AIGNITE_WORKSPACE_SIGNING_SECRET` for the API, web, and test. Then run:
+
+```sh
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/ui08_hub_live.py
+```
+
+The check creates a fresh synthetic workspace, imports one fixture, navigates
+away and back during indexing, and deletes the document. It also checks the
+permitted and denied WebDAV layouts. It does not configure or sync a connector.
+
 Run the simulated failure cases against the mock workspace. The browser
 submits 24 files, holds status requests open to check the queue limits, and
 verifies recovery after throttling, temporary unavailability, and connection

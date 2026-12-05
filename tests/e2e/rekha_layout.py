@@ -361,6 +361,18 @@ def check_findings_race(page, base):
     expect(section.get_by_text("Loading findings…")).to_have_count(0)
 
 
+def check_hub_layout(page, base):
+    page.goto(base + "/knowledge-hub")
+    inventory = page.get_by_role("region", name="Documents")
+    indexing = page.get_by_role("region", name="Indexing status")
+    expect(inventory).to_be_visible()
+    expect(indexing).to_be_visible()
+    expect(inventory.get_by_role("heading", name="Indexing status")).to_have_count(0)
+    assert indexing.bounding_box()["y"] >= inventory.bounding_box()["y"] + inventory.bounding_box()["height"]
+    assert abs(indexing.bounding_box()["width"] - inventory.bounding_box()["width"]) < 1
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default="http://127.0.0.1:3106")
@@ -390,6 +402,8 @@ def main():
                     check_impact_layout(page, args.base)
                 if args.task >= 7:
                     check_findings_layout(page, args.base)
+                if args.task >= 8:
+                    check_hub_layout(page, args.base)
                 page.screenshot(path=str(args.screenshots / f"ui-{args.task:02}-{theme}-{width}.png"), full_page=True)
                 assert not errors, errors
                 page.close()
