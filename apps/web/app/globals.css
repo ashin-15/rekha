@@ -243,13 +243,14 @@ blockquote { margin: 1rem 0; border: 1px solid var(--border-subtle); padding: .7
 .citation-actions a { display: inline-flex; align-items: center; min-height: 44px; }
 
 .findings { overflow-wrap: anywhere; }
-.finding-filters, .finding-form-fields, .finding-comparison {
+.finding-form-fields, .finding-comparison {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
   gap: .75rem;
 }
-.finding-filters { align-items: end; margin-block: 1rem; }
-.finding-filters button { justify-self: start; }
+.finding-filters { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-block: 1rem; }
+.finding-filters > div { flex: 1 1 13rem; min-width: 0; }
+.finding-filters > p { margin: 0 0 .7rem; }
 .findings :is(select, textarea) {
   width: 100%;
   min-height: 48px;

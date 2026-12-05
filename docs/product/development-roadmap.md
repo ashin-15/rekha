@@ -361,6 +361,37 @@ remain outside the task commit.
 
 Next: [UI-07 kickoff](feature-prompts/UI-07.md), after UI-06 completion.
 
+### UI-07 — implemented and verified
+
+Knowledge Health applies type and status changes immediately, cancels
+superseded requests including initial loading, resets pagination, and exposes
+retry after errors. The controls remain usable while loading. The mock P08b
+journey passes including reviews, citations, pagination, and empty states. The
+UI-07 layout and request-race check passed both themes at 390, 768, 1024, and
+1440px, though its browser runner emitted a pending route-handler warning.
+The isolated request-race check exited without that warning. Final workbench,
+hydration, theme, and typecheck checks passed. A disposable local PostgreSQL
+synthetic workspace passed source import, combined live filters, and source
+deletion; live review mutation was not exercised. OpenAPI remains `0.1.0`.
+No new placeholders or backend changes.
+
+```sh
+npm --prefix apps/web run typecheck
+npm --prefix apps/web run build:verify
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_layout.py --base http://127.0.0.1:3106 --task 7
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/p08b_findings.py mock --base http://127.0.0.1:3106
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_workbench.py --base http://127.0.0.1:3106
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_hydration.py --base http://127.0.0.1:3106
+PYTHONPATH=tests/e2e uv run --isolated --no-project --with playwright==1.65.2 python /tmp/ui07_live_check.py
+```
+
+The live runner is a temporary local script requiring a shared runtime signing
+key, not a reproducible repository test. The existing untracked resume note and
+`apps/web/AGENTS.md` were preserved. Proposed shared changelog entry: “UI-07
+applies Knowledge Health filters immediately and cancels superseded requests.”
+
+Next: [UI-08 kickoff](feature-prompts/UI-08.md).
+
 ### UI-01 — completed
 
 UI-01 moves the bilingual brand and collapse control into the full-height desktop sidebar and dedicates the content-column utility bar to search, session controls, and theme switching.

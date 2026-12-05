@@ -4,6 +4,8 @@
 
 ### Fixed
 
+- UI-07 applies Knowledge Health filters immediately and cancels superseded requests.
+
 - UI-06 keeps Impact Studio configuration visible alongside results and
   supports reanalysis in a responsive split workspace.
 

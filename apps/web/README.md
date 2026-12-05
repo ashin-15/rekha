@@ -152,7 +152,8 @@ when more pages remain or when findings may lack a verified link. Use
 sources change.
 
 Choose **Knowledge Health** to filter documentation findings by type and review
-status. Compare both exact passages, values and effective scopes for a
+status. Each selection updates the list immediately; use **Retry findings**
+if loading fails. Compare both exact passages, values and effective scopes for a
 conflict candidate. Freshness findings show their rule and any explicit
 review date. Engineering can accept or reject a finding with a reason.
 Refresh findings to see the recorded status. Live findings require P08a

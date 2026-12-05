@@ -7,7 +7,7 @@ import shutil
 from time import monotonic
 from urllib.parse import parse_qs, urlparse
 
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Error, expect, sync_playwright
 
 
 def check_shell(page, base, width):
@@ -236,7 +236,7 @@ def check_graph_states(page, base):
     for route in held:
         try:
             route.fulfill(json={"items": [{"id": "late", "name": "Late private entity", "aliases": []}], "next_cursor": None})
-        except Exception:
+        except Error:
             pass  # The browser may already have cancelled the intercepted request.
     expect(page.get_by_role("button", name="Late private entity", exact=True)).to_have_count(0)
     # Unmount while a search is pending and return to a fresh graph instance.
@@ -310,6 +310,57 @@ def check_impact_layout(page, base):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 
+def check_findings_layout(page, base):
+    page.goto(base + "/knowledge-health")
+    section = page.get_by_role("region", name="Documentation findings")
+    expect(section.get_by_role("button", name="Apply filters")).to_have_count(0)
+    expect(section.get_by_label("Finding type")).to_be_enabled()
+    expect(section.get_by_label("Review status")).to_be_enabled()
+    kind = section.get_by_label("Finding type").bounding_box()
+    status = section.get_by_label("Review status").bounding_box()
+    if page.viewport_size["width"] >= 768:
+        assert abs(kind["y"] - status["y"]) < 2
+    section.get_by_label("Finding type").select_option("conflict")
+    expect(section.get_by_role("status").first).to_contain_text("finding")
+    section.get_by_label("Review status").select_option("open")
+    expect(section.get_by_label("Finding type")).to_have_value("conflict")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def check_findings_race(page, base):
+    held = []
+    page.route("**/api/workspace/issues?*", lambda route: held.append(route))
+    page.goto(base + "/knowledge-health")
+    section = page.get_by_role("region", name="Documentation findings")
+    expect(section.get_by_text("Loading findings…")).to_be_visible()
+    section.get_by_label("Finding type").select_option("conflict")
+    section.get_by_label("Review status").select_option("accepted")
+    deadline = monotonic() + 5
+    while len(held) < 3 and monotonic() < deadline:
+        page.wait_for_timeout(20)
+    assert len(held) >= 3
+    assert "kind=conflict" in held[-1].request.url and "status=accepted" in held[-1].request.url
+    held[-1].fulfill(json={"items": [], "next_cursor": None})
+    expect(section.get_by_text("No findings match these filters.")).to_be_visible()
+    assert section.get_by_label("Review status").input_value() == "accepted"
+    for route in held[:-1]:
+        try:
+            route.fulfill(json=json.loads((Path(__file__).resolve().parents[2] / "packages/contracts/examples/0.1.0/listIssues-response-ok.json").read_text()))
+        except Exception:
+            pass  # Superseded requests may already be aborted by the browser.
+    expect(section.get_by_role("article")).to_have_count(0)
+    page.unroute("**/api/workspace/issues?*")
+    page.route("**/api/workspace/issues?*", lambda route: route.fulfill(status=503, json={}), times=1)
+    section.get_by_label("Review status").select_option("open")
+    expect(section.get_by_role("alert")).to_be_visible()
+    expect(section.get_by_role("button", name="Retry findings")).to_be_visible()
+    with page.expect_response("**/api/workspace/issues?*") as response:
+        section.get_by_role("button", name="Retry findings").click()
+    assert response.value.ok
+    expect(section.get_by_role("alert")).to_have_count(0)
+    expect(section.get_by_text("Loading findings…")).to_have_count(0)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default="http://127.0.0.1:3106")
@@ -337,6 +388,8 @@ def main():
                     check_graph_layout(page, args.base, width)
                 if args.task >= 6:
                     check_impact_layout(page, args.base)
+                if args.task >= 7:
+                    check_findings_layout(page, args.base)
                 page.screenshot(path=str(args.screenshots / f"ui-{args.task:02}-{theme}-{width}.png"), full_page=True)
                 assert not errors, errors
                 page.close()
@@ -354,6 +407,10 @@ def main():
             page.close()
             page = browser.new_page()
             check_graph_expansion_limit(page, args.base)
+            page.close()
+        if args.task >= 7:
+            page = browser.new_page()
+            check_findings_race(page, args.base)
             page.close()
         browser.close()
     print(f"UI-{args.task:02} layout passed in both themes at 390, 768, 1024, and 1440px.")

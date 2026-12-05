@@ -477,7 +477,7 @@ AIGNITE_MODE=mock python3 .agents/skills/webapp-testing/scripts/with_server.py \
   python tests/e2e/p08b_findings.py mock
 ```
 
-The journey checks type and status filters, cursor pagination, comparison
+The journey checks automatic type and status filters, cursor pagination, comparison
 and exact citations, freshness and edge evidence, simulated missing evidence
 and 404, keyboard interaction, the narrow viewport, and mock review state
 after reload. Pass `--screenshot /tmp/p08b-findings.png` to capture the
