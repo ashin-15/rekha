@@ -2,13 +2,15 @@
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Check, Copy, Trash2 } from "lucide-react";
+import { Check, Copy, Sparkles, Trash2 } from "lucide-react";
 
 import { useEffect, useRef, useState } from "react";
-import type { DocumentInventoryItem, DocumentPage } from "../contract";
-import { errorMessage, workspaceRequest } from "./api";
+import type { AiSettings, DocumentInventoryItem, DocumentPage, DocumentSummary } from "../contract";
+import { errorMessage, useLatestRequest, WorkspaceError, workspaceRequest } from "./api";
 import type { ReplacementTarget } from "./intake";
 import { Hint } from "./hint";
+import { CitationButton } from "./grounded-answer";
+import type { CitationTarget } from "./evidence-dialog";
 
 function relativeTime(timestamp: string, now: number) {
   const seconds = Math.max(0, Math.floor((now - new Date(timestamp).getTime()) / 1000));
@@ -37,13 +39,15 @@ const statusLabels = {
   unavailable: "Unavailable",
 } satisfies Record<DocumentInventoryItem["status"], string>;
 
-export function DocumentInventory({ credential, remove, replace, clearImported, clearDisabled, onPendingChange }: {
+export function DocumentInventory({ credential, remove, replace, clearImported, clearDisabled, onPendingChange, live, openCitation }: {
   credential?: string;
   remove: (id: string) => Promise<void>;
   replace: (target: ReplacementTarget) => void;
   clearImported?: () => void;
   clearDisabled: boolean;
   onPendingChange: (pending: boolean) => void;
+  live: boolean;
+  openCitation: (target: CitationTarget, trigger: HTMLButtonElement) => void;
 }) {
   const [page, setPage] = useState<DocumentPage>();
   const [revision, setRevision] = useState(0);
@@ -56,6 +60,54 @@ export function DocumentInventory({ credential, remove, replace, clearImported, 
   const [deleting, setDeleting] = useState(false);
   const [now, setNow] = useState(Date.now);
   const [copyResult, setCopyResult] = useState<{ id: string; copied: boolean }>();
+  const [summaryProvider, setSummaryProvider] = useState<"Gemini" | "Groq">();
+  const [summaryTarget, setSummaryTarget] = useState<DocumentInventoryItem>();
+  const [summary, setSummary] = useState<DocumentSummary>();
+  const [summaryFailure, setSummaryFailure] = useState<number>();
+  const summaryHeading = useRef<HTMLHeadingElement>(null);
+  const summaryTrigger = useRef<HTMLButtonElement>(null);
+  const { start: startSummary, cancel: cancelSummary } = useLatestRequest();
+
+  useEffect(() => {
+    if (!live) return;
+    const controller = new AbortController();
+    void workspaceRequest<AiSettings>("ai/settings", credential, controller.signal).then(
+      (settings) => { if (!controller.signal.aborted) {
+          setSummaryProvider(settings.groq_available ? "Groq" : settings.gemini_deployment_available || (settings.available && settings.enabled) ? "Gemini" : undefined);
+        } },
+      () => {},
+    );
+    return () => controller.abort();
+  }, [live, credential]);
+
+  async function summarize(item: DocumentInventoryItem, trigger?: HTMLButtonElement) {
+    const versionId = item.active_version_id;
+    if (!versionId) return;
+    const signal = startSummary();
+    if (trigger) summaryTrigger.current = trigger;
+    setSummaryTarget(item);
+    setSummary(undefined);
+    setSummaryFailure(undefined);
+    if (trigger) requestAnimationFrame(() => summaryHeading.current?.focus());
+    try {
+      const result = await workspaceRequest<DocumentSummary>(`documents/${encodeURIComponent(item.id)}/summary`, credential, signal,
+        { version_id: versionId });
+      if (result.version_id !== versionId || result.highlights.some((excerpt) =>
+        excerpt.source.version_id !== versionId || excerpt.source.document_id !== item.id)) {
+        throw new WorkspaceError(409);
+      }
+      if (!signal.aborted) setSummary(result);
+    } catch (error) {
+      if (!signal.aborted) setSummaryFailure(error instanceof WorkspaceError ? error.status : 503);
+    }
+  }
+
+  function closeSummary() {
+    cancelSummary();
+    setSummaryTarget(undefined);
+    summaryTrigger.current?.focus();
+  }
+
   const canClear = page?.items.some((item) => item.can_delete && item.origin !== "webdav") || Boolean(page?.next_cursor);
 
   useEffect(() => {
@@ -137,6 +189,27 @@ export function DocumentInventory({ credential, remove, replace, clearImported, 
       {failure && <p className="error" role="alert">{failure}</p>}
       {pending && <p role="status">Loading documents…</p>}
       {page?.items.length === 0 && <p className="muted">No documents are visible in this workspace.</p>}
+      {summaryTarget && (
+        <section className="webdav-settings document-highlights" aria-labelledby="document-highlights-heading">
+          <div className="document-highlights-header">
+            <h3 id="document-highlights-heading" tabIndex={-1} ref={summaryHeading}>{summaryTarget.title}</h3>
+            <Button type="button" variant="ghost" onClick={closeSummary}>Close highlights</Button>
+          </div>
+          <p className="muted">{summary?.provider === "gemini" ? "Gemini" : summary?.provider === "groq" ? "Groq" : summaryProvider} highlights from the indexed excerpts reviewed</p>
+          {!summary && summaryFailure === undefined && <p role="status">Selecting cited highlights…</p>}
+          {summaryFailure !== undefined && <>
+            <p className="error" role="alert">{summaryFailure === 409 ? "This document changed. Refresh the inventory to summarize the current version."
+              : summaryFailure === 404 ? "This document is no longer available." : "AI could not summarize this document. Try again."}</p>
+            {summaryFailure !== 404 && summaryFailure !== 409 && <Button type="button" variant="outline" onClick={() => void summarize(summaryTarget)}>Retry summary</Button>}
+          </>}
+          {summary?.highlights.length === 0 && <p role="status">There was insufficient indexed evidence to select highlights.</p>}
+          {!!summary?.highlights.length && <ul className="results-list">
+            {summary.highlights.map((highlight) => <li className="answer-claim" key={highlight.id}>
+              <p>{highlight.quote}</p><CitationButton evidence={highlight} open={openCitation} />
+            </li>)}
+          </ul>}
+        </section>
+      )}
       {!!page?.items.length && (
         <Table className="inventory-table">
           <TableHeader><TableRow><TableHead scope="col">Document</TableHead><TableHead scope="col">Origin</TableHead><TableHead scope="col">Active version</TableHead><TableHead scope="col">Status</TableHead><TableHead scope="col">Actions</TableHead></TableRow></TableHeader>
@@ -161,6 +234,11 @@ export function DocumentInventory({ credential, remove, replace, clearImported, 
                 </TableCell>
                 <TableCell data-index-status={item.status}>{statusLabels[item.status]}</TableCell>
                 <TableCell><div className="inventory-actions">
+                  {summaryProvider && item.status === "indexed" && item.active_version_id &&
+                    <Hint content={`Summarize with ${summaryProvider}`} describe={false}>
+                      <button className="hub-icon-button" type="button" aria-label={`Summarize ${item.title} with ${summaryProvider}`}
+                        onClick={(event) => void summarize(item, event.currentTarget)}><Sparkles size={16} aria-hidden="true" /></button>
+                    </Hint>}
                   {item.replacement_format && <button className="inventory-replace" type="button" disabled={deleting}
                     onClick={() => {
                       if (item.replacement_format) replace({ key: item.source_key, format: item.replacement_format });

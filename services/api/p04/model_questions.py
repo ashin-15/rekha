@@ -4,6 +4,7 @@ import json
 import logging
 import os
 from collections import defaultdict
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from http.client import HTTPConnection, HTTPException, HTTPSConnection
 from itertools import islice
@@ -15,6 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from p03.config import Principal, Settings
 from p03.intake import IntakeError
+from p04 import gemini
 from p04.evidence import Passage, ranked_ids, resolve, words
 from p04.questions import (
     IMPACT_QUESTION,
@@ -25,6 +27,7 @@ from p04.questions import (
     _abstain,
     _abstention_reason,
     _sentences,
+    resolve_claim_evidence,
     supported_claims,
     validated_answer,
 )
@@ -232,27 +235,55 @@ class GroqModel:
     mode: Mode
     tag: str
     key: str = field(repr=False)
+    workspace_mode: bool = False
+
+    @classmethod
+    def for_workspace(cls) -> "GroqModel | None":
+        if os.getenv("AIGNITE_GROQ_AVAILABLE") != "true":
+            return None
+        key = os.getenv("GROQ_API_KEY", "").strip()
+        tag = os.getenv("AIGNITE_GROQ_MODEL", "openai/gpt-oss-120b").strip()
+        return (
+            cls("retrieval-only", tag, key, workspace_mode=True)
+            if key and tag
+            else None
+        )
 
     def select(
         self, question: str, context: list[dict]
     ) -> tuple[list[int] | None, dict]:
         grouped = len(context) == 1 and "evidence_set" in context[0]
         schema = GroupDecision if grouped else Selection
+        result, usage = self.structured(
+            GROUP_PROMPT if grouped else SYSTEM_PROMPT,
+            {"question": question, "excerpts": context},
+            schema,
+        )
+        if grouped and isinstance(result, GroupDecision):
+            return [context[0]["id"]] if result.accept else [], usage
+        if isinstance(result, Selection):
+            return result.ids, usage
+        return None, usage
+
+    def structured(
+        self,
+        prompt: str,
+        data: dict,
+        schema: type[BaseModel],
+    ) -> tuple[BaseModel | None, dict]:
         json_schema = schema.model_json_schema()
-        if not grouped:
+        if "ids" in json_schema["properties"]:
             json_schema["properties"]["ids"].pop("maxItems", None)
         payload = {
             "model": self.tag,
             "messages": [
                 {
                     "role": "system",
-                    "content": GROUP_PROMPT if grouped else SYSTEM_PROMPT,
+                    "content": prompt,
                 },
                 {
                     "role": "user",
-                    "content": json.dumps(
-                        {"question": question, "excerpts": context}, ensure_ascii=False
-                    ),
+                    "content": json.dumps(data, ensure_ascii=False),
                 },
             ],
             "response_format": {
@@ -268,7 +299,9 @@ class GroqModel:
             "max_completion_tokens": 512,
             "stream": False,
         }
-        connection = HTTPSConnection("api.groq.com", timeout=30)
+        connection = HTTPSConnection(
+            "api.groq.com", timeout=8 if self.workspace_mode else 30
+        )
         try:
             connection.request(
                 "POST",
@@ -280,6 +313,10 @@ class GroqModel:
                 },
             )
             response = connection.getresponse()
+            if self.workspace_mode and response.status == 429:
+                raise gemini.RateLimited(
+                    gemini.retry_seconds(response.getheader("Retry-After"))
+                )
             if response.status != 200:
                 raise IntakeError(503)
             raw = response.read(65537)
@@ -305,15 +342,12 @@ class GroqModel:
         try:
             choice = body["choices"][0]
             if choice["finish_reason"] == "stop":
-                content = choice["message"]["content"]
-                if grouped:
-                    return (
-                        [context[0]["id"]]
-                        if GroupDecision.model_validate_json(content).accept
-                        else []
-                    ), usage
-                return Selection.model_validate_json(content).ids, usage
-        except (KeyError, IndexError, TypeError, ValidationError):
+                return schema.model_validate_json(choice["message"]["content"]), usage
+            if choice["finish_reason"] == "content_filter":
+                return GroupDecision(
+                    accept=False
+                ) if schema is GroupDecision else schema(ids=[]), usage
+        except (IndexError, KeyError, TypeError, ValidationError):
             pass
         return None, usage
 
@@ -412,11 +446,51 @@ def _context(
     return excerpts, context, len(graph_used)
 
 
+@dataclass(frozen=True)
+class GeminiModel:
+    pool: gemini.Pool
+    mode: Mode = "retrieval-only"
+
+    @property
+    def tag(self) -> str:
+        return self.pool.config.model
+
+    def select(
+        self, question: str, context: list[dict], before_retry: Callable[[], None]
+    ) -> tuple[list[int] | None, dict]:
+        grouped = len(context) == 1 and "evidence_set" in context[0]
+        schema = {
+            "type": "object",
+            "properties": {"accept": {"type": "boolean"}},
+            "required": ["accept"],
+        }
+        try:
+            result, usage = self.pool.generate(
+                GROUP_PROMPT if grouped else SYSTEM_PROMPT,
+                {"question": question, "excerpts": context},
+                schema if grouped else gemini.ids_schema(MAX_SELECTED),
+                purpose="ask",
+                before_retry=before_retry,
+            )
+        except gemini.Blocked:
+            return [], {}
+        if grouped:
+            try:
+                accepted = GroupDecision.model_validate(result).accept
+            except ValidationError:
+                raise gemini.Unavailable from None
+            return [context[0]["id"]] if accepted else [], usage
+        selected = gemini.parse_ids(result, MAX_SELECTED, len(context))
+        if selected is None:
+            raise gemini.Unavailable
+        return selected, usage
+
+
 def answer_with_model(
     settings: Settings,
     principal: Principal,
     question: str,
-    model: LocalModel | GroqModel,
+    model: LocalModel | GroqModel | GeminiModel,
 ) -> dict:
     start = perf_counter()
     question = " ".join(question.split())
@@ -446,13 +520,29 @@ def answer_with_model(
             graph_passages=graph_passages,
             proof_group="evidence_set" in context[0],
         )
-        ids, usage = model.select(question, context)
+        source_claims = [item.claim for item in model_excerpts]
+        if isinstance(model, GeminiModel):
+
+            def recheck_context():
+                if resolve_claim_evidence(settings, principal, source_claims) is None:
+                    raise gemini.Unavailable
+
+            ids, usage = model.select(question, context, recheck_context)
+        else:
+            ids, usage = model.select(question, context)
         metrics.update(usage)
-        if (
+        valid_selection = (
             ids is not None
             and len(ids) == len(set(ids))
             and all(1 <= key <= len(choices) for key in ids)
+        )
+        if (
+            isinstance(model, GroqModel)
+            and model.workspace_mode
+            and not valid_selection
         ):
+            raise IntakeError(503)
+        if valid_selection and ids is not None:
             if not ids:
                 metrics["outcome"] = "model_abstention"
                 return _abstain("insufficient_evidence", start)
@@ -470,7 +560,7 @@ def answer_with_model(
                 principal,
                 [item.claim for item in selected],
                 start,
-                context=[item.claim for item in model_excerpts],
+                context=source_claims,
             ):
                 metrics["outcome"] = "answered"
                 return result
@@ -478,7 +568,7 @@ def answer_with_model(
         else:
             metrics["outcome"] = "invalid_selection"
         return _abstain("insufficient_evidence", start)
-    except IntakeError:
+    except (IntakeError, gemini.Unavailable):
         metrics["outcome"] = "provider_failure"
         raise
     finally:

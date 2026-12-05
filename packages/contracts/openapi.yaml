@@ -823,6 +823,207 @@ paths:
           $ref: '#/components/responses/InternalError'
         '503':
           $ref: '#/components/responses/Unavailable'
+  /v1/ai/settings:
+    get:
+      operationId: getAiSettings
+      summary: Read workspace Gemini settings
+      responses:
+        '200':
+          description: Read workspace Gemini settings.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiSettings'
+              examples:
+                ok:
+                  externalValue: ./examples/0.1.0/getAiSettings-response-ok.json
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    post:
+      operationId: updateAiSettings
+      summary: Enable or disable Gemini for the workspace
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiEnablement'
+            examples:
+              ok:
+                externalValue: ./examples/0.1.0/updateAiSettings-request-ok.json
+      responses:
+        '200':
+          description: Enable or disable Gemini for the workspace.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiSettings'
+              examples:
+                ok:
+                  externalValue: ./examples/0.1.0/updateAiSettings-response-ok.json
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /v1/ai/keys:
+    post:
+      operationId: addAiKey
+      summary: Store an encrypted Gemini authorization key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiKeyInput'
+            examples:
+              ok:
+                externalValue: ./examples/0.1.0/addAiKey-request-ok.json
+      responses:
+        '201':
+          description: Store an encrypted Gemini authorization key.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiSettings'
+              examples:
+                ok:
+                  externalValue: ./examples/0.1.0/addAiKey-response-ok.json
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /v1/ai/keys/{id}/test:
+    post:
+      operationId: testAiKey
+      summary: Test a Gemini key using synthetic data only
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiProbe'
+            examples:
+              ok:
+                externalValue: ./examples/0.1.0/testAiKey-request-ok.json
+      responses:
+        '200':
+          description: Test a Gemini key using synthetic data only.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiSettings'
+              examples:
+                ok:
+                  externalValue: ./examples/0.1.0/getAiSettings-response-ok.json
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /v1/ai/keys/{id}:
+    delete:
+      operationId: removeAiKey
+      summary: Remove a workspace Gemini key
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      responses:
+        '200':
+          description: Remove a workspace Gemini key.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiSettings'
+              examples:
+                ok:
+                  externalValue: ./examples/0.1.0/removeAiKey-response-ok.json
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /v1/documents/{id}/summary:
+    post:
+      operationId: summarizeDocument
+      summary: Select cited highlights from the requested active document version
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SummaryRequest'
+            examples:
+              ok:
+                externalValue: ./examples/0.1.0/summarizeDocument-request-ok.json
+      responses:
+        '200':
+          description: Select cited highlights from the requested active document version.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentSummary'
+              examples:
+                ok:
+                  externalValue: ./examples/0.1.0/summarizeDocument-response-ok.json
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
 components:
   securitySchemes:
     sessionBearer:
@@ -1545,6 +1746,8 @@ components:
         status:
           type: string
           const: answered
+        answer_method:
+          $ref: '#/components/schemas/AnswerMethod'
         claims:
           type: array
           items:
@@ -1572,6 +1775,8 @@ components:
         status:
           type: string
           const: abstained
+        answer_method:
+          $ref: '#/components/schemas/AnswerMethod'
         reason:
           type: string
           enum:
@@ -1584,6 +1789,97 @@ components:
         duration_ms:
           type: integer
           minimum: 0
+    AiEnablement:
+      type: object
+      additionalProperties: false
+      required: [enabled]
+      properties:
+        enabled:
+          type: boolean
+    AiKeyInput:
+      type: object
+      additionalProperties: false
+      required: [label, project_number, key, paid_confirmed]
+      properties:
+        label:
+          type: string
+          minLength: 1
+          maxLength: 80
+        project_number:
+          type: string
+          pattern: '^[1-9][0-9]{0,19}$'
+        key:
+          type: string
+          pattern: '^AQ\.[A-Za-z0-9._-]+$'
+          maxLength: 2048
+          writeOnly: true
+        paid_confirmed:
+          const: true
+    AiProbe:
+      type: object
+      additionalProperties: false
+      maxProperties: 0
+    AiKey:
+      type: object
+      additionalProperties: false
+      required: [id, label, project_number, health]
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        label:
+          type: string
+        project_number:
+          type: string
+        health:
+          type: string
+          enum: [untested, healthy, invalid, temporarily_unavailable]
+    AiSettings:
+      type: object
+      additionalProperties: false
+      required: [available, enabled, keys]
+      properties:
+        groq_available:
+          type: boolean
+          description: Deployment-level Groq is available to authenticated workspaces.
+        gemini_deployment_available:
+          type: boolean
+          description: Deployment-level paid Gemini is available to authenticated workspaces.
+        available:
+          type: boolean
+        enabled:
+          type: boolean
+        keys:
+          type: array
+          maxItems: 8
+          items:
+            $ref: '#/components/schemas/AiKey'
+    SummaryRequest:
+      type: object
+      additionalProperties: false
+      required: [version_id]
+      properties:
+        version_id:
+          type: string
+          format: uuid
+    DocumentSummary:
+      type: object
+      additionalProperties: false
+      required: [version_id, highlights]
+      properties:
+        provider:
+          type: string
+          enum: [gemini, groq]
+        version_id:
+          type: string
+          format: uuid
+        highlights:
+          type: array
+          maxItems: 5
+          items:
+            $ref: '#/components/schemas/Evidence'
+    AnswerMethod:
+      type: string
+      enum: [gemini, groq, local_fallback]
     QuestionResult:
       oneOf:
         - $ref: '#/components/schemas/Answered'

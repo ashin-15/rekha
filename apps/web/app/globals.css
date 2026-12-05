@@ -744,3 +744,28 @@ blockquote { margin: 1rem 0; border: 1px solid var(--border-subtle); padding: .7
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.ai-settings .ai-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.ai-consent input {
+  flex: none;
+  width: auto;
+  margin-top: 0.25em;
+}
+
+.ai-keys li,
+.document-highlights-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.ai-keys li > div:first-child {
+  overflow-wrap: anywhere;
+}

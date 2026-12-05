@@ -47,5 +47,8 @@ takes a transaction-scoped advisory lock.
   per source version. Existing deterministic assertions retain their review
   status and graph behavior. Physical source cleanup cascades to jobs.
 
+- Migration 014 adds personal-workspace Gemini opt-in and encrypted key pools.
+  Existing workspaces start with Gemini disabled.
+
 Stop workers before upgrading. Apply the migration, then start the updated API
 and workers together. The worker handles ingestion and deletion jobs.

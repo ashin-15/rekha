@@ -5,6 +5,7 @@ export const deskPaths = {
   impact: "/impact-studio",
   findings: "/knowledge-health",
   sources: "/knowledge-hub",
+  settings: "/settings",
 } as const;
 
 export type Desk = keyof typeof deskPaths;

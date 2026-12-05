@@ -30,9 +30,10 @@ from p03.intake import (
 )
 from p03.jobs import queue, read_job, recent_failed_ingestions
 from p03.source_origin import KIND_BY_ORIGIN, SourceOrigin
+from p04 import document_summary, gemini
 from p04.conversations import append_turn, get_conversation, list_conversations
 from p04.evidence import ranked_ids, resolve
-from p04.model_questions import LocalModel, answer_with_model
+from p04.model_questions import GeminiModel, GroqModel, LocalModel, answer_with_model
 from p04.questions import answer
 from p06.graph import list_entities, neighborhood
 from p06.related_work import list_related_work
@@ -265,6 +266,132 @@ async def read_json[Model: BaseModel](request: Request, schema: type[Model]) -> 
         raise IntakeError(422) from None
 
 
+class AiEnablement(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    enabled: bool
+
+
+class AiKeyInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, str_strip_whitespace=True)
+    label: str = Field(min_length=1, max_length=80, pattern=r"^[^\x00-\x1f\x7f]+$")
+    project_number: str = Field(pattern=r"^[1-9][0-9]{0,19}$")
+    key: str = Field(repr=False, max_length=2048, pattern=r"^AQ\.[A-Za-z0-9._-]+$")
+    paid_confirmed: Literal[True]
+
+    @field_validator("paid_confirmed", mode="before")
+    @classmethod
+    def confirm_paid(cls, value: object) -> bool:
+        if value is not True:
+            raise ValueError("Paid Gemini access must be confirmed")
+        return True
+
+
+class AiProbe(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+
+class SummaryRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    version_id: str = Field(min_length=36, max_length=36)
+
+
+def _resource_uuid(value: str, error_status: int = 404) -> UUID:
+    try:
+        parsed = UUID(value)
+    except ValueError:
+        raise IntakeError(error_status) from None
+    if str(parsed) != value:
+        raise IntakeError(error_status)
+    return parsed
+
+
+def ai_provider_status(result: dict) -> dict:
+    return {
+        **result,
+        "groq_available": GroqModel.for_workspace() is not None,
+        "gemini_deployment_available": bool(
+            gemini.Configuration.from_env() and gemini.deployment_keys()
+        ),
+    }
+
+
+@app.get("/v1/ai/settings", operation_id="getAiSettings")
+def get_ai_settings(request: Request) -> dict:
+    settings = Settings.from_env()
+    principal = session(request, settings)
+    if not gemini.is_owner(principal):
+        result = ai_provider_status({"available": False, "enabled": False, "keys": []})
+        if not result["groq_available"] and not result["gemini_deployment_available"]:
+            raise IntakeError(403)
+        return result
+    return ai_provider_status(gemini.status(settings, principal))
+
+
+@app.post("/v1/ai/settings", operation_id="updateAiSettings")
+async def update_ai_settings(request: Request) -> dict:
+    settings = Settings.from_env()
+    principal = session(request, settings)
+    gemini.require_owner(principal)
+    params = await read_json(request, AiEnablement)
+    result = await run_in_threadpool(
+        gemini.set_enabled, settings, principal, params.enabled
+    )
+    return ai_provider_status(result)
+
+
+@app.post("/v1/ai/keys", status_code=201, operation_id="addAiKey")
+async def add_ai_key(request: Request) -> dict:
+    settings = Settings.from_env()
+    principal = session(request, settings)
+    gemini.require_owner(principal)
+    params = await read_json(request, AiKeyInput)
+    result = await run_in_threadpool(
+        gemini.add_key,
+        settings,
+        principal,
+        params.label,
+        params.project_number,
+        params.key,
+    )
+    return ai_provider_status(result)
+
+
+@app.post("/v1/ai/keys/{id}/test", operation_id="testAiKey")
+async def test_ai_key(id: str, request: Request) -> dict:
+    settings = Settings.from_env()
+    principal = session(request, settings)
+    gemini.require_owner(principal)
+    await read_json(request, AiProbe)
+    result = await run_in_threadpool(
+        gemini.test_key, settings, principal, _resource_uuid(id)
+    )
+    return ai_provider_status(result)
+
+
+@app.delete("/v1/ai/keys/{id}", operation_id="removeAiKey")
+def remove_ai_key(id: str, request: Request) -> dict:
+    settings = Settings.from_env()
+    principal = session(request, settings)
+    gemini.require_owner(principal)
+    return ai_provider_status(
+        gemini.remove_key(settings, principal, _resource_uuid(id))
+    )
+
+
+@app.post("/v1/documents/{id}/summary", operation_id="summarizeDocument")
+async def summarize_document(id: str, request: Request) -> dict:
+    settings = Settings.from_env()
+    principal = session(request, settings)
+    params = await read_json(request, SummaryRequest)
+    return await run_in_threadpool(
+        document_summary.summarize,
+        settings,
+        principal,
+        _resource_uuid(id),
+        _resource_uuid(params.version_id, 422),
+    )
+
+
 class WebDAVCredential(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
@@ -341,7 +468,35 @@ async def search(request: Request) -> dict:
 
 
 def grounded_answer(settings: Settings, principal: Principal, question: str) -> dict:
-    if model := LocalModel.from_env():
+    groq = GroqModel.for_workspace()
+    if groq:
+        try:
+            with gemini.reserve_groq(principal.workspace):
+                result = answer_with_model(settings, principal, question, groq)
+            return {**result, "answer_method": "groq"}
+        except gemini.Unavailable:
+            pass
+        except IntakeError as error:
+            if error.status != 503:
+                raise
+
+    if pool := gemini.Pool.for_workspace(settings, principal):
+        try:
+            result = answer_with_model(settings, principal, question, GeminiModel(pool))
+            if pool.still_enabled():
+                return {**result, "answer_method": "gemini"}
+        except gemini.Unavailable:
+            pass
+        return {
+            **answer(settings, principal, question),
+            "answer_method": "local_fallback",
+        }
+    if groq:
+        return {
+            **answer(settings, principal, question),
+            "answer_method": "local_fallback",
+        }
+    if not gemini.is_owner(principal) and (model := LocalModel.from_env()):
         return answer_with_model(settings, principal, question, model)
     return answer(settings, principal, question)
 

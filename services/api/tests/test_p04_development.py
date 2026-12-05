@@ -16,7 +16,7 @@ FAMILIES = {
 }
 
 
-def seed_development_corpus(service):
+def import_development_corpus(service, headers=ENGINEERING):
     settings, client = service
     manifest = json.loads((P02 / "manifest.json").read_bytes())
     records = sorted(manifest["records"], key=lambda row: row["status"] != "superseded")
@@ -24,18 +24,28 @@ def seed_development_corpus(service):
     for row in records:
         path = FIXTURES / row["path"]
         if row["origin"] == "markdown_upload":
-            accept(upload(client, "markdown", path.read_bytes(), row["source_key"]))
+            accept(
+                upload(
+                    client, "markdown", path.read_bytes(), row["source_key"], headers
+                )
+            )
         else:
             exports.add(path)
     for path in sorted(exports):
-        assert not accept(upload(client, "export_json", path.read_bytes()))[
-            "rejected_sources"
-        ]
+        assert not accept(
+            upload(client, "export_json", path.read_bytes(), headers=headers)
+        )["rejected_sources"]
     while lease := claim(settings):
         process(settings, lease)
 
+    return manifest
+
+
+def seed_development_corpus(service):
+    settings, _ = service
+    manifest = import_development_corpus(service)
     with connect(settings) as conn:
-        for row in records:
+        for row in manifest["records"]:
             if row["status"] == "active" and "persona_support" in row["visible_to"]:
                 conn.execute(
                     """

@@ -1,12 +1,13 @@
 "use client";
 
-import { FileStack, LayoutDashboard, MessageSquareText, Network, Workflow, PanelLeftClose, PanelLeftOpen, Plus, RefreshCw, Search, ShieldCheck } from "lucide-react";
+import { FileStack, LayoutDashboard, MessageSquareText, Network, Workflow, PanelLeftClose, PanelLeftOpen, Plus, RefreshCw, Search, Settings, ShieldCheck } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { deskFromPath, deskPaths, type Desk } from "../desk-routing";
 import { CREDENTIAL_PATTERN, ID_PATTERN } from "../contract";
 import type { DocumentPage, IssueFilters, JobAccepted } from "../contract";
 import { errorMessage, useLatestRequest, WorkspaceError, workspaceRequest } from "./api";
+import { AiSettingsPanel } from "./ai-settings";
 import { AccountSignOut } from "./account-controls";
 import { DocumentInventory } from "./document-inventory";
 import { EvidenceDialog } from "./evidence-dialog";
@@ -31,6 +32,8 @@ const overviewActions = {
   findings: "Review findings",
   sources: "Import documents",
 };
+
+const settingsDesk = { title: "Settings", description: "Manage AI for your workspace." };
 
 const desks = [
   { id: "overview", label: "Overview", title: "Overview", description: "See workspace activity and the findings that need attention.", icon: LayoutDashboard },
@@ -74,11 +77,12 @@ async function requestSourceDeletion(id: string, credential: string | undefined,
   return result.job_id;
 }
 
-export function Workspace({ mode, accountEmail, demoCredentialLogin, initialDesk }: {
+export function Workspace({ mode, accountEmail, demoCredentialLogin, initialDesk, canManageAi }: {
   mode: "mock" | "live";
   initialDesk: Desk;
   accountEmail?: string;
   demoCredentialLogin?: boolean;
+  canManageAi?: boolean;
 }) {
   const [desk, setDesk] = useState<Desk>(initialDesk);
   const [findingKind, setFindingKind] = useState<IssueFilters["kind"]>();
@@ -103,7 +107,7 @@ export function Workspace({ mode, accountEmail, demoCredentialLogin, initialDesk
   const [clearOutcome, setClearOutcome] = useState<{ summary?: string; error?: string }>();
   const clearing = clearRun?.phase === "clearing";
   const mock = mode === "mock";
-  const activeDesk = desks.find(({ id }) => id === desk) ?? desks[0];
+  const activeDesk = desk === "settings" ? settingsDesk : desks.find(({ id }) => id === desk) ?? desks[0];
 
   const openCitation = useCallback((target: CitationTarget, trigger: HTMLButtonElement) => {
     citationTrigger.current = trigger;
@@ -200,7 +204,7 @@ export function Workspace({ mode, accountEmail, demoCredentialLogin, initialDesk
   useEffect(() => {
     function restoreDesk() {
       const next = deskFromPath(window.location.pathname);
-      if (!next) return;
+      if (!next || (next === "settings" && !canManageAi)) return;
       citationTrigger.current = null;
       setCitation(undefined);
       setFindingKind(undefined);
@@ -208,7 +212,7 @@ export function Workspace({ mode, accountEmail, demoCredentialLogin, initialDesk
     }
     window.addEventListener("popstate", restoreDesk);
     return () => window.removeEventListener("popstate", restoreDesk);
-  }, []);
+  }, [canManageAi]);
 
   function navigate(next: Desk, replace = false) {
     if (next !== desk) {
@@ -296,6 +300,10 @@ export function Workspace({ mode, accountEmail, demoCredentialLogin, initialDesk
                 <span>{label}</span>
               </button>
             ))}
+            {canManageAi && <button type="button" aria-label="Settings" title={collapsed ? "Settings" : undefined}
+              aria-current={desk === "settings" ? "page" : undefined} onClick={() => navigate("settings")}>
+              <Settings aria-hidden="true" /><span>Settings</span>
+            </button>}
           </nav>
           <main id="workspace-content" className="shell" tabIndex={-1}>
             <div className="desk-content">
@@ -343,7 +351,7 @@ export function Workspace({ mode, accountEmail, demoCredentialLogin, initialDesk
                 {desk === "sources" && (
                   <DocumentInventory key={`${resultRevision}-${inventoryRevision}`} credential={credential} remove={deleteSource}
                     clearImported={mock ? undefined : prepareClear} clearDisabled={importPending}
-                    onPendingChange={setInventoryPending}
+                    onPendingChange={setInventoryPending} live={!mock} openCitation={openCitation}
                     replace={(target) => {
                       if (clearRun) return;
                       setReplacement(target);
@@ -355,6 +363,7 @@ export function Workspace({ mode, accountEmail, demoCredentialLogin, initialDesk
                   open={importOpen && !clearRun && desk === "sources"} onClose={() => setImportOpen(false)}
                   cancelReplacement={() => setReplacement(undefined)} />
               </div>
+              {desk === "settings" && canManageAi && <AiSettingsPanel />}
               {desk === "graph" && <div className="desk-panel graph-panel">
                 <KnowledgeGraph key={resultRevision} credential={credential} open={openCitation} />
               </div>}

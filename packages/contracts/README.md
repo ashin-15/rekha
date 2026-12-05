@@ -202,3 +202,18 @@ Cover scoped ID collisions, unresolved targets, deterministic pagination,
 and stale cursors. Compare impact paths with and without R5 declarations,
 using sources that include ticket assignment, shared ownership, and
 contextual links alongside an explicit dependency that still traverses.
+
+## Workspace Gemini
+
+The additive `0.1.0` key operations require a personal workspace session.
+Authenticated workspace sessions can read deployment provider availability. Key creation accepts a write-only `AQ.` key and a paid
+billing confirmation. Test and removal identify a key by its workspace-local
+opaque ID. Settings responses expose metadata and status only.
+
+Document summary requests identify the selected active version. A missing or
+inaccessible document returns `404`, an outdated version returns `409`, and
+unavailable Gemini returns `503`. Each highlight uses the existing exact
+`Evidence` shape. An empty highlight array means the excerpts supplied no
+usable selection. Question and conversation results may include
+`answer_method` to identify Groq selection, Gemini selection, or local fallback. Existing
+results can omit the field.

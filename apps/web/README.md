@@ -235,3 +235,15 @@ If an earlier build replaced a running preview's files, stop and restart
 the dev server, then reload the browser. Do not work around mismatched
 server/client markup by suppressing hydration warnings. The browser guide
 includes a [development hydration regression](../../tests/e2e/README.md#development-hydration).
+
+## Workspace AI providers
+
+A live deployment can enable Groq and paid Gemini automatically for every
+signed-in workspace. In a signed-in personal workspace, open **Settings → AI** to add and test
+Gemini authorization keys from paid Google Cloud projects. Enable sharing
+after at least one key is ready. Ask Rekha displays verified excerpts and
+citations. Choose **Summarize with Groq** or **Summarize with Gemini** on an indexed Knowledge Hub
+document to view highlights and their source citations.
+
+See the [API setup and rollout guide](../../docs/backend/workspace-gemini.md)
+for the deployment switch, secrets, and rotation.

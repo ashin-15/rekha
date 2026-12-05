@@ -602,3 +602,16 @@ and final typecheck pass. The upstream fetch succeeded, and neither the
 tracking branch nor `origin/main` had commits missing from HEAD.
 
 Next: [UI-06 kickoff](feature-prompts/UI-06.md), awaiting explicit user approval.
+
+## Workspace cloud AI
+
+Ask Rekha evidence selection and Knowledge Hub document highlights use Groq
+by default on an enabled deployment, with paid Gemini as a fallback for
+authenticated workspaces. A fresh Neon Auth account on the configured live
+database imported synthetic evidence and opened exact-version citations in
+both workflows without configuring personal keys.
+
+The live provider comparison passed 24 of 28 P10 questions and all eight
+expected abstentions. All 22 citations resolved with zero unsupported
+claims or permission leaks. Impact Studio and Knowledge Health explanations
+remain future work. [Provider setup and verification](../backend/workspace-gemini.md#combined-deployment-verification)

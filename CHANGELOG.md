@@ -46,6 +46,10 @@
 
 ### Added
 
+- Add cited Ask Rekha answers and Knowledge Hub highlights using deployment
+  Groq with paid Gemini fallback, plus encrypted Gemini key pools for personal
+  workspaces.
+
 - Added a Knowledge Hub action to clear imported documents in bulk after
   confirmation.
 
