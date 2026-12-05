@@ -4,6 +4,9 @@
 
 ### Fixed
 
+- UI-06 keeps Impact Studio configuration visible alongside results and
+  supports reanalysis in a responsive split workspace.
+
 - UI-04 expands source search and shows match highlighting controls beside
   completed search results. Isolated verification builds keep a running
   development preview's server and client output consistent.

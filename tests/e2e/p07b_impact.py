@@ -106,21 +106,26 @@ def check_paths(page, results, analysis):
 
 
 def check_unavailable_citation(page, button, status):
-    page.route(
-        EVIDENCE + "ev_support_dependency",
-        lambda route: route.fulfill(
+    pattern = EVIDENCE + "ev_support_dependency"
+
+    def unavailable(route):
+        route.fulfill(
             status=status,
             json={"id": "unexpected_id", "message": "Hidden source title"},
-        ),
-        times=1,
-    )
-    button.click()
-    dialog = page.get_by_role("dialog", name="Source citation")
-    expect(dialog.get_by_role("alert")).to_have_text(
-        "The requested item is unavailable."
-    )
-    expect(dialog.get_by_text("Hidden source title")).to_have_count(0)
-    close_citation(page, dialog, button)
+        )
+
+    # Strict Mode may abort the first effect request and immediately retry it.
+    page.route(pattern, unavailable)
+    try:
+        button.click()
+        dialog = page.get_by_role("dialog", name="Source citation")
+        expect(dialog.get_by_role("alert")).to_have_text(
+            "The requested item is unavailable."
+        )
+        expect(dialog.get_by_text("Hidden source title")).to_have_count(0)
+        close_citation(page, dialog, button)
+    finally:
+        page.unroute(pattern, unavailable)
 
 
 def check_affected_systems(page, results, data):
@@ -221,21 +226,25 @@ def check_affected_systems(page, results, data):
         "2 paths"
     )
     support = support_row.get_by_role("button")
-    page.route(
-        EVIDENCE + "ev_support_dependency",
-        lambda route: route.fulfill(
+    pattern = EVIDENCE + "ev_support_dependency"
+
+    def forbidden(route):
+        route.fulfill(
             status=403,
             json={"message": "Hidden source title"},
-        ),
-        times=1,
-    )
-    support.click()
-    expect(evidence.get_by_role("alert")).to_have_text(
-        "This action is unavailable to your session."
-    )
-    expect(evidence.get_by_text("Hidden source title")).to_have_count(0)
-    support.click()
-    expect(support).to_have_attribute("aria-pressed", "false")
+        )
+
+    page.route(pattern, forbidden)
+    try:
+        support.click()
+        expect(evidence.get_by_role("alert")).to_have_text(
+            "This action is unavailable to your session."
+        )
+        expect(evidence.get_by_text("Hidden source title")).to_have_count(0)
+        support.click()
+        expect(support).to_have_attribute("aria-pressed", "false")
+    finally:
+        page.unroute(pattern, forbidden)
 
 
 def check_mock(page, results, screenshot):

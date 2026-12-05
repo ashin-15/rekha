@@ -323,6 +323,44 @@ The pre-existing `apps/web/AGENTS.md` change is preserved outside task commits.
 Root and package README/setup/test instructions are reviewed for each task;
 only affected product-owned instructions are updated. No backend changes.
 
+### UI-06 — completed
+
+Impact Studio keeps its configuration beside results at 960px of available
+workspace width and stacks the panels below that. Configuration remains
+mounted for reanalysis; Related work follows the workspace. OpenAPI remains
+`0.1.0`. The production mock build, typecheck, impact journey, workbench,
+hydration, theme and four-width layout checks including reanalysis passed.
+The P07b journey passes against both development and production mock servers.
+React Strict Mode aborts and restarts the citation effect in development, so
+the simulated error routes remain active until each assertion completes.
+A separate live synthetic workspace imported
+`fixtures/p02a/02-ordering.md`, found Production Auth API, analyzed and
+reanalyzed a change, opened a dependency citation, and deleted the test
+document. It used the local API and worker with Neon and a separate live web
+on port 3107; it did not automate the account sign-in flow. A subsequent
+rerun encountered two indexing failures on Neon, then passed the same journey
+against a disposable UTF-8 PostgreSQL database and local API on ports 55437
+and 8001, with the live test web on 3109. The Neon failures remain unexplained.
+
+```sh
+npm --prefix apps/web run typecheck
+npm --prefix apps/web run build:verify
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_layout.py --base http://127.0.0.1:3106 --task 6
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/p07b_impact.py mock --base http://127.0.0.1:3106
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/p07b_impact.py mock --base http://127.0.0.1:3108
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_workbench.py --base http://127.0.0.1:3106
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_hydration.py --base http://127.0.0.1:3106
+uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_theme.py --base http://127.0.0.1:3106
+PYTHONPATH=tests/e2e uv run --isolated --no-project --with playwright==1.65.2 python /tmp/ui06_live_check.py
+```
+
+The live runner is a temporary local script and requires the shared runtime
+signing key; it is not a reproducible repository test. No new placeholders or
+contract changes. The existing `apps/web/AGENTS.md` and untracked resume note
+remain outside the task commit.
+
+Next: [UI-07 kickoff](feature-prompts/UI-07.md), after UI-06 completion.
+
 ### UI-01 — completed
 
 UI-01 moves the bilingual brand and collapse control into the full-height desktop sidebar and dedicates the content-column utility bar to search, session controls, and theme switching.

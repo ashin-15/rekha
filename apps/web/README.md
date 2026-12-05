@@ -63,6 +63,11 @@ The view supports up to eight expanded neighborhoods. Expansion refreshes prior
 neighborhoods so revoked evidence is removed; **Retry graph data** retries a
 failed request.
 
+In **Impact Studio**, configure a change beside the results when space allows;
+on narrower screens the panels stack. The configuration stays available after
+analysis so you can revise the inputs and analyze again. Related work appears
+below the workspace.
+
 Choose **Ask Rekha** to search or ask a question. If Rekha abstains, choose
 **Search source passages** to move the submitted question into the Search
 field. Edit it there or submit it as-is. Results show each passage's source

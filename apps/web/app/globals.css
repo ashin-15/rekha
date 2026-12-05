@@ -150,15 +150,23 @@ input[type="file"]::file-selector-button { border: 0; padding: .45rem; color: va
 
 .impact-lookup { padding-bottom: .6rem; }
 .impact-lookup .query-entry button { white-space: nowrap; }
-.impact-controls { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); }
-.impact-controls > .impact-form { border-inline-start: 1px solid var(--border-subtle); }
+.impact-workspace-container { container: impact-workspace / inline-size; }
+.impact-workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: start; }
+.impact-workspace > * { min-inline-size: 0; }
+.impact-controls { display: grid; grid-template-columns: minmax(0, 1fr); }
+.impact-controls > .impact-form { border-block-start: 1px solid var(--border-subtle); }
+.impact-lookup .query-entry { flex-wrap: wrap; }
+.impact-scope { flex-direction: column; }
+.impact-empty { color: var(--text-secondary); padding-block: 1rem; }
+@container impact-workspace (min-width: 960px) {
+  .impact-workspace { grid-template-columns: 380px minmax(0, 1fr); }
+}
 .impact-selection { color: var(--text-secondary); margin: 0; }
 .impact-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: .85rem; }
 .impact-form > button { justify-self: start; }
 .impact-scope { display: flex; flex-wrap: wrap; gap: .75rem; }
 .impact-lookup select, .impact-form :is(select, textarea, input[type="datetime-local"]) { width: 100%; min-width: 0; min-height: 48px; border: 1px solid var(--border-subtle); border-radius: var(--radius-ui); padding: .55rem .6rem; background: var(--surface-card); color: var(--text-primary); font: inherit; }
-.impact-scope > div { flex: 1 1 8rem; min-width: 0; }
-.impact-scope > .impact-time { flex-basis: 15rem; }
+.impact-scope > div { flex: auto; min-width: 0; }
 .impact-form textarea { resize: vertical; }
 .impact-results { overflow-wrap: anywhere; }
 .impact-cutoff { border-radius: var(--radius-ui); padding: .45rem .75rem; border: 1px solid var(--alert-border); background: var(--alert-bg); color: var(--alert-text); }

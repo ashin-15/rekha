@@ -283,6 +283,33 @@ def check_graph_expansion_limit(page, base):
     expect(page.locator(".knowledge-canvas .react-flow")).to_be_visible()
 
 
+def check_impact_layout(page, base):
+    page.goto(base + "/impact-studio")
+    controls = page.locator(".impact-controls")
+    results = page.locator(".brief-result-area")
+    container = page.locator(".impact-workspace-container")
+    expect(page.get_by_text("Explore a proposed change")).to_be_visible()
+    left, right = controls.bounding_box(), results.bounding_box()
+    if container.bounding_box()["width"] >= 960:
+        assert abs(left["width"] - 380) < 1
+        assert right["x"] > left["x"] + left["width"]
+    else:
+        assert right["y"] >= left["y"] + left["height"]
+    change = page.get_by_label("Proposed change")
+    change.fill("A synthetic change")
+    page.get_by_role("button", name="Analyze change").click()
+    expect(page.get_by_role("heading", name="A synthetic change")).to_be_focused()
+    expect(change).to_have_value("A synthetic change")
+    expect(controls).to_be_visible()
+    page.get_by_role("button", name="Edit change").click()
+    expect(page.get_by_label("Find a system or entity")).to_be_focused()
+    change.fill("A revised synthetic change")
+    page.get_by_role("button", name="Analyze change").click()
+    expect(page.get_by_role("heading", name="A revised synthetic change")).to_be_focused()
+    expect(change).to_have_value("A revised synthetic change")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default="http://127.0.0.1:3106")
@@ -308,6 +335,8 @@ def main():
                     check_search_layout(page, args.base, width)
                 if args.task >= 5:
                     check_graph_layout(page, args.base, width)
+                if args.task >= 6:
+                    check_impact_layout(page, args.base)
                 page.screenshot(path=str(args.screenshots / f"ui-{args.task:02}-{theme}-{width}.png"), full_page=True)
                 assert not errors, errors
                 page.close()
