@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 
+import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { DragEvent, FormEvent, ReactNode, Ref } from "react";
 import { ID_PATTERN, MAX_UPLOAD_BYTES, requiresSourceKey, uploadFormat } from "../contract";
@@ -278,7 +279,7 @@ export function Intake({ credential, onIndexed, replacement, cancelReplacement, 
     <dialog className="source-import-dialog" ref={dialog} aria-labelledby="import-heading" onClose={onClose}>
       <div className="dialog-header">
         <h1 id="import-heading">{replacement ? "Replace source" : "Import a source"}</h1>
-        <form method="dialog"><button type="submit" className="secondary">Close</button></form>
+        <form method="dialog"><button type="submit" className="secondary dialog-close" aria-label="Close"><X size={18} aria-hidden="true" /></button></form>
       </div>
       <div className="intake-form" data-dragging-file={draggingFile && !pending ? true : undefined}
         onDragEnter={(event) => {

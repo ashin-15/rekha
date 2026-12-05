@@ -4,6 +4,8 @@
 
 ### Fixed
 
+- Use close icons in dialogs and indicate truncated document version IDs.
+
 - UI-08 separates document inventory from WebDAV and indexing status while
   imports continue across desks.
 

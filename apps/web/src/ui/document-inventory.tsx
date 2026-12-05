@@ -140,7 +140,7 @@ export function DocumentInventory({ credential, remove, replace, onPendingChange
                 <TableCell>{originLabels[item.origin]}</TableCell>
                 <TableCell>
                   {item.active_version_id ? <div className="inventory-version">
-                    <code>{item.active_version_id.slice(0, 8)}</code>
+                    <code>{item.active_version_id.slice(0, 8)}{item.active_version_id.length > 8 ? "..." : ""}</code>
                     <Hint content={copyResult?.id === item.active_version_id && copyResult.copied ? "Copied" : "Copy full version ID"}>
                       <button type="button" className="hub-icon-button inventory-copy" aria-label={`Copy version ID for ${item.title}`}
                         onClick={() => void copyVersion(item.active_version_id!)}>

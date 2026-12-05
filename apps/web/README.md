@@ -95,7 +95,7 @@ updates existing results without a new search.
 To switch accounts, sign out and sign in with the other account. For a
 synthetic run using the demo credential mode, use **Disconnect** to switch
 personas. In **Knowledge Hub**, the Documents card shows visible documents, their origin,
-active version, and latest indexing status. Version IDs show eight characters;
+active version, and latest indexing status. Longer version IDs show eight characters followed by dots;
 use the adjacent copy icon for the full ID. Hover or focus the relative indexing
 time to see its exact local timestamp. Use the refresh icon beside **Import
 Source** to reload the inventory. Use **Replace** for Markdown and

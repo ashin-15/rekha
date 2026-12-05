@@ -1,5 +1,6 @@
 "use client";
 
+import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ID_PATTERN } from "../contract";
 import type { Evidence } from "../contract";
@@ -125,7 +126,7 @@ export function EvidenceDialog({ id, versionId, credential, close, deleteSource 
       onCancel={(event) => { if (deleting) event.preventDefault(); }}>
       <div className="dialog-header">
         <h2 id="citation-heading">{confirming ? "Delete source?" : "Source citation"}</h2>
-        {!confirming && <form method="dialog"><button className="secondary" type="submit" autoFocus ref={closeButton}>Close</button></form>}
+        {!confirming && <form method="dialog"><button className="secondary dialog-close" type="submit" aria-label="Close" autoFocus ref={closeButton}><X size={18} aria-hidden="true" /></button></form>}
       </div>
       {confirming && evidence ? (
         <div className="citation-body">

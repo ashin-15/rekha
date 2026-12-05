@@ -240,6 +240,7 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
 @keyframes reveal-citation { from { transform: translateX(1rem); opacity: .8; } }
 .citation-dialog::backdrop { background: var(--backdrop); }
 .dialog-header { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; gap: 1rem; align-items: center; padding: 1rem 1.5rem; border-bottom: 1px solid var(--border-subtle); background: var(--surface-canvas); }
+.dialog-header .dialog-close { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0; }
 .citation-body, .citation-dialog > p { padding: 1.35rem 1.5rem; overflow-wrap: anywhere; }
 .citation-body > .muted { margin: .4rem 0; }
 blockquote { margin: 1rem 0; border: 1px solid var(--border-subtle); padding: .75rem 1rem; background: var(--surface-canvas); white-space: pre-wrap; line-height: 1.65; }
