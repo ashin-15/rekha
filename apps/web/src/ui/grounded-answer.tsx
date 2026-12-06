@@ -15,6 +15,9 @@ export function GroundedAnswer({ answer, open, searchPassages }: {
   open: (target: CitationTarget, trigger: HTMLButtonElement) => void;
   searchPassages: () => void;
 }) {
+  const method = answer.answer_method === "local_fallback" ? "Cloud AI unavailable. Rekha checked the sources locally."
+    : answer.status === "answered" && answer.answer_method === "groq" ? "Excerpts selected with Groq"
+      : answer.status === "answered" && answer.answer_method === "gemini" ? "Excerpts selected with Gemini" : undefined;
   if (answer.status === "abstained") {
     const title = {
       insufficient_evidence: "Insufficient evidence",
@@ -25,26 +28,30 @@ export function GroundedAnswer({ answer, open, searchPassages }: {
       <div className="empty abstention">
         <h3>{title}</h3>
         <p>{answer.message}</p>
+        {method && <p className="muted">{method}</p>}
         <button className="secondary" type="button" onClick={searchPassages}>Search source passages</button>
       </div>
     );
   }
   const evidence = new Map(answer.evidence.map((item) => [item.id, item]));
   return (
-    <ul className="results-list">
-      {answer.claims.map((claim, index) => (
-        <li key={index} className="answer-claim">
-          <p>{claim.text}</p>
-          <div className="claim-citations">
-            {claim.evidence_ids.map((id) => {
-              const citation = evidence.get(id);
-              return citation ? <CitationButton key={id} evidence={citation} open={open} /> : (
-                <span key={id} className="hint">Citation unavailable</span>
-              );
-            })}
-          </div>
-        </li>
-      ))}
-    </ul>
+    <>
+      {method && <p className="muted">{method}</p>}
+      <ul className="results-list">
+        {answer.claims.map((claim, index) => (
+          <li key={index} className="answer-claim">
+            <p>{claim.text}</p>
+            <div className="claim-citations">
+              {claim.evidence_ids.map((id) => {
+                const citation = evidence.get(id);
+                return citation ? <CitationButton key={id} evidence={citation} open={open} /> : (
+                  <span key={id} className="hint">Citation unavailable</span>
+                );
+              })}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

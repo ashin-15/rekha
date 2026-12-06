@@ -161,9 +161,10 @@ function prepareUpload({ file, key, format }: SelectedFile): Upload | { error: s
 
 export type ReplacementTarget = { key: string; format: "markdown" | "text" };
 
-export function Intake({ credential, onIndexed, replacement, cancelReplacement, open, onClose }: {
+export function Intake({ credential, onIndexed, onPendingChange, replacement, cancelReplacement, open, onClose }: {
   credential?: string;
   onIndexed?: () => void;
+  onPendingChange: (pending: boolean) => void;
   replacement?: ReplacementTarget;
   cancelReplacement: () => void;
   open: boolean;
@@ -259,6 +260,7 @@ export function Intake({ credential, onIndexed, replacement, cancelReplacement, 
     if (!uploads.some((upload) => "format" in upload)) return;
 
     setPending(true);
+    onPendingChange(true);
     runImportBatch(
       uploads.map((upload) => "format" in upload ? upload : undefined),
       credential,
@@ -269,7 +271,10 @@ export function Intake({ credential, onIndexed, replacement, cancelReplacement, 
           files: current.files.map((file, position) => position === index ? { ...file, status } : file),
         }));
       },
-      () => setPending(false),
+      () => {
+        setPending(false);
+        onPendingChange(false);
+      },
       onIndexed,
     );
   }

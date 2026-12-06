@@ -611,3 +611,30 @@ python3 .agents/skills/webapp-testing/scripts/with_server.py \
   --server 'cd apps/web && AIGNITE_MODE=live AIGNITE_API_BASE_URL=http://127.0.0.1:3218 NEON_AUTH_BASE_URL=http://127.0.0.1:3218/auth NEON_AUTH_COOKIE_SECRET=local-fixture-secret-public-test-value exec node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3217' --port 3217 \
   -- uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_email_login.py
 ```
+
+## Workspace Gemini browser smoke
+
+Use a fresh disposable PostgreSQL database and a private API environment
+with `AIGNITE_GEMINI_AVAILABLE=true`, a test Fernet encryption secret, and the
+same `AIGNITE_WORKSPACE_SIGNING_SECRET` in the API and web environments.
+Apply migrations and run the usual ingestion worker.
+
+From `services/api`, run `PYTHONPATH=. uv run --locked python tests/gemini_browser_api.py /tmp/rekha-gemini-outage`.
+This starts the API on port 15649 with synthetic Gemini responses. From the
+repository root start `python tests/e2e/rekha_google_auth_fixture.py` on port
+3218. Run the web verification build on port 3217 with the following settings:
+
+- `AIGNITE_MODE=live` and `AIGNITE_API_BASE_URL=http://127.0.0.1:15649`
+- `AIGNITE_GOOGLE_LOGIN=1`, `AIGNITE_GOOGLE_EMAIL_DOMAIN=work.example`, and `NEON_AUTH_BASE_URL=http://127.0.0.1:3218/auth`
+- A synthetic `NEON_AUTH_COOKIE_SECRET` of at least 32 bytes and `AIGNITE_NEON_USER_CREDENTIALS={}` so the fixture account gets a personal workspace
+
+From the repository root run:
+
+```sh
+uv run --isolated --no-project --with playwright==1.65.2 \
+  python tests/e2e/rekha_gemini.py --outage-flag /tmp/rekha-gemini-outage
+```
+
+The browser uses the real Rekha API, worker, and database. The synthetic
+Gemini adapter simulates an outage while the flag file exists. Use an unused
+flag path and pass the same path to both commands.

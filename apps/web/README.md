@@ -108,6 +108,18 @@ the API and worker are configured for administration. Mock mode
 shows a sample inventory. **Indexing status** has its own card below Documents;
 it remains available while an import continues across desk navigation.
 
+In a live workspace, choose **Clear imported documents** in the Documents card
+and review the count before confirming. It removes all versions of the imported
+documents your session can delete, including documents on later pages. The
+removal applies to everyone with access to those documents. WebDAV documents
+are managed through the WebDAV integration. The button is unavailable during
+an active import in the current tab. If clearing stops partway through, review
+the refreshed inventory and choose the action again to confirm the remaining
+documents. Cleanup for accepted removals runs in the background.
+To verify this flow against an empty, disposable live workspace, run
+`uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_clear_imports.py --base http://127.0.0.1:3000`
+from the repository root with the synthetic Engineering credential set.
+
 In **Knowledge Hub**, choose **+ Import Source** in the page header, then drop
 files into the modal or select them with the file picker. Review the source keys
 and choose **Import sources**. The modal closes when an import starts; indexing
@@ -223,3 +235,15 @@ If an earlier build replaced a running preview's files, stop and restart
 the dev server, then reload the browser. Do not work around mismatched
 server/client markup by suppressing hydration warnings. The browser guide
 includes a [development hydration regression](../../tests/e2e/README.md#development-hydration).
+
+## Workspace AI providers
+
+A live deployment can enable Groq and paid Gemini automatically for every
+signed-in workspace. In a signed-in personal workspace, open **Settings → AI** to add and test
+Gemini authorization keys from paid Google Cloud projects. Enable sharing
+after at least one key is ready. Ask Rekha displays verified excerpts and
+citations. Choose **Summarize with Groq** or **Summarize with Gemini** on an indexed Knowledge Hub
+document to view highlights and their source citations.
+
+See the [API setup and rollout guide](../../docs/backend/workspace-gemini.md)
+for the deployment switch, secrets, and rotation.

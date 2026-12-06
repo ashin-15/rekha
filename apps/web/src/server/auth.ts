@@ -34,6 +34,10 @@ export async function workspaceIdentity() {
   }
 }
 
+export function hasPersonalWorkspace(userId: string): boolean {
+  return Boolean(baseUrl && Buffer.byteLength(workspaceSigningSecret) >= 32 && !assignedCredential(userId));
+}
+
 export function workspaceCredential(userId: string): string | undefined {
   const assigned = assignedCredential(userId);
   if (assigned) return assigned;

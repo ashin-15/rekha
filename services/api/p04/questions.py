@@ -702,6 +702,20 @@ def supported_claims(question: str, passages: list[Passage]) -> list[Claim]:
     return _direct_claims(question, passages)
 
 
+def resolve_claim_evidence(
+    settings: Settings, principal: Principal, claims: list[Claim]
+) -> dict[UUID, Passage] | None:
+    ids = list(dict.fromkeys(claim.passage_id for claim in claims))
+    current = {passage.id: passage for passage in resolve(settings, principal, ids)}
+    if not all(
+        claim.passage_id in current
+        and current[claim.passage_id].quote[claim.start : claim.end] == claim.text
+        for claim in claims
+    ):
+        return None
+    return current
+
+
 def validated_answer(
     settings: Settings,
     principal: Principal,
@@ -713,15 +727,8 @@ def validated_answer(
     selected = list(dict.fromkeys(claims))
     ids = list(dict.fromkeys(claim.passage_id for claim in selected))
     checks = selected if context is None else context
-    checked_ids = list(dict.fromkeys(claim.passage_id for claim in checks))
-    fresh = {
-        passage.id: passage for passage in resolve(settings, principal, checked_ids)
-    }
-    if not all(
-        claim.passage_id in fresh
-        and fresh[claim.passage_id].quote[claim.start : claim.end] == claim.text
-        for claim in checks
-    ):
+    fresh = resolve_claim_evidence(settings, principal, checks)
+    if fresh is None:
         return None
     return {
         "status": "answered",

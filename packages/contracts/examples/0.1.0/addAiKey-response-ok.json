@@ -1,0 +1,12 @@
+{
+  "available": true,
+  "enabled": false,
+  "keys": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "label": "Demo pool",
+      "project_number": "123456789",
+      "health": "untested"
+    }
+  ]
+}

@@ -55,14 +55,23 @@ async function handle(request: Request, context: Context) {
   const issueLookup = isGet && operation.length === 1 && name === "issues";
   const review = isPost && operation.length === 3 && name === "issues"
     && ID_PATTERN.test(id) && operation[2] === "reviews";
+  const aiSettings = operation.length === 2 && name === "ai" && id === "settings";
+  const aiKeys = operation.length === 2 && name === "ai" && id === "keys";
+  const aiKey = name === "ai" && id === "keys" && ID_PATTERN.test(operation[2] ?? "");
+  const aiTest = operation.length === 4 && aiKey && operation[3] === "test";
+  const documentSummary = operation.length === 3 && name === "documents"
+    && ID_PATTERN.test(id) && operation[2] === "summary";
+  const deleteAiKey = operation.length === 3 && aiKey;
+  const aiAction = aiSettings || aiKeys || aiTest || documentSummary || deleteAiKey;
   const allowed = isPost
-    ? webdav || webdavRun || conversations || conversationTurn || review || (operation.length === 1 && (name === "ingestions" || name === "search" || name === "questions" || name === "impact-analyses"))
+    ? aiSettings || aiKeys || aiTest || documentSummary || webdav || webdavRun || conversations || conversationTurn || review || (operation.length === 1 && (name === "ingestions" || name === "search" || name === "questions" || name === "impact-analyses"))
     : isGet
-      ? webdav || conversations || conversation || inventory || summary || issueLookup || entityLookup || entityGraph || relatedWork || (operation.length === 2 && (name === "jobs" || name === "evidence") && ID_PATTERN.test(id))
-      : request.method === "DELETE" && operation.length === 2 && name === "documents" && ID_PATTERN.test(id);
+      ? aiSettings || webdav || conversations || conversation || inventory || summary || issueLookup || entityLookup || entityGraph || relatedWork || (operation.length === 2 && (name === "jobs" || name === "evidence") && ID_PATTERN.test(id))
+      : request.method === "DELETE" && (deleteAiKey || (operation.length === 2 && name === "documents" && ID_PATTERN.test(id)));
   if (!allowed) return errorResponse(404, "The requested resource was not found.");
 
   const mock = workspaceMode() === "mock";
+  if (aiAction && (mock || (!accountRequired && !(isGet && aiSettings) && !documentSummary))) return errorResponse(404, "AI settings are unavailable.");
   let authorization = "";
   let accountId: string | undefined;
   if (accountRequired) {
@@ -119,6 +128,8 @@ async function handle(request: Request, context: Context) {
     authorization = `Bearer ${credential}`;
   }
 
+  const usesProvider = isPost && (aiTest || documentSummary || conversations || conversationTurn
+    || (operation.length === 1 && name === "questions"));
   const base = process.env.AIGNITE_API_BASE_URL ?? "http://127.0.0.1:8000";
   try {
     const url = new URL(`${base.replace(/\/+$/, "")}/v1/${operation.join("/")}`);
@@ -141,7 +152,7 @@ async function handle(request: Request, context: Context) {
       body,
       cache: "no-store",
       redirect: "error",
-      signal: AbortSignal.any([request.signal, AbortSignal.timeout(30_000)]),
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(usesProvider ? 80_000 : 30_000)]),
     });
     // The UI reads status for failures. Never return upstream error details to the browser.
     if (!response.ok) {

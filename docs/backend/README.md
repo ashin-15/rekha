@@ -23,6 +23,9 @@ variables. Use an absolute storage path to share uploads across working
 directories. See [environment settings](../../services/api/.env.example)
 and [migration instructions](../../services/api/migrations/README.md).
 
+Personal workspaces can opt in to cited Gemini selection and document highlights.
+[API configuration, key rotation, and verification](workspace-gemini.md)
+
 For the synthetic demo, set distinct opaque `AIGNITE_ENGINEERING_CREDENTIAL` and
 `AIGNITE_SUPPORT_CREDENTIAL` values in the API environment. An unset
 credential disables that persona. The API determines the principal and

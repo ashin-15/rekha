@@ -175,6 +175,10 @@ collection. The ingestion worker applies the provider’s permissions before
 indexing and updates access on subsequent syncs.
 [WebDAV setup](docs/backend/r6-connector-pilot.md#knowledge-hub-administration)
 
+**AI in signed-in workspaces.** Deployments can enable Groq and paid Gemini
+for cited excerpt selection in Ask Rekha and on-demand document highlights in
+Knowledge Hub. [Provider setup and rollout](docs/backend/workspace-gemini.md)
+
 ## For contributors
 
 Use the [workspace guide](apps/web/README.md) and
