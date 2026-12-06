@@ -14,8 +14,9 @@ PostgreSQL service and uses loopback Auth fixtures.
    the persistent upload directory before applying migrations.
 2. Configure a repository-scoped read-only GitHub deploy key at
    `/home/ubuntu/.ssh/rekha_production_ci` and verify GitHub's host key.
-   The installer preflights this using the same unprivileged identity as
-   the application build.
+   Set the production checkout's `origin` to
+   `git@github.com:ashin-15/rekha.git`. The installer preflights the remote
+   using the same unprivileged identity as the application build.
 3. Retain the database and workspace settings in the existing protected
    `/home/ubuntu/rekha/.env.local`. Verify that its pooled and direct PostgreSQL
    connections point to the same Neon production database. Test migrations
@@ -80,10 +81,17 @@ document update needs operator review. The command accepts a single
 40-character lowercase commit SHA and invokes the root-owned deployer.
 Use GitHub's OIDC provider in IAM with audience `sts.amazonaws.com`.
 Configure the deployment role with an exact trust subject of
-`repo:ashin-15/aignite-hack:ref:refs/heads/main`. This workflow intentionally
-uses a branch-scoped identity. A GitHub environment would change the OIDC
-subject and needs a corresponding trust-policy update. Restrict
-`ssm:SendCommand` to both the custom document ARN and the production instance
+`repo:ashin-15@83629316/rekha@1462257115:ref:refs/heads/main`. This workflow
+uses a branch-scoped identity. After a rename, read the repository's current
+subject prefix from GitHub and update the exact IAM subject to match its
+`main` branch. A GitHub environment would also change the OIDC subject and
+needs a corresponding trust-policy update.
+
+```sh
+gh api repos/ashin-15/rekha/actions/oidc/customization/sub --jq .sub_claim_prefix
+```
+
+Restrict `ssm:SendCommand` to both the custom document ARN and the production instance
 ARN. Grant `ssm:GetCommandInvocation` for result polling and no AWS
 administration permissions. Do not grant access to generic shell documents.
 

@@ -83,7 +83,7 @@ matching Chromium were installed in `/tmp`.
 ```sh
 source /tmp/aignite-vector-env.sh
 python3 .agents/skills/webapp-testing/scripts/with_server.py --timeout 120 \
-  --server 'cd /home/theertha/Projects/aignite-hack/services/api && exec .venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 8028' --port 8028 \
+  --server 'cd services/api && exec .venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 8028' --port 8028 \
   --server 'cd /tmp/aignite-vector-browser/apps/web && exec node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3108' --port 3108 \
   -- /tmp/aignite-browser-venv/bin/python services/api/tests/browser_vector_smoke.py \
   --base http://127.0.0.1:3108
