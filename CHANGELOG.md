@@ -4,6 +4,9 @@
 
 ### Fixed
 
+- Restore production deployment after the GitHub repository rename to
+  `rekha` and update the runbook to use the current OIDC subject and Git remote.
+
 - Use close icons in dialogs and indicate truncated document version IDs.
 
 - UI-08 separates document inventory from WebDAV and indexing status while
