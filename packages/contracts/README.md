@@ -217,3 +217,11 @@ unavailable Gemini returns `503`. Each highlight uses the existing exact
 usable selection. Question and conversation results may include
 `answer_method` to identify Groq selection, Gemini selection, or local fallback. Existing
 results can omit the field.
+
+`GET /v1/ai/status` reports the configured first `answer_route` for the
+authenticated workspace and `semantic_search` readiness. A configured route
+does not guarantee provider availability; semantic readiness does not guarantee
+indexing coverage. Question results can additionally report `rule_based`,
+`ollama`, or `experimental_groq` as their answer method. Older responses may
+omit the method. Consumers that exhaustively validate the prior enum must be
+updated before they receive the new values.

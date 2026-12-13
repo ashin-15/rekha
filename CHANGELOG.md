@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- Show answer routing and semantic-search readiness with local model setup guidance.
+
 ### Fixed
 
 - Restore production deployment after the GitHub repository rename to
