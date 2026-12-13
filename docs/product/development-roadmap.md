@@ -605,6 +605,12 @@ Next: [UI-06 kickoff](feature-prompts/UI-06.md), awaiting explicit user approval
 
 ## Workspace cloud AI
 
+Ask Rekha now shows configured answer routing and semantic-search readiness,
+and provides local setup guidance. A live browser check exercised the
+rule-based route and guidance through the API and workspace proxy. A status
+of ready does not establish full embedding coverage. Live local-model and
+real-model vector readiness checks remain open.
+
 Ask Rekha evidence selection and Knowledge Hub document highlights use Groq
 by default on an enabled deployment, with paid Gemini as a fallback for
 authenticated workspaces. A fresh Neon Auth account on the configured live

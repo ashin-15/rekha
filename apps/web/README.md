@@ -238,6 +238,15 @@ includes a [development hydration regression](../../tests/e2e/README.md#developm
 
 ## Workspace AI providers
 
+Ask Rekha displays its configured answer route and local semantic search
+readiness. A configured provider can still fail at request time; answers show
+the method actually used when known. Semantic readiness does not mean that all
+documents have been embedded. Open **Set up local AI and semantic search** for
+operator instructions. On a hosted deployment, contact its operator to change
+these server settings. Mock mode shows simulated results instead. Experimental
+Ollama answering is not routed for personal workspace owners; deployment-wide
+cloud providers take priority when configured.
+
 A live deployment can enable Groq and paid Gemini automatically for every
 signed-in workspace. In a signed-in personal workspace, open **Settings → AI** to add and test
 Gemini authorization keys from paid Google Cloud projects. Enable sharing
