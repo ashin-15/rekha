@@ -7,6 +7,13 @@ fallback. Ask Rekha returns to local extraction when cloud providers are
 unavailable. Each provider receives the question and the authorized excerpts
 needed for the request.
 
+The authenticated `GET /v1/ai/status` endpoint reports the first configured
+answer route for the caller. This is configuration, not a provider health
+check; an individual question identifies the method actually used when known.
+Experimental local answering is not routed for personal workspace owners. See
+the [local model comparison](p10-model-comparison.md) and [semantic search
+setup](vector-search.md) for operator configuration.
+
 ## Enable a deployment
 
 To make Groq the default, set `AIGNITE_GROQ_AVAILABLE=true` and `GROQ_API_KEY`

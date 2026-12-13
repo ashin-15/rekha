@@ -504,14 +504,17 @@ def answer_with_model(
     try:
         if reason := _abstention_reason(settings, principal, question):
             metrics["outcome"] = "guard_abstention"
-            return _abstain(reason, start)
+            return {**_abstain(reason, start), "_model_not_invoked": True}
 
         excerpts, context, graph_passages = _context(
             settings, principal, question, model.mode
         )
         if not excerpts:
             metrics["outcome"] = "no_context"
-            return _abstain("insufficient_evidence", start)
+            return {
+                **_abstain("insufficient_evidence", start),
+                "_model_not_invoked": True,
+            }
 
         choices, context = _choices(question, excerpts, context)
         model_excerpts = [item for choice in choices for item in choice]

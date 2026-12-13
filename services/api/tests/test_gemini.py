@@ -156,7 +156,7 @@ def test_cited_answers_followups_and_summary(ai, monkeypatch):
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
     baseline = ask(client)
     assert baseline.status_code == 200
-    assert "answer_method" not in baseline.json()
+    assert baseline.json()["answer_method"] == "rule_based"
     assert summary(client, document).status_code == 503
     ready(client, monkeypatch)
 
