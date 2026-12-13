@@ -611,6 +611,9 @@ rule-based route and guidance through the API and workspace proxy. A status
 of ready does not establish full embedding coverage. Live local-model and
 real-model vector readiness checks remain open.
 
+The status panel now uses plain-language summaries, with administrator setup
+guides available in a separate disclosure.
+
 Ask Rekha evidence selection and Knowledge Hub document highlights use Groq
 by default on an enabled deployment, with paid Gemini as a fallback for
 authenticated workspaces. A fresh Neon Auth account on the configured live

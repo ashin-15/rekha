@@ -15,12 +15,12 @@ export function GroundedAnswer({ answer, open, searchPassages }: {
   open: (target: CitationTarget, trigger: HTMLButtonElement) => void;
   searchPassages: () => void;
 }) {
-  const method = answer.answer_method === "local_fallback" ? "Cloud AI unavailable. Rekha used rule-based source extraction."
-    : answer.answer_method === "groq" ? "Evidence selected with Groq."
-      : answer.answer_method === "gemini" ? "Evidence selected with Gemini."
-        : answer.answer_method === "ollama" ? "Evidence selected with a local Ollama model."
-          : answer.answer_method === "experimental_groq" ? "Evidence selected with experimental Groq."
-            : answer.answer_method === "rule_based" ? "Answer checked with rule-based source extraction." : undefined;
+  const method = answer.answer_method === "local_fallback" ? "AI was unavailable. Rekha used rules to find information in your sources."
+    : answer.answer_method === "groq" ? "Groq helped select passages from your sources."
+      : answer.answer_method === "gemini" ? "Gemini helped select passages from your sources."
+        : answer.answer_method === "ollama" ? "Local AI (Ollama) helped select passages from your sources."
+          : answer.answer_method === "experimental_groq" ? "Groq helped select passages from your sources using a test setup."
+            : answer.answer_method === "rule_based" ? "Rekha used rules to find information in your sources." : undefined;
   if (answer.status === "abstained") {
     const title = {
       insufficient_evidence: "Insufficient evidence",

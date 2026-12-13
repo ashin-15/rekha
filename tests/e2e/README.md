@@ -623,7 +623,7 @@ uv run --isolated --no-project --with playwright==1.65.2 \
   --credential status-synthetic-engineering
 ```
 
-The check opens the local setup guidance and submits a question through the
+The check opens the feature explanation and administrator guides, submits a question through the
 live workspace proxy. The supplied credential must match the API's synthetic
 Engineering credential.
 

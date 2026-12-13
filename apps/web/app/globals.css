@@ -93,6 +93,19 @@ code, .locator dd, .rank { font-family: var(--font-mono); font-size: 12.5px; }
 .sources-panel > :is(.document-inventory, .webdav-settings, .intake-jobs) { min-width: 0; border: 1px solid var(--border-subtle); border-radius: var(--radius-ui); background: var(--surface-card); }
 .sources-panel > .document-inventory { grid-column: 1 / -1; }
 .query-header, .query-form, .result-area, .intake, .connect-panel { padding-inline: clamp(1rem, 3vw, 1.75rem); }
+.ai-status { padding: 1rem clamp(1rem, 3vw, 1.75rem); border-bottom: 1px solid var(--border-subtle); }
+.ai-status-detailed { padding-inline: 0; margin-bottom: 1rem; }
+.ai-status-list { display: grid; gap: .35rem; margin: 0; }
+.ai-status-list > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: .15rem .65rem; }
+.ai-status-list dt { flex: 0 0 4.25rem; font-weight: 650; color: var(--text-primary); }
+.ai-status-list dd { margin: 0; color: var(--text-secondary); }
+.ai-status-message { margin: 0; color: var(--text-secondary); }
+.ai-status-help { margin-top: .5rem; }
+.ai-status-help summary { width: fit-content; min-height: 32px; padding-block: .15rem; cursor: pointer; color: var(--chip-text); font-weight: 600; }
+.ai-status-help-content { max-width: 68ch; color: var(--text-secondary); }
+.ai-status-help-content p { margin: .5rem 0; }
+.ai-status-admin { margin-top: .5rem; }
+.ai-status-admin ul { margin: .35rem 0; padding-inline-start: 1.4rem; }
 .query-header { padding-top: .85rem; }
 .modes { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--border-subtle); gap: .25rem 1rem; }
 .modes button { min-height: 44px; padding: .55rem .1rem .5rem; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--text-secondary); font-weight: 600; }
