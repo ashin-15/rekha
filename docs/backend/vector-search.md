@@ -44,6 +44,9 @@ uv run --locked --extra semantic python -m p03.worker
 `AIGNITE_SEMANTIC_ENABLED` defaults to `true`, but a missing local directory or
 storage leaves lexical search operational. Set it to `false` for deployments
 without model resources. No external embedding API or credential is required.
+The authenticated `GET /v1/ai/status` endpoint reports whether the API can
+load the configured model and sees vector storage. Its `ready` state does not
+measure embedding coverage or guarantee that a later search will succeed.
 Install pgvector in the PostgreSQL server using its
 [official instructions](https://github.com/pgvector/pgvector), then have a DBA
 enable it in `public` before rerunning migrations. Provisioning the extension

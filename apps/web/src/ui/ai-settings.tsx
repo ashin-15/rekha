@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import type { AiKeyInput, AiSettings } from "../contract";
 import { errorMessage, useLatestRequest, WorkspaceError, workspaceRequest } from "./api";
+import { AiStatusPanel } from "./ai-status";
 
 const endpoint = "ai/settings";
 const healthLabel = {
@@ -72,6 +73,7 @@ export function AiSettingsPanel() {
   return (
     <section className="webdav-settings ai-settings" aria-labelledby="ai-heading">
       <h2 id="ai-heading">AI</h2>
+      <AiStatusPanel key={`${settings?.enabled}-${settings?.groq_available}-${settings?.gemini_deployment_available}`} live detailed />
       <div role="status">{busy || notice}</div>
       {error && <p className="error" role="alert">{error}</p>}
       {!settings && !busy && <Button variant="outline" onClick={() => {

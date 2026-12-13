@@ -103,6 +103,7 @@ def check_workbench(page, base, screenshots):
     ):
         query.click()
         expect(page.get_by_role("heading", name="Ask Rekha")).to_be_visible()
+        expect(page.get_by_role("region", name="Answer and search status")).to_contain_text("This is a preview")
         expect(latest).to_be_hidden()
     sources.click()
     expect(latest.get_by_role("status")).to_contain_text("Import complete")

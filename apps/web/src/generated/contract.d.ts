@@ -371,6 +371,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/ai/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read answer routing and semantic search readiness */
+        get: operations["getAiStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/ai/settings": {
         parameters: {
             query?: never;
@@ -722,6 +739,18 @@ export interface components {
             /** @enum {string} */
             health: "untested" | "healthy" | "invalid" | "temporarily_unavailable";
         };
+        AiStatus: {
+            /**
+             * @description Configured first route for this workspace, not a provider health check.
+             * @enum {string}
+             */
+            answer_route: "groq" | "gemini" | "ollama" | "experimental_groq" | "rule_based" | "unavailable";
+            /**
+             * @description Model and vector storage readiness, not indexing coverage or a guarantee of successful retrieval.
+             * @enum {string}
+             */
+            semantic_search: "ready" | "not_configured" | "unavailable";
+        };
         AiSettings: {
             /** @description Deployment-level Groq is available to authenticated workspaces. */
             groq_available?: boolean;
@@ -743,7 +772,7 @@ export interface components {
             highlights: components["schemas"]["Evidence"][];
         };
         /** @enum {string} */
-        AnswerMethod: "gemini" | "groq" | "local_fallback";
+        AnswerMethod: "gemini" | "groq" | "local_fallback" | "ollama" | "rule_based" | "experimental_groq";
         QuestionResult: components["schemas"]["Answered"] | components["schemas"]["Abstained"];
         Entity: {
             id: components["schemas"]["Id"];
@@ -1658,6 +1687,29 @@ export interface operations {
             404: components["responses"]["NotFound"];
             422: components["responses"]["Unprocessable"];
             429: components["responses"]["RateLimited"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    getAiStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Configured answer route and local semantic search readiness for this workspace. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiStatus"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["Unavailable"];
         };

@@ -2,7 +2,14 @@
 
 ## Unreleased
 
+### Added
+
+- Show answer routing and semantic-search readiness with local model setup guidance.
+
 ### Fixed
+
+- Simplify AI and search status guidance for nontechnical users.
+- Allow more time for local AI to process larger source contexts.
 
 - Restore production deployment after the GitHub repository rename to
   `rekha` and update the runbook to use the current OIDC subject and Git remote.

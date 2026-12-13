@@ -32,6 +32,8 @@ excerpts went into context under the same principal and discards answer
 selections if access or the active version changed. Conflicts and ambiguous
 aliases recognized by the shared deterministic guard retain their existing
 abstention reasons. Unavailable inference returns the standard 503 response.
+Local Ollama requests have a 60-second timeout to accommodate larger contexts
+on CPU; inference that exceeds this limit returns an unavailable response.
 
 ## Reproduce the run
 

@@ -10,6 +10,7 @@ import { CitationButton, GroundedAnswer } from "./grounded-answer";
 import { SavedConversations } from "./saved-conversations";
 import { WorkbenchIcon } from "./workbench-icon";
 import { errorMessage, useLatestRequest, workspaceRequest } from "./api";
+import { AiStatusPanel } from "./ai-status";
 
 const modes = [
   { id: "search", label: "Search" },
@@ -160,6 +161,7 @@ export function QueryDesk({ credential, open, live, active }: { credential?: str
 
   return (
     <div className="query-desk">
+      {active && <AiStatusPanel credential={credential} live={live} />}
       <div className="query-header">
         <div className="modes" role="tablist" aria-label="Query mode" onKeyDown={moveTab}>
           {modes.map(({ id, label }) => (

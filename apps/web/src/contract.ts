@@ -3,6 +3,7 @@ import type { components, operations } from "./generated/contract";
 type Schema = components["schemas"];
 
 export type AiSettings = Schema["AiSettings"];
+export type AiStatus = Schema["AiStatus"];
 export type AiKeyInput = Schema["AiKeyInput"];
 export type DocumentSummary = Schema["DocumentSummary"];
 export type Evidence = Schema["Evidence"];

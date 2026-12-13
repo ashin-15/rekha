@@ -56,6 +56,7 @@ async function handle(request: Request, context: Context) {
   const review = isPost && operation.length === 3 && name === "issues"
     && ID_PATTERN.test(id) && operation[2] === "reviews";
   const aiSettings = operation.length === 2 && name === "ai" && id === "settings";
+  const aiStatus = isGet && operation.length === 2 && name === "ai" && id === "status";
   const aiKeys = operation.length === 2 && name === "ai" && id === "keys";
   const aiKey = name === "ai" && id === "keys" && ID_PATTERN.test(operation[2] ?? "");
   const aiTest = operation.length === 4 && aiKey && operation[3] === "test";
@@ -66,7 +67,7 @@ async function handle(request: Request, context: Context) {
   const allowed = isPost
     ? aiSettings || aiKeys || aiTest || documentSummary || webdav || webdavRun || conversations || conversationTurn || review || (operation.length === 1 && (name === "ingestions" || name === "search" || name === "questions" || name === "impact-analyses"))
     : isGet
-      ? aiSettings || webdav || conversations || conversation || inventory || summary || issueLookup || entityLookup || entityGraph || relatedWork || (operation.length === 2 && (name === "jobs" || name === "evidence") && ID_PATTERN.test(id))
+      ? aiStatus || aiSettings || webdav || conversations || conversation || inventory || summary || issueLookup || entityLookup || entityGraph || relatedWork || (operation.length === 2 && (name === "jobs" || name === "evidence") && ID_PATTERN.test(id))
       : request.method === "DELETE" && (deleteAiKey || (operation.length === 2 && name === "documents" && ID_PATTERN.test(id)));
   if (!allowed) return errorResponse(404, "The requested resource was not found.");
 

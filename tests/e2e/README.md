@@ -612,6 +612,21 @@ python3 .agents/skills/webapp-testing/scripts/with_server.py \
   -- uv run --isolated --no-project --with playwright==1.65.2 python tests/e2e/rekha_email_login.py
 ```
 
+## Answer and search status browser check
+
+For the answer and semantic-search status check, start a live API and web
+server with a synthetic demo credential and no optional models, then run:
+
+```sh
+uv run --isolated --no-project --with playwright==1.65.2 \
+  python tests/e2e/rekha_ai_status.py --base http://127.0.0.1:31873 \
+  --credential status-synthetic-engineering
+```
+
+The check opens the feature explanation and administrator guides, submits a question through the
+live workspace proxy. The supplied credential must match the API's synthetic
+Engineering credential.
+
 ## Workspace Gemini browser smoke
 
 Use a fresh disposable PostgreSQL database and a private API environment

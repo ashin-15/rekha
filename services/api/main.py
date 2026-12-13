@@ -19,6 +19,7 @@ from starlette.formparsers import MultiPartException, MultiPartParser
 
 from p03 import webdav_admin
 from p03.config import Principal, Settings
+from p03.db import connect
 from p03.deletion import queue_deletion, read_deletion_job
 from p03.documents import list_documents
 from p03.intake import (
@@ -30,7 +31,8 @@ from p03.intake import (
 )
 from p03.jobs import queue, read_job, recent_failed_ingestions
 from p03.source_origin import KIND_BY_ORIGIN, SourceOrigin
-from p04 import document_summary, gemini
+from p04 import document_summary, embeddings, gemini
+from p04.backfill import storage_ready
 from p04.conversations import append_turn, get_conversation, list_conversations
 from p04.evidence import ranked_ids, resolve
 from p04.model_questions import GeminiModel, GroqModel, LocalModel, answer_with_model
@@ -315,6 +317,45 @@ def ai_provider_status(result: dict) -> dict:
     }
 
 
+@app.get("/v1/ai/status", operation_id="getAiStatus")
+def get_ai_status(request: Request) -> dict:
+    settings = Settings.from_env()
+    principal = session(request, settings)
+    if GroqModel.for_workspace():
+        route = "groq"
+    elif gemini.Pool.for_workspace(settings, principal):
+        route = "gemini"
+    elif gemini.is_owner(principal):
+        route = "rule_based"
+    else:
+        try:
+            model = LocalModel.from_env()
+            route = (
+                "experimental_groq"
+                if isinstance(model, GroqModel)
+                else "ollama"
+                if model
+                else "rule_based"
+            )
+        except IntakeError:
+            route = "unavailable"
+
+    if not settings.semantic_enabled or not settings.embedding_model_path:
+        semantic = "not_configured"
+    else:
+        try:
+            with connect(settings) as conn:
+                ready = storage_ready(conn)
+            semantic = (
+                "ready"
+                if ready and embeddings.get_embedder(settings)
+                else "unavailable"
+            )
+        except (DatabaseError, OSError, RuntimeError, ValueError):
+            semantic = "unavailable"
+    return {"answer_route": route, "semantic_search": semantic}
+
+
 @app.get("/v1/ai/settings", operation_id="getAiSettings")
 def get_ai_settings(request: Request) -> dict:
     settings = Settings.from_env()
@@ -467,13 +508,19 @@ async def search(request: Request) -> dict:
     }
 
 
+def label_model_answer(result: dict, method: str) -> dict:
+    if result.pop("_model_not_invoked", False):
+        return result
+    return {**result, "answer_method": method}
+
+
 def grounded_answer(settings: Settings, principal: Principal, question: str) -> dict:
     groq = GroqModel.for_workspace()
     if groq:
         try:
             with gemini.reserve_groq(principal.workspace):
                 result = answer_with_model(settings, principal, question, groq)
-            return {**result, "answer_method": "groq"}
+            return label_model_answer(result, "groq")
         except gemini.Unavailable:
             pass
         except IntakeError as error:
@@ -484,7 +531,7 @@ def grounded_answer(settings: Settings, principal: Principal, question: str) -> 
         try:
             result = answer_with_model(settings, principal, question, GeminiModel(pool))
             if pool.still_enabled():
-                return {**result, "answer_method": "gemini"}
+                return label_model_answer(result, "gemini")
         except gemini.Unavailable:
             pass
         return {
@@ -497,8 +544,11 @@ def grounded_answer(settings: Settings, principal: Principal, question: str) -> 
             "answer_method": "local_fallback",
         }
     if not gemini.is_owner(principal) and (model := LocalModel.from_env()):
-        return answer_with_model(settings, principal, question, model)
-    return answer(settings, principal, question)
+        result = answer_with_model(settings, principal, question, model)
+        return label_model_answer(
+            result, "experimental_groq" if isinstance(model, GroqModel) else "ollama"
+        )
+    return {**answer(settings, principal, question), "answer_method": "rule_based"}
 
 
 @app.post("/v1/questions", operation_id="answerQuestion")

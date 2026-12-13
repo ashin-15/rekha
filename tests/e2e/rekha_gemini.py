@@ -64,13 +64,13 @@ def main():
         close_citation(page, open_citation(page, cite), cite)
 
         answer = question(page, QUESTION)
-        expect(answer).to_contain_text("Excerpts selected with Gemini")
+        expect(answer).to_contain_text("Gemini helped select passages from your sources")
         expect(answer).to_contain_text("fourteen days")
         open_history(page)
         page.get_by_label("Conversation question").fill(QUESTION)
         page.get_by_role("button", name="Send question").click()
         expect(page.get_by_role("article").first).to_contain_text(
-            "Excerpts selected with Gemini"
+            "Gemini helped select passages from your sources"
         )
         page.get_by_label("Follow-up question").fill("What is it?")
         page.get_by_role("button", name="Send question").click()
@@ -84,7 +84,7 @@ def main():
             page.get_by_role("button", name="Ask Rekha", exact=True).click()
             page.get_by_role("button", name="Back to quick question").click()
             fallback = question(page, QUESTION)
-            expect(fallback).to_contain_text("Cloud AI unavailable")
+            expect(fallback).to_contain_text("AI was unavailable")
             expect(fallback).to_contain_text("fourteen days")
         finally:
             args.outage_flag.unlink(missing_ok=True)

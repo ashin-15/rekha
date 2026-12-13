@@ -823,6 +823,26 @@ paths:
           $ref: '#/components/responses/InternalError'
         '503':
           $ref: '#/components/responses/Unavailable'
+  /v1/ai/status:
+    get:
+      operationId: getAiStatus
+      summary: Read answer routing and semantic search readiness
+      responses:
+        '200':
+          description: Configured answer route and local semantic search readiness for this workspace.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiStatus'
+              examples:
+                ok:
+                  externalValue: ./examples/0.1.0/getAiStatus-response-ok.json
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
   /v1/ai/settings:
     get:
       operationId: getAiSettings
@@ -1833,6 +1853,19 @@ components:
         health:
           type: string
           enum: [untested, healthy, invalid, temporarily_unavailable]
+    AiStatus:
+      type: object
+      additionalProperties: false
+      required: [answer_route, semantic_search]
+      properties:
+        answer_route:
+          type: string
+          enum: [groq, gemini, ollama, experimental_groq, rule_based, unavailable]
+          description: Configured first route for this workspace, not a provider health check.
+        semantic_search:
+          type: string
+          enum: [ready, not_configured, unavailable]
+          description: Model and vector storage readiness, not indexing coverage or a guarantee of successful retrieval.
     AiSettings:
       type: object
       additionalProperties: false
@@ -1879,7 +1912,7 @@ components:
             $ref: '#/components/schemas/Evidence'
     AnswerMethod:
       type: string
-      enum: [gemini, groq, local_fallback]
+      enum: [gemini, groq, local_fallback, ollama, rule_based, experimental_groq]
     QuestionResult:
       oneOf:
         - $ref: '#/components/schemas/Answered'
