@@ -185,7 +185,8 @@ class LocalModel:
             "keep_alive": "30m",
             "think": False,
         }
-        connection = HTTPConnection("127.0.0.1", self.port, timeout=18)
+        # Larger retrieved contexts can take longer to process on CPU.
+        connection = HTTPConnection("127.0.0.1", self.port, timeout=60)
         try:
             connection.request(
                 "POST",

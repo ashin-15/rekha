@@ -258,6 +258,9 @@ def test_group_provider_decision_uses_a_strict_boolean(monkeypatch, content, exp
         "What does this change affect?", [{"id": 1, "evidence_set": [{"text": "test"}]}]
     )
     payload = json.loads(connection.request.call_args.args[2])
+    model_questions.HTTPConnection.assert_called_once_with(
+        "127.0.0.1", 11436, timeout=60
+    )
     assert payload["format"]["properties"]["accept"]["type"] == "boolean"
     assert ids == expected
     assert usage == {"prompt_eval_count": 50, "eval_count": 5}
